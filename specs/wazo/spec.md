@@ -45,10 +45,14 @@ vidéosurveillance généraliste.
 - Défaut : 30 jours, favoris conservés.
 - L'espace utilisé est affiché avant et après un changement de réglage.
 
+## Décisions
+
+- Nom : Wazo. Projet sans lien avec la plateforme de téléphonie wazo-platform.
+- Dépôt public, application livrée en PWA.
+
 ## Questions Bloquantes (`[?]`)
 
-- [?] Nom définitif : « Wazo » est déjà utilisé par une plateforme de
-  téléphonie open source (wazo-platform).
+Aucune.
 
 ## Hypothèses par défaut (`[H]`)
 
