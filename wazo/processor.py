@@ -67,18 +67,18 @@ class Processor:
         try:
             write_clip(segments, clip)
             origin = segments[0].started_at
-            crops, cover = [], None
+            frames, crops = [], []
             for sample in visit.best():
                 if frame := read_frame(clip, sample.at - origin):
-                    cover = cover or frame
+                    frames.append(frame)
                     crops.append(crop_square(frame, sample.box))
-            if cover:
-                cover.save(photo, quality=88)
+            found, best = self.classifier.classify(crops, self.allowed())
+            if frames:
+                frames[best].save(photo, quality=88)
         except Exception:
             self.store.delete_visit(visit_id)
             raise
 
-        found = self.classifier.classify(crops, self.allowed())
         confident = bool(found) and found[0].score >= self.store.settings()["min_score"]
         self.store.execute(
             "UPDATE visits SET species = ?, score = ?, suggestions = ?, bytes = ? WHERE id = ?",

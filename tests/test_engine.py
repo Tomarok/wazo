@@ -1,10 +1,10 @@
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from wazo.capture import Segment, redact, select_segments
-from wazo.classifier import crop_square, parse_label, rank
+from wazo.classifier import crop_square, parse_label, pick_frames, rank, sharpness
 from wazo.motion import MotionDetector, VisitTracker
 
 
@@ -76,6 +76,19 @@ def test_ranking_keeps_only_regional_species():
     best = rank(scores, labels, {"Cyanistes caeruleus"})
     assert [(p.common, p.score) for p in best] == [("Eurasian Blue Tit", 1.0)]
     assert rank(scores, labels, {"Unknown species"}) == []
+
+
+def test_conclusive_frames_are_preferred():
+    labels = [("a", "A"), ("b", "B"), ("background", "background")]
+    scores = np.array([[0.1, 0.1, 0.8], [0.9, 0.0, 0.1], [0.3, 0.2, 0.0]])
+    order, _ = pick_frames(scores, labels, count=2)
+    assert list(order) == [1, 2]
+
+
+def test_sharpness_drops_with_blur():
+    noise = np.random.default_rng(1).integers(0, 255, (300, 300), dtype=np.uint8)
+    image = Image.fromarray(noise)
+    assert sharpness(image) > 5 * sharpness(image.filter(ImageFilter.GaussianBlur(3)))
 
 
 def test_crop_stays_square_and_inside_the_image():

@@ -55,6 +55,27 @@ def rank(
     ]
 
 
+def pick_frames(
+    scores: np.ndarray,
+    labels: list[tuple[str, str]],
+    allowed: set[str] | None = None,
+    count: int = 3,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Most conclusive frames: blurred or empty ones spread their score over many species."""
+    usable = np.array(
+        [name not in ("", "background") and (not allowed or name in allowed) for name, _ in labels]
+    )
+    confidence = (scores * usable).max(axis=1)
+    return confidence.argsort()[::-1][:count], confidence
+
+
+def sharpness(image: Image.Image) -> float:
+    """Variance of the Laplacian, measured at a fixed size to compare crops."""
+    gray = np.asarray(image.convert("L").resize((256, 256)), dtype=np.float32)
+    edges = 4 * gray[1:-1, 1:-1] - gray[:-2, 1:-1] - gray[2:, 1:-1] - gray[1:-1, :-2]
+    return float((edges - gray[1:-1, 2:]).var())
+
+
 def crop_square(image: Image.Image, box: Box, margin: float = 1.5) -> Image.Image:
     """Square crop around a motion box, kept inside the image."""
     width, height = image.size
@@ -105,7 +126,14 @@ class Classifier:
 
     def classify(
         self, images: list[Image.Image], allowed: set[str] | None = None
-    ) -> list[Prediction]:
+    ) -> tuple[list[Prediction], int]:
+        """Predictions for one visit, and the index of the photo showing the bird best."""
         if not images:
-            return []
-        return rank(np.mean([self.scores(image) for image in images], axis=0), self.labels, allowed)
+            return [], 0
+        scores = np.array([self.scores(image) for image in images])
+        order, confidence = pick_frames(scores, self.labels, allowed)
+        found = rank(scores[order].mean(axis=0), self.labels, allowed)
+        if not found:
+            return [], 0
+        clarity = np.array([sharpness(image) for image in images])
+        return found, int(np.argmax(confidence * clarity / max(clarity.max(), 1e-9)))

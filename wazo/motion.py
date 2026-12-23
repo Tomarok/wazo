@@ -20,7 +20,7 @@ class Visit:
     ended_at: float
     samples: list[Sample] = field(default_factory=list)
 
-    def best(self, count: int = 3, min_gap: float = 0.6) -> list[Sample]:
+    def best(self, count: int = 8, min_gap: float = 0.6) -> list[Sample]:
         """Largest samples, spread over time so they are not near-identical frames."""
         picked: list[Sample] = []
         for sample in sorted(self.samples, key=lambda s: s.area, reverse=True):
