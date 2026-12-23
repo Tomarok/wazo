@@ -1,6 +1,6 @@
 const fr = {
   home: "Accueil", hello: "Bonjour", back: "Retour", watch: "Voir le direct", birdOfDay: "Oiseau du jour", dayMany: "passages à la mangeoire aujourd'hui", dayOne: "passage à la mangeoire aujourd'hui",
-  dayVisits: "Passages du jour", latest: "Derniers passages", allVisits: "Tous les passages", play: "Voir la vidéo", notYet: "Pas encore vu",
+  dayVisits: "Passages du jour", latest: "Derniers passages", allVisits: "Tous les passages", fixSpecies: "Corriger l'espèce", cancel: "Annuler", notYet: "Pas encore vu",
   live: "Direct", visits: "Passages", species: "Espèces", settings: "Réglages",
   onAir: "En direct", offline: "Caméra hors ligne", connecting: "Connexion à la caméra",
   offlineHelp: "Wazo réessaie tout seul. Vérifiez que la caméra est alimentée et connectée au Wi-Fi.",
@@ -16,7 +16,7 @@ const fr = {
   last: "Dernière visite", newOne: "Nouvelle",
   close: "Fermer", favorite: "Ajouter aux favoris", unfavorite: "Retirer des favoris",
   whichBird: "Quel oiseau est-ce ?", searchBird: "Chercher une espèce", remove: "Supprimer ce passage",
-  removeSure: "Supprimer ce passage et sa vidéo ?", corrected: "Corrigé à la main", sure: "sûr à",
+  removeSure: "Supprimer ce passage et sa vidéo ?", corrected: "corrigé à la main", sure: "sûr à",
   camera: "Caméra", cameraUrl: "Adresse RTSP", cameraHelp: "Exemple : rtsp://utilisateur:motdepasse@adresse/stream1",
   test: "Tester", save: "Enregistrer", saved: "Enregistré", testing: "Test en cours",
   cameraOk: "La caméra répond", withSound: "avec le son", noSound: "sans son", cameraKo: "La caméra ne répond pas",
@@ -41,7 +41,7 @@ const fr = {
 type Key = keyof typeof fr;
 const en: Record<Key, string> = {
   home: "Home", hello: "Hello", back: "Back", watch: "Watch live", birdOfDay: "Bird of the day", dayMany: "visits to the feeder today", dayOne: "visit to the feeder today",
-  dayVisits: "Today's visits", latest: "Latest visits", allVisits: "All visits", play: "Watch the video", notYet: "Not seen yet",
+  dayVisits: "Today's visits", latest: "Latest visits", allVisits: "All visits", fixSpecies: "Fix the species", cancel: "Cancel", notYet: "Not seen yet",
   live: "Live", visits: "Visits", species: "Species", settings: "Settings",
   onAir: "Live", offline: "Camera offline", connecting: "Connecting to the camera",
   offlineHelp: "Wazo keeps trying. Check that the camera has power and Wi-Fi.",
@@ -57,7 +57,7 @@ const en: Record<Key, string> = {
   last: "Last visit", newOne: "New",
   close: "Close", favorite: "Add to favorites", unfavorite: "Remove from favorites",
   whichBird: "Which bird is it?", searchBird: "Search for a species", remove: "Delete this visit",
-  removeSure: "Delete this visit and its video?", corrected: "Corrected by hand", sure: "sure at",
+  removeSure: "Delete this visit and its video?", corrected: "corrected by hand", sure: "sure at",
   camera: "Camera", cameraUrl: "RTSP address", cameraHelp: "Example: rtsp://user:password@address/stream1",
   test: "Test", save: "Save", saved: "Saved", testing: "Testing",
   cameraOk: "The camera answers", withSound: "with sound", noSound: "no sound", cameraKo: "The camera does not answer",

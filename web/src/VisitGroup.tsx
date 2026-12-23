@@ -4,11 +4,13 @@ import { clock, count, moment, t } from "./i18n";
 import { Icon } from "./Icon";
 import { Photo } from "./Photo";
 
+const sure = (visit: Visit) => (visit.species && visit.score && !visit.corrected ? `${Math.round(visit.score * 100)} %` : "");
+
 /** Photo of a visit with its time, for lists where the bird is already named. */
 export const VisitTile = ({ visit }: { visit: Visit }) => (
   <a className="tile" href={`#visit/${visit.id}`}>
     <Photo visit={visit.id} />
-    <time>{clock(visit.started_at)}</time>
+    <span className="caption"><time>{clock(visit.started_at)}</time>{sure(visit)}</span>
     {visit.favorite && <Icon name="heart" filled />}
   </a>
 );
@@ -38,7 +40,7 @@ export function VisitGroup({ visits, latest = false }: { visits: Visit[]; latest
           <small>
             {others.length
               ? `${count(visits.length, "visitOne", "visitMany")}, ${clock(others.at(-1)!.started_at)} ${t("to")} ${clock(newest.started_at)}`
-              : moment(newest.started_at)}
+              : [moment(newest.started_at), sure(newest)].filter(Boolean).join(", ")}
           </small>
         </span>
         {newest.favorite && <Icon name="heart" filled />}

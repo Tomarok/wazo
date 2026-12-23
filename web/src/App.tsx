@@ -7,7 +7,7 @@ import { Watch } from "./Watch";
 // Only the home screen is downloaded at start, the others when they are opened.
 const Settings = lazy(() => import("./Settings").then((m) => ({ default: m.Settings })));
 const Species = lazy(() => import("./Species").then((m) => ({ default: m.Species })));
-const VisitDialog = lazy(() => import("./VisitDialog").then((m) => ({ default: m.VisitDialog })));
+const VisitPlayer = lazy(() => import("./VisitPlayer").then((m) => ({ default: m.VisitPlayer })));
 const Visits = lazy(() => import("./Visits").then((m) => ({ default: m.Visits })));
 
 type Shared = { user: User; names: Names; nameOf: (species: string | null) => string; version: number; refresh: () => void };
@@ -88,7 +88,7 @@ function Shell({ user }: { user: User }) {
           </Suspense>
         </main>
       )}
-      <Suspense>{visit !== null && <VisitDialog key={visit} id={visit} close={close} />}</Suspense>
+      <Suspense>{visit !== null && <VisitPlayer key={visit} id={visit} close={close} />}</Suspense>
     </Context.Provider>
   );
 }

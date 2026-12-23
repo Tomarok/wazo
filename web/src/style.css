@@ -112,12 +112,12 @@ button:disabled { opacity: .5; cursor: default; }
 .group .icon.filled, .tile .icon { color: var(--red); width: 20px; height: 20px; }
 .tile { position: relative; display: block; overflow: hidden; border-radius: 16px; background: var(--tile); color: #fff; }
 .tile img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-.tile time { position: absolute; inset: auto 0 0; padding: 18px 9px 6px; font-size: .88rem; font-weight: 500; background: linear-gradient(transparent, rgb(0 0 0 / .72)); }
+.tile .caption { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: baseline; padding: 20px 9px 6px; font-size: .82rem; font-weight: 500; white-space: nowrap; background: linear-gradient(transparent, rgb(0 0 0 / .72)); }
 .tile .icon { position: absolute; top: 7px; right: 7px; }
 .tile:focus-visible, .group-head:focus-visible { outline-offset: -3px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-top: 10px; }
 .strip { display: flex; gap: 8px; margin: 10px calc(-1 * var(--right)) 0 calc(-1 * var(--left)); padding: 0 var(--right) 0 var(--left); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.strip .tile { flex: 0 0 84px; }
+.strip .tile { flex: 0 0 104px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
 .tags em { font-style: normal; font-size: .86rem; font-weight: 500; padding: 2px 8px; border-radius: 7px; background: var(--tile); }
 .empty { padding: 56px 0; text-align: center; color: var(--soft); }
@@ -135,16 +135,10 @@ button:disabled { opacity: .5; cursor: default; }
 /* A bird: photo or video on top, details in the sheet below. */
 .bird-page { min-height: 100%; display: flex; flex-direction: column; background: #101211; }
 .hero { position: relative; flex: none; height: 44dvh; }
-.hero > img, .hero video { width: 100%; height: calc(100% + 34px); object-fit: cover; background: #101211; }
-.hero.playing video { height: 100%; object-fit: contain; }
-.hero.playing { height: auto; aspect-ratio: 16 / 9; max-height: 60dvh; margin-top: calc(68px + var(--top)); }
+.hero > img { width: 100%; height: calc(100% + 34px); object-fit: cover; background: #101211; }
 .square { position: absolute; top: calc(12px + var(--top)); width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--ink); color: #fff; }
-.hero.playing .square { top: -58px; }
 .square.left { left: max(16px, env(safe-area-inset-left)); }
-.square.right { right: max(16px, env(safe-area-inset-right)); }
-.square[aria-pressed="true"] { color: #ff5a5f; }
 .body { position: relative; flex: 1; min-width: 0; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 26px var(--right) calc(24px + var(--bottom)) var(--left); border-radius: 34px 34px 0 0; background: var(--paper); }
-.hero.playing + .body { margin-top: 14px; }
 .body h1 { margin-top: -8px; }
 .body h2 { margin-top: 12px; }
 .body .tags { margin: 0 0 6px; }
@@ -152,7 +146,24 @@ button:disabled { opacity: .5; cursor: default; }
 .body dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; padding-bottom: 8px; }
 .body dt { color: var(--soft); }
 .body dd { text-align: right; }
-dialog { outline: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; color: var(--ink); background: #101211; }
+/* A tap on a visit opens its video. The species can be fixed without leaving it. */
+.player { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #0b0d0c; }
+.player[open] { display: flex; flex-direction: column; }
+.player header { display: flex; align-items: center; gap: 6px; }
+.player h1 { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 500; letter-spacing: 0; }
+.player h1 small { display: block; margin-top: 2px; font-size: .92rem; font-weight: 400; color: #b9bdbb; }
+.player .heart { margin-left: auto; }
+.player .heart[aria-pressed="true"] { color: #ff5a5f; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: calc(6px + var(--top)) env(safe-area-inset-right) calc(14px + var(--bottom)) env(safe-area-inset-left); }
+.screen > header { padding: 0 6px; }
+.screen video { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.screen [role="alert"] { padding: 10px 20px; color: #ffc2b8; }
+.fix { align-self: center; display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 10px; padding: 8px 20px; border-radius: 18px; background: #2a2d2c; }
+.editing .screen { flex: 0 0 40%; padding-bottom: 10px; }
+.editor { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; overscroll-behavior: contain; padding: 10px var(--right) calc(18px + var(--bottom)) var(--left); border-radius: 28px 28px 0 0; background: var(--paper); color: var(--ink); }
+.editor > * { flex: none; }
+.editor h2 { flex: 1; }
+.editor header .back { margin-right: -12px; }
 
 label { display: grid; gap: 5px; font-weight: 500; }
 label small { font-weight: 400; color: var(--soft); overflow-wrap: anywhere; }
@@ -212,8 +223,12 @@ input[type="range"] { width: 100%; accent-color: var(--green); min-height: 32px;
   .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
   .strip { margin-left: 0; margin-right: 0; padding: 0; }
   .bird-page { height: 100dvh; flex-direction: row; }
-  .bird-page .hero, .bird-page .hero.playing { flex: 1.35; height: 100%; max-height: none; aspect-ratio: auto; margin: 0; }
-  .hero > img, .hero video { height: 100%; }
-  .hero.playing .square { top: calc(12px + var(--top)); }
-  .body, .hero.playing + .body { flex: 1; margin: 0; border-radius: 0; overflow-y: auto; padding-left: 24px; padding-top: calc(22px + var(--top)); }
+  .bird-page .hero { flex: 1.35; height: 100%; max-height: none; aspect-ratio: auto; margin: 0; }
+  .hero > img { height: 100%; }
+  .body { flex: 1; margin: 0; border-radius: 0; overflow-y: auto; padding-left: 24px; padding-top: calc(22px + var(--top)); }
+}
+@media (min-width: 700px) {
+  .player.editing[open] { flex-direction: row; }
+  .editing .screen { flex: 1.35; padding-right: 0; }
+  .editor { border-radius: 0; padding-left: 24px; padding-top: calc(10px + var(--top)); }
 }

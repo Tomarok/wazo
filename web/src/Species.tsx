@@ -14,7 +14,7 @@ export function Species() {
   const { nameOf, version } = useWazo();
   const [rows, setRows] = useState<SpeciesRow[] | null>(null);
   const [expected, setExpected] = useState<string[]>([]);
-  const [open, setOpen] = useState<SpeciesRow | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
     api<SpeciesRow[]>("species").then(setRows, () => setRows([]));
@@ -22,7 +22,9 @@ export function Species() {
   }, [version]);
 
   if (!rows) return null;
-  if (open) return <Page row={open} back={() => setOpen(null)} />;
+  // Read again after a correction: the count changes, and the species may be gone.
+  const row = rows.find((item) => item.species === open);
+  if (row) return <Page row={row} back={() => setOpen(null)} />;
   return (
     <>
       <Top title={t("species")} detail={rows.length ? count(rows.length, "speciesOne", "speciesMany") : undefined} />
@@ -30,7 +32,7 @@ export function Species() {
         {!rows.length && <div className="empty"><h2>{t("noSpecies")}</h2><p>{t("noSpeciesHelp")}</p></div>}
         <div className="album">
           {rows.map((row) => (
-            <button key={row.species} onClick={() => setOpen(row)}>
+            <button key={row.species} onClick={() => setOpen(row.species)}>
               {row.photo_visit && <Photo visit={row.photo_visit} />}
               <strong>
                 {nameOf(row.species)}
