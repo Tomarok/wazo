@@ -7,6 +7,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title ?? "Wazo", {
       body: data.body,
       icon: "/icon-192.png",
+      badge: "/badge-96.png",
       data: { visit: data.visit },
     }),
   );
