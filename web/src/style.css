@@ -58,6 +58,7 @@ button:disabled { opacity: .5; cursor: default; }
 .stage { position: relative; min-height: 0; color: #fff; }
 .window { position: relative; background: var(--night); }
 .window video { width: 100%; height: 100%; object-fit: cover; }
+.window video:fullscreen { object-fit: contain; }
 .cover { position: absolute; inset: 0; }
 .notice { height: 100%; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px; color: var(--mint); }
 .notice h2 { color: #fff; font-size: 1.5rem; }

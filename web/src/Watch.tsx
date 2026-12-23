@@ -10,7 +10,17 @@ import { VisitRow } from "./VisitRow";
 
 const SOURCE = "/live/live.m3u8";
 
-function Player({ video, muted }: { video: RefObject<HTMLVideoElement | null>; muted: boolean }) {
+type PlayerProps = {
+  video: RefObject<HTMLVideoElement | null>;
+  muted: boolean;
+  onMuted: (muted: boolean) => void;
+  leave: () => void;
+};
+
+function Player({ video, muted, onMuted, leave }: PlayerProps) {
+  const left = useRef(leave);
+  left.current = leave;
+
   useEffect(() => {
     const element = video.current!;
     let stop = () => element.removeAttribute("src");
@@ -45,10 +55,30 @@ function Player({ video, muted }: { video: RefObject<HTMLVideoElement | null>; m
     };
   }, [video]);
 
-  return <video ref={video} autoPlay playsInline muted={muted} />;
+  // The system player has its own buttons. iOS pauses the video on the way out.
+  useEffect(() => {
+    const element = video.current!;
+    const change = () => {
+      element.controls = document.fullscreenElement === element;
+      if (!element.controls) exit();
+    };
+    const exit = () => {
+      left.current();
+      element.play().catch(() => null);
+      setTimeout(() => element.paused && element.play().catch(() => null), 500);
+    };
+    element.addEventListener("fullscreenchange", change);
+    element.addEventListener("webkitendfullscreen", exit);
+    return () => {
+      element.removeEventListener("fullscreenchange", change);
+      element.removeEventListener("webkitendfullscreen", exit);
+    };
+  }, [video]);
+
+  return <video ref={video} autoPlay playsInline muted={muted} onVolumeChange={(event) => onMuted(event.currentTarget.muted)} />;
 }
 
-const INTRO = 15_000;
+const INTRO = 5_000;
 let introEnd = 0;
 
 /** True for the first seconds after the app is opened, or brought back to the front. */
@@ -103,10 +133,19 @@ export function Watch({ live }: { live: boolean }) {
     if (!live) setMuted(true);
   }, [live]);
 
+  // Must run inside the tap itself: browsers refuse full screen otherwise.
   const fullscreen = () => {
     const element = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
-    if (element?.requestFullscreen) element.requestFullscreen().catch(() => null);
-    else element?.webkitEnterFullscreen?.();
+    const fallback = () => {
+      location.hash = "live";
+    };
+    try {
+      if (element?.webkitEnterFullscreen) element.webkitEnterFullscreen();
+      else if (element?.requestFullscreen) element.requestFullscreen().catch(fallback);
+      else fallback();
+    } catch {
+      fallback(); // iPhone refuses until the first picture has arrived.
+    }
   };
 
   const playing = !!status?.online && status.live;
@@ -126,7 +165,7 @@ export function Watch({ live }: { live: boolean }) {
         )}
         <section className="window" key="window">
           {playing ? (
-            <Player video={video} muted={muted} />
+            <Player video={video} muted={muted} onMuted={setMuted} leave={() => !live && setMuted(true)} />
           ) : (
             status && (
               <div className="notice">
@@ -136,7 +175,7 @@ export function Watch({ live }: { live: boolean }) {
               </div>
             )
           )}
-          {!live && playing && <a className="cover" href="#live" aria-label={t("watch")} />}
+          {!live && playing && <button className="cover" aria-label={t("fullscreen")} onClick={fullscreen} />}
         </section>
         {live && day && <Timeline starts={day.starts} />}
         {!live && bird && (
