@@ -73,6 +73,10 @@ class Processor:
                     frames.append(frame)
                     crops.append(crop_square(frame, sample.box))
             found, best, local = self.classifier.classify(crops, self.allowed())
+            if frames and not found:
+                log.info("nothing but scenery, visit dropped")
+                self.store.delete_visit(visit_id)
+                return None
             if frames:
                 frames[best].save(photo, quality=88)
         except Exception:

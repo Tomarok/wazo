@@ -21,6 +21,8 @@ SHA256 = {
 }
 # Measured on 120 French photos: drops as many wrong names as right ones, and rejects outsiders.
 MIN_REGIONAL_SHARE = 0.1
+# Measured: 0.67 and more on empty feeders, 0.18 at most on 120 bird photos.
+MAX_SCENERY = 0.5
 LABEL_PATTERN = re.compile(r"^(?P<scientific>.+?)(?: \((?P<common>.+)\))?$")
 
 
@@ -59,6 +61,12 @@ def rank(
         for i in scores.argsort()[::-1][:count]
         if scores[i] > 0
     ]
+
+
+def shows_bird(scores: np.ndarray, labels: list[tuple[str, str]]) -> bool:
+    """Whether at least one frame is more than plain scenery for the model."""
+    scenery = np.array([name in ("", "background") for name, _ in labels])
+    return bool((scores[:, scenery].sum(axis=1) < MAX_SCENERY).any())
 
 
 def regional_share(
@@ -155,6 +163,8 @@ class Classifier:
         if not images:
             return [], 0, False
         scores = np.array([self.scores(image) for image in images])
+        if not shows_bird(scores, self.labels):
+            return [], 0, False
         local = regional_share(scores.mean(axis=0), self.labels, allowed) >= MIN_REGIONAL_SHARE
         if not local:
             allowed = None

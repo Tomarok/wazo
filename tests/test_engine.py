@@ -12,6 +12,7 @@ from wazo.classifier import (
     rank,
     regional_share,
     sharpness,
+    shows_bird,
 )
 from wazo.motion import MotionDetector, VisitTracker
 
@@ -51,6 +52,24 @@ def test_static_scene_and_exposure_change_are_ignored():
 
 def test_single_flash_is_not_a_visit():
     assert play([scene()] * 20 + [scene(bird=(50, 50))] + [scene()] * 40) == []
+
+
+def test_leaves_and_video_noise_are_not_a_visit():
+    rng = np.random.default_rng(2)
+    windy = []
+    for _ in range(100):
+        frame = scene()
+        frame[rng.random(frame.shape) < 0.1] = 220
+        windy.append(frame)
+    assert play([scene()] * 20 + windy) == []
+
+
+def test_empty_feeder_is_told_from_an_unknown_bird():
+    labels = [("Parus major", "Great Tit"), ("Corvus corax", "Raven"), ("background", "background")]
+    empty = [0.02, 0.05, 0.85]
+    unsure = [0.2, 0.25, 0.1]
+    assert not shows_bird(np.array([empty, empty]), labels)
+    assert shows_bird(np.array([empty, unsure]), labels)
 
 
 def test_perched_bird_stays_detected():
