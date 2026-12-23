@@ -8,6 +8,9 @@ from pathlib import Path
 API = "https://api.inaturalist.org/v1/"
 BIRDS = 3
 MIN_OBSERVATIONS = 20
+# Below this, the list says more about the lack of observers than about the birds.
+MIN_SPECIES = 100
+NAMES_FILE = Path(__file__).with_name("names.json")
 LANGUAGES = ("fr", "en")
 
 
@@ -25,8 +28,49 @@ def search(text: str) -> list[dict]:
     return [{"id": place["id"], "name": place["display_name"]} for place in found]
 
 
-def download(region_id: int, target: Path) -> int:
-    """Save {scientific name: {language: common name}} for a region."""
+def download(region_id: int, target: Path) -> tuple[int, str]:
+    """Save the species of a region, or of the closest larger one with enough records.
+
+    Returns the number of species and the name of the area really used.
+    """
+    for place in _with_parents(region_id):
+        species = _species(place["id"])
+        if len(species) >= MIN_SPECIES:
+            break
+    else:
+        raise ValueError("not enough bird records for this region")
+    partial = target.with_suffix(".part")
+    partial.write_text(json.dumps(species, ensure_ascii=False))
+    partial.rename(target)
+    return len(species), place["display_name"]
+
+
+def _with_parents(region_id: int) -> list[dict]:
+    """The place, then the ones containing it, from the smallest to the largest."""
+    place = _get(f"places/{region_id}")["results"][0]
+    parents = [i for i in place.get("ancestor_place_ids") or [] if i != region_id]
+    if not parents:
+        return [place, *_around(place)]
+    found = {p["id"]: p for p in _get("places/" + ",".join(map(str, parents)))["results"]}
+    return [place] + [found[i] for i in reversed(parents) if i in found]
+
+
+def _around(place: dict) -> list[dict]:
+    """Official areas around a place drawn by a user, from the smallest to the largest."""
+    if not place.get("location"):
+        return []
+    latitude, longitude = map(float, place["location"].split(","))
+    nearby = _get(
+        "places/nearby",
+        nelat=latitude + 0.01,
+        nelng=longitude + 0.01,
+        swlat=latitude - 0.01,
+        swlng=longitude - 0.01,
+    )["results"]["standard"]
+    return sorted(nearby, key=lambda area: area.get("bbox_area") or float("inf"))
+
+
+def _species(region_id: int) -> dict[str, dict[str, str]]:
     species: dict[str, dict[str, str]] = {}
     for language in LANGUAGES:
         page = 1
@@ -48,12 +92,7 @@ def download(region_id: int, target: Path) -> int:
             if len(results) < 500 or results[-1]["count"] < MIN_OBSERVATIONS:
                 break
             page += 1
-    if not species:
-        raise ValueError("no bird species known for this region")
-    partial = target.with_suffix(".part")
-    partial.write_text(json.dumps(species, ensure_ascii=False))
-    partial.rename(target)
-    return len(species)
+    return species
 
 
 def load(path: Path) -> dict[str, dict[str, str]]:

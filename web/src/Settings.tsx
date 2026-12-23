@@ -103,14 +103,14 @@ function Region({ values, reload }: Props) {
   async function choose(region: { id: number; name: string }) {
     setMessage(t("loading"));
     try {
-      const { species } = await api<{ species: number }>("region", "PUT", region);
+      const { species, name } = await api<{ species: number; name: string }>("region", "PUT", region);
       setFound([]);
       setQuery("");
-      setMessage(`${species} ${t("regionDone")}`);
+      setMessage(`${species} ${t("regionDone")} (${name})`);
       reload();
       refresh();
-    } catch {
-      setMessage(t("failed"));
+    } catch (cause) {
+      setMessage(t(cause instanceof ApiError && cause.status === 422 ? "regionPoor" : "failed"));
     }
   }
   const saveScore = () => api("settings", "PUT", { min_score: score }).catch(() => setMessage(t("failed")));

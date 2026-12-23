@@ -1,0 +1,3839 @@
+{
+"Acanthis flammea": {
+"fr": "Sizerin flammé",
+"en": "Redpoll"
+},
+"Accipiter cooperii": {
+"fr": "épervier de Cooper",
+"en": "Cooper's Hawk"
+},
+"Accipiter gentilis": {
+"fr": "Autour des Palombes",
+"en": "Eurasian Goshawk"
+},
+"Accipiter nisus": {
+"fr": "Épervier d'Europe",
+"en": "Eurasian Sparrowhawk"
+},
+"Accipiter striatus": {
+"fr": "Épervier brun",
+"en": "Sharp-shinned Hawk"
+},
+"Acridotheres tristis": {
+"fr": "Martin triste",
+"en": "Common Myna"
+},
+"Actitis hypoleucos": {
+"fr": "Chevalier guignette",
+"en": "Common Sandpiper"
+},
+"Actitis macularius": {
+"fr": "Chevalier grivelé",
+"en": "Spotted Sandpiper"
+},
+"Actophilornis africanus": {
+"fr": "Jacana à poitrine dorée",
+"en": "African Jacana"
+},
+"Aechmophorus clarkii": {
+"fr": "Grèbe à face blanche",
+"en": "Clark's Grebe"
+},
+"Aechmophorus occidentalis": {
+"fr": "Grèbe élégant",
+"en": "Western Grebe"
+},
+"Aegithalos caudatus": {
+"fr": "Orite à longue queue",
+"en": "Long-tailed Tit"
+},
+"Aegolius acadicus": {
+"fr": "petite nyctale",
+"en": "Northern Saw-whet Owl"
+},
+"Aeronautes saxatalis": {
+"fr": "Martinet à gorge blanche",
+"en": "White-throated Swift"
+},
+"Agelaius phoeniceus": {
+"fr": "Carouge à épaulettes",
+"en": "Red-winged Blackbird"
+},
+"Agelaius tricolor": {
+"fr": "Carouge de Californie",
+"en": "Tricolored Blackbird"
+},
+"Aimophila ruficeps": {
+"fr": "Tohi à calotte fauve",
+"en": "Rufous-crowned Sparrow"
+},
+"Aix galericulata": {
+"fr": "Canard mandarin",
+"en": "Mandarin Duck"
+},
+"Aix sponsa": {
+"fr": "canard branchu",
+"en": "Wood Duck"
+},
+"Alauda arvensis": {
+"fr": "Alouette des champs",
+"en": "Eurasian Skylark"
+},
+"Alca torda": {
+"fr": "Petit pingouin",
+"en": "Razorbill"
+},
+"Alcedo atthis": {
+"fr": "Martin-pêcheur d'Europe",
+"en": "Common Kingfisher"
+},
+"Alectoris chukar": {
+"fr": "Perdrix choukar",
+"en": "Chukar"
+},
+"Alectoris rufa": {
+"fr": "Perdrix rouge",
+"en": "Red-legged Partridge"
+},
+"Alectura lathami": {
+"fr": "Talégalle de Latham",
+"en": "Australian Brushturkey"
+},
+"Alisterus scapularis": {
+"fr": "Perruche royale",
+"en": "Australian King Parrot"
+},
+"Alopochen aegyptiaca": {
+"fr": "Ouette d'Egypte",
+"en": "Egyptian Goose"
+},
+"Amaurornis phoenicurus": {
+"fr": "Râle à poitrine blanche",
+"en": "White-breasted Waterhen"
+},
+"Amazilia beryllina": {
+"fr": "Ariane béryl",
+"en": "Berylline Hummingbird"
+},
+"Amazilia rutila": {
+"fr": "Ariane cannelle",
+"en": "Cinnamon Hummingbird"
+},
+"Amazilia tzacatl": {
+"fr": "Ariane à ventre gris",
+"en": "Rufous-tailed Hummingbird"
+},
+"Amazilia violiceps": {
+"fr": "Ariane à couronne violette",
+"en": "Violet-crowned Hummingbird"
+},
+"Amazilia yucatanensis": {
+"fr": "Ariane du Yucatan",
+"en": "Buff-bellied Hummingbird"
+},
+"Amazona albifrons": {
+"fr": "amazone à front blanc",
+"en": "White-fronted Amazon"
+},
+"Amazona autumnalis": {
+"fr": "Amazone à lores rouges",
+"en": "Red-lored Amazon"
+},
+"Amazona oratrix": {
+"fr": "Amazone à tête jaune",
+"en": "Yellow-headed Amazon"
+},
+"Amazona viridigenalis": {
+"fr": "Amazone à joues vertes",
+"en": "Red-crowned Amazon"
+},
+"Ammodramus maritimus": {
+"fr": "Bruant maritime",
+"en": "Seaside Sparrow"
+},
+"Ammodramus nelsoni": {
+"fr": "bruant de Nelson",
+"en": "Nelson's Sparrow"
+},
+"Ammodramus savannarum": {
+"fr": "bruant sauterelle",
+"en": "Grasshopper Sparrow"
+},
+"Amphispiza bilineata": {
+"fr": "Bruant à gorge noire",
+"en": "Black-throated Sparrow"
+},
+"Anas acuta": {
+"fr": "Canard pilet",
+"en": "Northern Pintail"
+},
+"Anas americana": {
+"fr": "Canard à front blanc",
+"en": "American Wigeon"
+},
+"Anas bahamensis": {
+"fr": "Canard des Bahamas",
+"en": "White-cheeked Pintail"
+},
+"Anas chlorotis": {
+"fr": "Sarcelle de Nouvelle-Zélande",
+"en": "Brown Teal"
+},
+"Anas clypeata": {
+"fr": "Canard souchet",
+"en": "Northern Shoveler"
+},
+"Anas crecca": {
+"fr": "Sarcelle d'hiver",
+"en": "Green-winged Teal"
+},
+"Anas crecca carolinensis": {
+"fr": "Sarcelle à ailes vertes",
+"en": "American Green-winged Teal"
+},
+"Anas cyanoptera": {
+"fr": "sarcelle cannelle",
+"en": "Cinnamon Teal"
+},
+"Anas discors": {
+"fr": "Sarcelle à ailes bleues",
+"en": "Blue-winged Teal"
+},
+"Anas fulvigula": {
+"fr": "Canard brun",
+"en": "Mottled Duck"
+},
+"Anas gracilis": {
+"fr": "Sarcelle australasienne",
+"en": "Grey Teal"
+},
+"Anas penelope": {
+"fr": "Canard siffleur",
+"en": "Eurasian Wigeon"
+},
+"Anas platyrhynchos": {
+"fr": "Canard colvert",
+"en": "Mallard"
+},
+"Anas platyrhynchos diazi": {
+"fr": "canard du Mexique",
+"en": "Mexican Duck"
+},
+"Anas platyrhynchos domesticus": {
+"fr": "canard domestique",
+"en": "Domestic Mallard"
+},
+"Anas querquedula": {
+"fr": "Sarcelle d'été",
+"en": "Garganey"
+},
+"Anas rubripes": {
+"fr": "canard noir",
+"en": "American Black Duck"
+},
+"Anas strepera": {
+"fr": "Canard chipeau",
+"en": "Gadwall"
+},
+"Anas superciliosa": {
+"fr": "Canard à sourcils",
+"en": "Pacific Black Duck"
+},
+"Anas superciliosa \\xd7 platyrhynchos": {},
+"Anastomus lamelligerus": {
+"fr": "Bec-ouvert africain",
+"en": "African Openbill"
+},
+"Anhinga anhinga": {
+"fr": "Anhinga d'Amérique",
+"en": "Anhinga"
+},
+"Anhinga novaehollandiae": {
+"fr": "Anhinga d'Australie",
+"en": "Australasian Darter"
+},
+"Anhinga rufa": {
+"fr": "Anhinga d’Afrique",
+"en": "African Darter"
+},
+"Anous stolidus": {
+"fr": "Noddi brun",
+"en": "Brown Noddy"
+},
+"Anser albifrons": {
+"fr": "Oie rieuse",
+"en": "Greater White-fronted Goose"
+},
+"Anser anser": {
+"fr": "Oie cendrée",
+"en": "Greylag Goose"
+},
+"Anser anser domesticus": {
+"fr": "oie cendrée domestique",
+"en": "Domestic Greylag Goose"
+},
+"Anser cygnoides domesticus": {
+"fr": "Oie cygnoïde domestique",
+"en": "Domestic Swan Goose"
+},
+"Anthornis melanura": {
+"fr": "Méliphage carillonneur",
+"en": "New Zealand Bellbird"
+},
+"Anthus novaeseelandiae novaeseelandiae": {
+"fr": "Pipit de Nouvelle-Zélande",
+"en": "New Zealand Pipit"
+},
+"Anthus pratensis": {
+"fr": "Pipit farlouse",
+"en": "Meadow Pipit"
+},
+"Anthus rubescens": {
+"fr": "Pipit farlousane",
+"en": "American Pipit"
+},
+"Antigone canadensis": {
+"fr": "grue du Canada",
+"en": "Sandhill Crane"
+},
+"Aphelocoma californica": {
+"fr": "Geai buissonier",
+"en": "Western Scrub-Jay"
+},
+"Aphelocoma coerulescens": {
+"fr": "Geai à gorge blanche",
+"en": "Florida Scrub-Jay"
+},
+"Aphelocoma wollweberi": {
+"fr": "Geai du Mexique",
+"en": "Mexican Jay"
+},
+"Aphelocoma woodhouseii": {
+"fr": "Geai de Woodhouse",
+"en": "Woodhouse's Scrub-Jay"
+},
+"Apus apus": {
+"fr": "Martinet noir",
+"en": "Common Swift"
+},
+"Aquila chrysaetos": {
+"fr": "Aigle royal",
+"en": "Golden Eagle"
+},
+"Ara macao": {
+"fr": "Ara Macao",
+"en": "Scarlet Macaw"
+},
+"Ara militaris": {
+"fr": "Ara militaire",
+"en": "Military Macaw"
+},
+"Aramides cajaneus": {
+"fr": "Râle de Cayenne",
+"en": "Gray-cowled Wood-Rail"
+},
+"Aramus guarauna": {
+"fr": "Courlan brun",
+"en": "Limpkin"
+},
+"Aratinga nenday": {
+"fr": "Conure nanday",
+"en": "Nanday Parakeet"
+},
+"Archilochus alexandri": {
+"fr": "Colibri à gorge noire",
+"en": "Black-chinned Hummingbird"
+},
+"Archilochus colubris": {
+"fr": "colibri à gorge rubis",
+"en": "Ruby-throated Hummingbird"
+},
+"Ardea alba": {
+"fr": "Grande Aigrette",
+"en": "Great Egret"
+},
+"Ardea alba modesta": {
+"fr": "Aigrette d'Australasie",
+"en": "Eastern Great Egret"
+},
+"Ardea cinerea": {
+"fr": "Héron cendré",
+"en": "Grey Heron"
+},
+"Ardea cocoi": {
+"fr": "Héron cocoi",
+"en": "Cocoi Heron"
+},
+"Ardea herodias": {
+"fr": "Grand Héron",
+"en": "Great Blue Heron"
+},
+"Ardea herodias occidentalis": {
+"en": "Great White Heron"
+},
+"Ardea purpurea": {
+"fr": "Héron pourpré",
+"en": "Purple Heron"
+},
+"Ardenna creatopus": {
+"fr": "Puffin à pieds roses",
+"en": "Pink-footed Shearwater"
+},
+"Ardenna gravis": {
+"fr": "puffin majeur",
+"en": "Great Shearwater"
+},
+"Ardeola ralloides": {
+"fr": "Crabier chevelu",
+"en": "Squacco Heron"
+},
+"Ardeotis kori": {
+"fr": "Outarde kori",
+"en": "Kori Bustard"
+},
+"Arenaria interpres": {
+"fr": "Tournepierre à collier",
+"en": "Ruddy Turnstone"
+},
+"Arenaria melanocephala": {
+"fr": "Tournepierre noir",
+"en": "Black Turnstone"
+},
+"Arremonops rufivirgatus": {
+"fr": "Tohi olive",
+"en": "Olive Sparrow"
+},
+"Artemisiospiza belli": {
+"fr": "Bruant de Bell",
+"en": "Bell's Sparrow"
+},
+"Asio flammeus": {
+"fr": "Hibou des marais",
+"en": "Short-eared Owl"
+},
+"Asio otus": {
+"fr": "Hibou moyen-duc",
+"en": "Long-eared Owl"
+},
+"Athene cunicularia": {
+"fr": "Chevêche des terriers",
+"en": "Burrowing Owl"
+},
+"Athene noctua": {
+"fr": "Chevêche d'Athéna",
+"en": "Little Owl"
+},
+"Aulacorhynchus prasinus": {
+"fr": "Toucanet émeraude",
+"en": "Northern Emerald-Toucanet"
+},
+"Auriparus flaviceps": {
+"fr": "Auripare verdin",
+"en": "Verdin"
+},
+"Aythya affinis": {
+"fr": "Fuligule à tête noire",
+"en": "Lesser Scaup"
+},
+"Aythya americana": {
+"fr": "fuligule à tête rouge",
+"en": "Redhead"
+},
+"Aythya collaris": {
+"fr": "Fuligule à bec cerclé",
+"en": "Ring-necked Duck"
+},
+"Aythya ferina": {
+"fr": "Fuligule milouin",
+"en": "Common Pochard"
+},
+"Aythya fuligula": {
+"fr": "Fuligule morillon",
+"en": "Tufted Duck"
+},
+"Aythya marila": {
+"fr": "Fuligule milouinan",
+"en": "Greater Scaup"
+},
+"Aythya novaeseelandiae": {
+"fr": "Fuligule de Nouvelle-Zélande",
+"en": "New Zealand Scaup"
+},
+"Aythya valisineria": {
+"fr": "Fuligule à dos blanc",
+"en": "Canvasback"
+},
+"Baeolophus atricristatus": {
+"fr": "Mésange à plumet noir",
+"en": "Black-crested Titmouse"
+},
+"Baeolophus bicolor": {
+"fr": "mésange bicolore",
+"en": "Tufted Titmouse"
+},
+"Baeolophus inornatus": {
+"fr": "Mésange unicolore",
+"en": "Oak Titmouse"
+},
+"Balearica regulorum": {
+"fr": "Grue royale",
+"en": "Gray Crowned-Crane"
+},
+"Bartramia longicauda": {
+"fr": "Bartramie des champs",
+"en": "Upland Sandpiper"
+},
+"Basileuterus rufifrons": {
+"fr": "Paruline à calotte rousse",
+"en": "Rufous-capped Warbler"
+},
+"Bombycilla cedrorum": {
+"fr": "Jaseur d'Amérique",
+"en": "Cedar Waxwing"
+},
+"Bombycilla garrulus": {
+"fr": "Jaseur boréal",
+"en": "Bohemian Waxwing"
+},
+"Bonasa umbellus": {
+"fr": "gélinotte huppée",
+"en": "Ruffed Grouse"
+},
+"Bostrychia hagedash": {
+"fr": "Ibis hagedash",
+"en": "Hadeda Ibis"
+},
+"Botaurus lentiginosus": {
+"fr": "butor d'Amérique",
+"en": "American Bittern"
+},
+"Branta bernicla": {
+"fr": "Bernache cravant",
+"en": "Brant"
+},
+"Branta canadensis": {
+"fr": "Bernache du Canada",
+"en": "Canada Goose"
+},
+"Branta hutchinsii": {
+"fr": "bernache de Hutchins",
+"en": "Cackling Goose"
+},
+"Branta leucopsis": {
+"fr": "Bernache nonnette",
+"en": "Barnacle Goose"
+},
+"Branta sandvicensis": {
+"fr": "Bernache néné",
+"en": "Hawaiian Goose"
+},
+"Bubo scandiacus": {
+"fr": "Harfang des neiges",
+"en": "Snowy Owl"
+},
+"Bubo virginianus": {
+"fr": "grand-duc d'Amérique",
+"en": "Great Horned Owl"
+},
+"Bubulcus ibis": {
+"fr": "Héron garde-boeufs",
+"en": "Western Cattle Egret"
+},
+"Bucephala albeola": {
+"fr": "petit garrot",
+"en": "Bufflehead"
+},
+"Bucephala clangula": {
+"fr": "Garrot à oeil d'or",
+"en": "Common Goldeneye"
+},
+"Bucephala islandica": {
+"fr": "garrot d'Islande",
+"en": "Barrow's Goldeneye"
+},
+"Bucorvus leadbeateri": {
+"fr": "Bucorve du Sud",
+"en": "Southern Ground Hornbill"
+},
+"Busarellus nigricollis": {
+"fr": "Buse à tête blanche",
+"en": "Black-collared Hawk"
+},
+"Buteo albonotatus": {
+"fr": "Buse à queue barrée",
+"en": "Zone-tailed Hawk"
+},
+"Buteo brachyurus": {
+"fr": "Buse à queue courte",
+"en": "Short-tailed Hawk"
+},
+"Buteo buteo": {
+"fr": "Buse variable",
+"en": "Common Buzzard"
+},
+"Buteo jamaicensis": {
+"fr": "Buse à queue rousse",
+"en": "Red-tailed Hawk"
+},
+"Buteo lagopus": {
+"fr": "buse pattue",
+"en": "Rough-legged Hawk"
+},
+"Buteo lineatus": {
+"fr": "Buse à épaulettes",
+"en": "Red-shouldered Hawk"
+},
+"Buteo lineatus elegans": {
+"en": "California Red-shouldered Hawk"
+},
+"Buteo plagiatus": {
+"fr": "Buse grise",
+"en": "Gray Hawk"
+},
+"Buteo platypterus": {
+"fr": "petite buse",
+"en": "Broad-winged Hawk"
+},
+"Buteo regalis": {
+"fr": "buse rouilleuse",
+"en": "Ferruginous Hawk"
+},
+"Buteo swainsoni": {
+"fr": "buse de Swainson",
+"en": "Swainson's Hawk"
+},
+"Buteogallus anthracinus": {
+"fr": "Buse noire",
+"en": "Common Black Hawk"
+},
+"Butorides striata": {
+"fr": "Héron strié",
+"en": "Striated Heron"
+},
+"Butorides virescens": {
+"fr": "Héron vert",
+"en": "Green Heron"
+},
+"Cacatua galerita": {
+"fr": "Cacatoès à huppe jaune",
+"en": "Sulphur-crested Cockatoo"
+},
+"Cairina moschata": {
+"fr": "Canard musqué",
+"en": "Muscovy Duck"
+},
+"Cairina moschata domestica": {
+"fr": "Canard de Barbarie domestique",
+"en": "Domestic Muscovy Duck"
+},
+"Calamospiza melanocorys": {
+"fr": "bruant noir et blanc",
+"en": "Lark Bunting"
+},
+"Calcarius lapponicus": {
+"fr": "Plectrophane lapon",
+"en": "Lapland Longspur"
+},
+"Calidris alba": {
+"fr": "Bécasseau sanderling",
+"en": "Sanderling"
+},
+"Calidris alpina": {
+"fr": "Bécasseau variable",
+"en": "Dunlin"
+},
+"Calidris bairdii": {
+"fr": "Bécasseau de Baird",
+"en": "Baird's Sandpiper"
+},
+"Calidris canutus": {
+"fr": "Bécasseau maubèche",
+"en": "Red Knot"
+},
+"Calidris ferruginea": {
+"fr": "Bécasseau cocorli",
+"en": "Curlew Sandpiper"
+},
+"Calidris fuscicollis": {
+"fr": "Bécasseau de Bonaparte",
+"en": "White-rumped Sandpiper"
+},
+"Calidris himantopus": {
+"fr": "Bécasseau à échasses",
+"en": "Stilt Sandpiper"
+},
+"Calidris maritima": {
+"fr": "Bécasseau violet",
+"en": "Purple Sandpiper"
+},
+"Calidris mauri": {
+"fr": "bécasseau d'Alaska",
+"en": "Western Sandpiper"
+},
+"Calidris melanotos": {
+"fr": "Bécasseau tacheté",
+"en": "Pectoral Sandpiper"
+},
+"Calidris minutilla": {
+"fr": "Bécasseau minuscule",
+"en": "Least Sandpiper"
+},
+"Calidris pugnax": {
+"fr": "Combattant varié",
+"en": "Ruff"
+},
+"Calidris pusilla": {
+"fr": "Bécasseau semipalmé",
+"en": "Semipalmated Sandpiper"
+},
+"Calidris subruficollis": {
+"fr": "Bécasseau rousset",
+"en": "Buff-breasted Sandpiper"
+},
+"Calidris virgata": {
+"fr": "bécasseau du ressac",
+"en": "Surfbird"
+},
+"Callipepla californica": {
+"fr": "Colin de Californie",
+"en": "California Quail"
+},
+"Callipepla gambelii": {
+"fr": "Colin de Gambel",
+"en": "Gambel's Quail"
+},
+"Callipepla squamata": {
+"fr": "Colin écaillé",
+"en": "Scaled Quail"
+},
+"Calocitta colliei": {
+"fr": "Geai à face noire",
+"en": "Black-throated Magpie-Jay"
+},
+"Calocitta formosa": {
+"fr": "Geai à face blanche",
+"en": "White-throated Magpie-Jay"
+},
+"Calothorax lucifer": {
+"fr": "Colibri lucifer",
+"en": "Lucifer Hummingbird"
+},
+"Calypte anna": {
+"fr": "Colibri d'Anna",
+"en": "Anna's Hummingbird"
+},
+"Calypte costae": {
+"fr": "Colibri de Costa",
+"en": "Costa's Hummingbird"
+},
+"Campephilus guatemalensis": {
+"fr": "Pic à bec clair",
+"en": "Pale-billed Woodpecker"
+},
+"Camptostoma imberbe": {
+"fr": "tyranneau imberbe",
+"en": "Northern Beardless-Tyrannulet"
+},
+"Campylopterus hemileucurus": {
+"fr": "Campyloptère violet",
+"en": "Violet Sabrewing"
+},
+"Campylorhynchus brunneicapillus": {
+"fr": "Troglodyte des cactus",
+"en": "Cactus Wren"
+},
+"Campylorhynchus rufinucha": {
+"fr": "Troglodyte à nuque rousse",
+"en": "Veracruz Wren"
+},
+"Caracara cheriway": {
+"fr": "Caracara du Nord",
+"en": "Crested Caracara"
+},
+"Caracara plancus": {
+"fr": "Caracara huppé",
+"en": "Crested Caracara"
+},
+"Cardellina canadensis": {
+"fr": "paruline du Canada",
+"en": "Canada Warbler"
+},
+"Cardellina pusilla": {
+"fr": "Paruline à calotte noire",
+"en": "Wilson's Warbler"
+},
+"Cardellina rubra": {
+"fr": "Paruline rouge",
+"en": "Red Warbler"
+},
+"Cardinalis cardinalis": {
+"fr": "cardinal rouge",
+"en": "Northern Cardinal"
+},
+"Cardinalis sinuatus": {
+"fr": "Cardinal pyrrhuloxia",
+"en": "Pyrrhuloxia"
+},
+"Carduelis cannabina": {
+"fr": "Linotte mélodieuse",
+"en": "Eurasian Linnet"
+},
+"Carduelis carduelis": {
+"fr": "Chardonneret élégant",
+"en": "European Goldfinch"
+},
+"Cassiculus melanicterus": {
+"fr": "Cassique à ailes jaunes",
+"en": "Yellow-winged Cacique"
+},
+"Cathartes aura": {
+"fr": "urubu à tête rouge",
+"en": "Turkey Vulture"
+},
+"Cathartes burrovianus": {
+"fr": "Urubu à tête jaune",
+"en": "Lesser Yellow-headed Vulture"
+},
+"Catharus fuscescens": {
+"fr": "Grive fauve",
+"en": "Veery"
+},
+"Catharus guttatus": {
+"fr": "grive solitaire",
+"en": "Hermit Thrush"
+},
+"Catharus minimus": {
+"fr": "grive à joues grises",
+"en": "Gray-cheeked Thrush"
+},
+"Catharus ustulatus": {
+"fr": "Grive à dos olive",
+"en": "Swainson's Thrush"
+},
+"Catherpes mexicanus": {
+"fr": "Troglodyte des canyons",
+"en": "Canyon Wren"
+},
+"Cepphus columba": {
+"fr": "Guillemot colombin",
+"en": "Pigeon Guillemot"
+},
+"Cepphus grylle": {
+"fr": "Guillemot à miroir",
+"en": "Black Guillemot"
+},
+"Cerorhinca monocerata": {
+"fr": "Macareux rhinocéros",
+"en": "Rhinoceros Auklet"
+},
+"Certhia americana": {
+"fr": "grimpereau brun",
+"en": "Brown Creeper"
+},
+"Ceryle rudis": {
+"fr": "Martin-pêcheur pie",
+"en": "Pied Kingfisher"
+},
+"Chaetura pelagica": {
+"fr": "martinet ramoneur",
+"en": "Chimney Swift"
+},
+"Chaetura vauxi": {
+"fr": "Martinet de Vaux",
+"en": "Vaux's Swift"
+},
+"Chamaea fasciata": {
+"fr": "cama brune",
+"en": "Wrentit"
+},
+"Charadrius dubius": {
+"fr": "Pluvier petit-gravelot",
+"en": "Little Ringed Plover"
+},
+"Charadrius hiaticula": {
+"fr": "Pluvier grand-gravelot",
+"en": "Common Ringed Plover"
+},
+"Charadrius melodus": {
+"fr": "pluvier siffleur",
+"en": "Piping Plover"
+},
+"Charadrius montanus": {
+"fr": "pluvier montagnard",
+"en": "Mountain Plover"
+},
+"Charadrius nivosus": {
+"fr": "Pluvier neigeux",
+"en": "Snowy Plover"
+},
+"Charadrius semipalmatus": {
+"fr": "Pluvier semipalmé",
+"en": "Semipalmated Plover"
+},
+"Charadrius vociferus": {
+"fr": "Pluvier kildir",
+"en": "Killdeer"
+},
+"Charadrius wilsonia": {
+"fr": "Pluvier de Wilson",
+"en": "Wilson's Plover"
+},
+"Chen caerulescens": {
+"fr": "oie des neiges",
+"en": "Snow Goose"
+},
+"Chen rossii": {
+"fr": "oie de Ross",
+"en": "Ross' Goose"
+},
+"Chenonetta jubata": {
+"fr": "Canard à crinière",
+"en": "Australian Wood Duck"
+},
+"Chlidonias niger": {
+"fr": "Guifette noire",
+"en": "Black Tern"
+},
+"Chloris chloris": {
+"fr": "Verdier d'Europe",
+"en": "European Greenfinch"
+},
+"Chloroceryle aenea": {
+"fr": "Martin-pêcheur nain",
+"en": "American Pygmy Kingfisher"
+},
+"Chloroceryle amazona": {
+"fr": "Martin-pêcheur d'Amazonie",
+"en": "Amazon Kingfisher"
+},
+"Chloroceryle americana": {
+"fr": "Martin-pêcheur vert",
+"en": "Green Kingfisher"
+},
+"Chlorophanes spiza": {
+"fr": "Guit-guit émeraude",
+"en": "Green Honeycreeper"
+},
+"Chondestes grammacus": {
+"fr": "Bruant à joues marron",
+"en": "Lark Sparrow"
+},
+"Chordeiles acutipennis": {
+"fr": "Engoulevent minime",
+"en": "Lesser Nighthawk"
+},
+"Chordeiles minor": {
+"fr": "engoulevent d'Amérique",
+"en": "Common Nighthawk"
+},
+"Chroicocephalus novaehollandiae": {
+"fr": "Mouette argentée",
+"en": "Silver Gull"
+},
+"Chroicocephalus philadelphia": {
+"fr": "mouette de Bonaparte",
+"en": "Bonaparte's Gull"
+},
+"Chroicocephalus ridibundus": {
+"fr": "Mouette rieuse",
+"en": "Black-headed Gull"
+},
+"Chroicocephalus scopulinus": {
+"fr": "Mouette scopuline",
+"en": "Red-billed Gull"
+},
+"Ciccaba virgata": {
+"fr": "chouette mouchetée",
+"en": "Mottled Owl"
+},
+"Ciconia ciconia": {
+"fr": "Cigogne blanche",
+"en": "White Stork"
+},
+"Cinclus cinclus": {
+"fr": "Cincle plongeur",
+"en": "White-throated Dipper"
+},
+"Cinclus mexicanus": {
+"fr": "cincle d'Amérique",
+"en": "American Dipper"
+},
+"Cinnyris jugularis": {
+"fr": "Souimanga à dos vert",
+"en": "Garden Sunbird"
+},
+"Circaetus gallicus": {
+"fr": "Circaète Jean-le-Blanc",
+"en": "Short-toed Snake-Eagle"
+},
+"Circus aeruginosus": {
+"fr": "Busard des roseaux",
+"en": "Western Marsh Harrier"
+},
+"Circus approximans": {
+"fr": "Busard de Gould",
+"en": "Swamp Harrier"
+},
+"Circus cyaneus": {
+"fr": "Busard Saint-Martin",
+"en": "Hen Harrier"
+},
+"Circus cyaneus hudsonius": {
+"fr": "Busard d'Amérique",
+"en": "Northern Harrier"
+},
+"Cistothorus palustris": {
+"fr": "troglodyte des marais",
+"en": "Eastern Marsh Wren"
+},
+"Cistothorus platensis": {
+"fr": "Troglodyte de Latham",
+"en": "Grass Wren"
+},
+"Clangula hyemalis": {
+"fr": "Harelde boréale",
+"en": "Long-tailed Duck"
+},
+"Coccothraustes coccothraustes": {
+"fr": "Gros-bec casse-noyaux",
+"en": "Hawfinch"
+},
+"Coccothraustes vespertinus": {
+"fr": "gros-bec errant",
+"en": "Evening Grosbeak"
+},
+"Coccyzus americanus": {
+"fr": "coulicou à bec jaune",
+"en": "Yellow-billed Cuckoo"
+},
+"Coccyzus erythropthalmus": {
+"fr": "Coulicou à bec noir",
+"en": "Black-billed Cuckoo"
+},
+"Coccyzus minor": {
+"fr": "Coulicou manioc",
+"en": "Mangrove Cuckoo"
+},
+"Cochlearius cochlearius": {
+"fr": "Savacou huppé",
+"en": "Boat-billed Heron"
+},
+"Coereba flaveola": {
+"fr": "Sucrier à ventre jaune",
+"en": "Bananaquit"
+},
+"Colaptes auratus": {
+"fr": "pic flamboyant",
+"en": "Northern Flicker"
+},
+"Colaptes auratus auratus": {
+"fr": "pic flamboyant",
+"en": "Northern Flicker"
+},
+"Colaptes auratus cafer": {
+"fr": "Pic rosé",
+"en": "Northern Red-shafted Flicker"
+},
+"Colaptes rubiginosus": {
+"fr": "Pic or-olive",
+"en": "Golden-olive Woodpecker"
+},
+"Colinus virginianus": {
+"fr": "colin de Virginie",
+"en": "Northern Bobwhite"
+},
+"Columba livia": {
+"fr": "Pigeon biset",
+"en": "Rock Pigeon"
+},
+"Columba livia domestica": {
+"fr": "Pigeon biset domestique",
+"en": "Feral Pigeon"
+},
+"Columba palumbus": {
+"fr": "Pigeon ramier",
+"en": "Common Wood-Pigeon"
+},
+"Columbina inca": {
+"fr": "Colombe inca",
+"en": "Inca Dove"
+},
+"Columbina passerina": {
+"fr": "Colombe à queue noire",
+"en": "Common Ground Dove"
+},
+"Columbina talpacoti": {
+"fr": "Colombe rousse",
+"en": "Ruddy Ground Dove"
+},
+"Contopus cooperi": {
+"fr": "moucherolle à côtés olive",
+"en": "Olive-sided Flycatcher"
+},
+"Contopus pertinax": {
+"fr": "Moucherolle de Coues",
+"en": "Greater Pewee"
+},
+"Contopus sordidulus": {
+"fr": "pioui de l'Ouest",
+"en": "Western Wood-Pewee"
+},
+"Contopus virens": {
+"fr": "pioui de l'est",
+"en": "Eastern Wood-Pewee"
+},
+"Copsychus malabaricus": {
+"fr": "Shama à croupion blanc",
+"en": "White-rumped Shama"
+},
+"Copsychus saularis": {
+"fr": "Shama dayal",
+"en": "Oriental Magpie Robin"
+},
+"Coracias benghalensis": {
+"fr": "Rollier indien",
+"en": "Indian Roller"
+},
+"Coracias caudatus": {
+"fr": "Rollier à longs brins",
+"en": "Lilac-breasted Roller"
+},
+"Coracias garrulus": {
+"fr": "Rollier d'Europe",
+"en": "European Roller"
+},
+"Coragyps atratus": {
+"fr": "Urubu noir",
+"en": "Black Vulture"
+},
+"Corvus albus": {
+"fr": "Corbeau pie",
+"en": "Pied Crow"
+},
+"Corvus brachyrhynchos": {
+"fr": "corneille d'Amérique",
+"en": "American Crow"
+},
+"Corvus caurinus": {
+"fr": "Corneille d'Alaska",
+"en": "Northwestern Crow"
+},
+"Corvus corax": {
+"fr": "Grand Corbeau",
+"en": "Common Raven"
+},
+"Corvus cornix": {
+"fr": "Corneille mantelée",
+"en": "Hooded Crow"
+},
+"Corvus corone": {
+"fr": "Corneille noire",
+"en": "Carrion Crow"
+},
+"Corvus frugilegus": {
+"fr": "Corbeau freux",
+"en": "Rook"
+},
+"Corvus monedula": {
+"fr": "Choucas des tours",
+"en": "Eurasian Jackdaw"
+},
+"Corvus ossifragus": {
+"fr": "Corneille de rivage",
+"en": "Fish Crow"
+},
+"Corvus splendens": {
+"fr": "Corbeau familier",
+"en": "House Crow"
+},
+"Crax rubra": {
+"fr": "Grand Hocco",
+"en": "Great Curassow"
+},
+"Crotophaga ani": {
+"fr": "Ani à bec lisse",
+"en": "Smooth-billed Ani"
+},
+"Crotophaga sulcirostris": {
+"fr": "Ani à bec cannelé",
+"en": "Groove-billed Ani"
+},
+"Cuculus canorus": {
+"fr": "Coucou gris",
+"en": "Common Cuckoo"
+},
+"Cyanerpes cyaneus": {
+"fr": "Guit-guit saï",
+"en": "Red-legged Honeycreeper"
+},
+"Cyanistes caeruleus": {
+"fr": "Mésange bleue",
+"en": "Eurasian Blue Tit"
+},
+"Cyanocitta cristata": {
+"fr": "Geai bleu",
+"en": "Blue Jay"
+},
+"Cyanocitta stelleri": {
+"fr": "Geai de Steller",
+"en": "Steller's Jay"
+},
+"Cyanocompsa parellina": {
+"fr": "Évêque paré",
+"en": "Blue Bunting"
+},
+"Cyanocorax yncas": {
+"fr": "Geai vert",
+"en": "Green Jay"
+},
+"Cyanocorax yucatanicus": {
+"fr": "Geai du Yucatan",
+"en": "Yucatan Jay"
+},
+"Cyanoramphus novaezelandiae": {
+"fr": "Perruche de Sparrman",
+"en": "Red-crowned Kakariki"
+},
+"Cygnus atratus": {
+"fr": "Cygne noir",
+"en": "Black Swan"
+},
+"Cygnus buccinator": {
+"fr": "cygne trompette",
+"en": "Trumpeter Swan"
+},
+"Cygnus columbianus": {
+"fr": "Cygne siffleur",
+"en": "Tundra Swan"
+},
+"Cygnus cygnus": {
+"fr": "Cygne chanteur",
+"en": "Whooper Swan"
+},
+"Cygnus olor": {
+"fr": "Cygne tuberculé",
+"en": "Mute Swan"
+},
+"Cynanthus latirostris": {
+"fr": "Colibri circé",
+"en": "Broad-billed Hummingbird"
+},
+"Cyrtonyx montezumae": {
+"fr": "Colin arlequin",
+"en": "Montezuma Quail"
+},
+"Dacelo novaeguineae": {
+"fr": "Martin-chasseur géant",
+"en": "Laughing Kookaburra"
+},
+"Delichon urbicum": {
+"fr": "Hirondelle de fenêtre",
+"en": "Western House Martin"
+},
+"Dendragapus fuliginosus": {
+"fr": "Tétras fuligineux",
+"en": "Sooty Grouse"
+},
+"Dendragapus obscurus": {
+"fr": "Tétras sombre",
+"en": "Dusky Grouse"
+},
+"Dendrocopos major": {
+"fr": "Pic épeiche",
+"en": "Great Spotted Woodpecker"
+},
+"Dendrocygna autumnalis": {
+"fr": "Dendrocygne à ventre noir",
+"en": "Black-bellied Whistling-Duck"
+},
+"Dendrocygna bicolor": {
+"fr": "Dendrocygne fauve",
+"en": "Fulvous Whistling-Duck"
+},
+"Dendrocygna viduata": {
+"fr": "Dendrocygne veuf",
+"en": "White-faced Whistling-Duck"
+},
+"Dicrurus adsimilis": {
+"fr": "Drongo brillant",
+"en": "Fork-tailed Drongo"
+},
+"Diglossa baritula": {
+"fr": "Percefleur cannelle",
+"en": "Cinnamon-bellied Flowerpiercer"
+},
+"Dives dives": {
+"fr": "Quiscale chanteur",
+"en": "Melodious Blackbird"
+},
+"Dolichonyx oryzivorus": {
+"fr": "goglu des prés",
+"en": "Bobolink"
+},
+"Dryocopus lineatus": {
+"fr": "Pic ouentou",
+"en": "Lineated Woodpecker"
+},
+"Dryocopus pileatus": {
+"fr": "grand pic",
+"en": "Pileated Woodpecker"
+},
+"Dumetella carolinensis": {
+"fr": "Moqueur chat",
+"en": "Gray Catbird"
+},
+"Egretta caerulea": {
+"fr": "Aigrette bleue",
+"en": "Little Blue Heron"
+},
+"Egretta garzetta": {
+"fr": "Aigrette garzette",
+"en": "Little Egret"
+},
+"Egretta gularis": {
+"fr": "Aigrette des récifs",
+"en": "Western Reef Heron"
+},
+"Egretta novaehollandiae": {
+"fr": "Aigrette à face blanche",
+"en": "White-faced Heron"
+},
+"Egretta rufescens": {
+"fr": "Aigrette roussâtre",
+"en": "Reddish Egret"
+},
+"Egretta sacra": {
+"fr": "Aigrette sacrée",
+"en": "Pacific Reef Heron"
+},
+"Egretta thula": {
+"fr": "aigrette neigeuse",
+"en": "Snowy Egret"
+},
+"Egretta tricolor": {
+"fr": "Aigrette tricolore",
+"en": "Tricolored Heron"
+},
+"Elanoides forficatus": {
+"fr": "Naucler à queue fourchue",
+"en": "Swallow-tailed Kite"
+},
+"Elanus leucurus": {
+"fr": "Élanion à queue blanche",
+"en": "White-tailed Kite"
+},
+"Emberiza calandra": {
+"fr": "Bruant proyer",
+"en": "Corn Bunting"
+},
+"Emberiza citrinella": {
+"fr": "Bruant jaune",
+"en": "Yellowhammer"
+},
+"Emberiza schoeniclus": {
+"fr": "Bruant des roseaux",
+"en": "Reed Bunting"
+},
+"Empidonax difficilis": {
+"fr": "Moucherolle obscur",
+"en": "Western Flycatcher"
+},
+"Empidonax fulvifrons": {
+"fr": "Moucherolle beige",
+"en": "Buff-breasted Flycatcher"
+},
+"Empidonax hammondii": {
+"fr": "moucherolle de Hammond",
+"en": "Hammond's Flycatcher"
+},
+"Empidonax minimus": {
+"fr": "moucherolle tchébec",
+"en": "Least Flycatcher"
+},
+"Empidonax occidentalis": {
+"fr": "Moucherolle obscur",
+"en": "Western Flycatcher"
+},
+"Empidonax traillii": {
+"fr": "moucherolle des saules",
+"en": "Willow Flycatcher"
+},
+"Eolophus roseicapilla": {
+"fr": "Cacatoès rosalbin",
+"en": "Galah"
+},
+"Ephippiorhynchus senegalensis": {
+"fr": "Jabiru d'Afrique",
+"en": "Saddle-billed Stork"
+},
+"Eremophila alpestris": {
+"fr": "Alouette hausse-col",
+"en": "Horned Lark"
+},
+"Erithacus rubecula": {
+"fr": "Rougegorge familier",
+"en": "European Robin"
+},
+"Estrilda astrild": {
+"fr": "Astrild ondulé",
+"en": "Common Waxbill"
+},
+"Eudocimus albus": {
+"fr": "ibis blanc",
+"en": "White Ibis"
+},
+"Eudyptula minor": {
+"fr": "Manchot pygmée",
+"en": "Little Penguin"
+},
+"Eugenes fulgens": {
+"fr": "Colibri de Rivoli",
+"en": "Rivoli's Hummingbird"
+},
+"Eumomota superciliosa": {
+"fr": "Motmot à sourcils bleus",
+"en": "Turquoise-browed Motmot"
+},
+"Euphagus carolinus": {
+"fr": "quiscale rouilleux",
+"en": "Rusty Blackbird"
+},
+"Euphagus cyanocephalus": {
+"fr": "Quiscale de Brewer",
+"en": "Brewer's Blackbird"
+},
+"Euphonia affinis": {
+"fr": "Organiste de brousse",
+"en": "Scrub Euphonia"
+},
+"Euphonia elegantissima": {
+"fr": "Organiste à capuchon",
+"en": "Elegant Euphonia"
+},
+"Euphonia hirundinacea": {
+"fr": "Organiste à gorge jaune",
+"en": "Yellow-throated Euphonia"
+},
+"Eupsittula canicularis": {
+"fr": "Conure à front rouge",
+"en": "Orange-fronted Parakeet"
+},
+"Eupsittula nana": {
+"fr": "Conure aztèque",
+"en": "Olive-throated Parakeet"
+},
+"Falcipennis canadensis": {
+"fr": "tétras du Canada",
+"en": "Spruce Grouse"
+},
+"Falco columbarius": {
+"fr": "Faucon émerillon",
+"en": "Merlin"
+},
+"Falco femoralis": {
+"fr": "Faucon aplomado",
+"en": "Aplomado Falcon"
+},
+"Falco mexicanus": {
+"fr": "faucon des prairies",
+"en": "Prairie Falcon"
+},
+"Falco novaeseelandiae": {
+"fr": "Faucon de Nouvelle-Zélande",
+"en": "New Zealand Falcon"
+},
+"Falco peregrinus": {
+"fr": "Faucon pèlerin",
+"en": "Peregrine Falcon"
+},
+"Falco rufigularis": {
+"fr": "Faucon des chauves-souris",
+"en": "Bat Falcon"
+},
+"Falco sparverius": {
+"fr": "crécerelle d'Amérique",
+"en": "American Kestrel"
+},
+"Falco subbuteo": {
+"fr": "Faucon hobereau",
+"en": "Eurasian Hobby"
+},
+"Falco tinnunculus": {
+"fr": "Faucon crécerelle",
+"en": "Common Kestrel"
+},
+"Ficedula hypoleuca": {
+"fr": "Gobemouche noir",
+"en": "Pied Flycatcher"
+},
+"Florisuga mellivora": {
+"fr": "Colibri jacobin",
+"en": "White-necked Jacobin"
+},
+"Francolinus pondicerianus": {
+"fr": "Francolin gris",
+"en": "Grey Francolin"
+},
+"Fratercula arctica": {
+"fr": "Macareux moine",
+"en": "Atlantic Puffin"
+},
+"Fratercula cirrhata": {
+"fr": "Macareux huppé",
+"en": "Tufted Puffin"
+},
+"Fregata magnificens": {
+"fr": "Frégate superbe",
+"en": "Magnificent Frigatebird"
+},
+"Fregata minor": {
+"fr": "Frégate du pacifique",
+"en": "Great Frigatebird"
+},
+"Fringilla coelebs": {
+"fr": "Pinson des arbres",
+"en": "Common Chaffinch"
+},
+"Fringilla montifringilla": {
+"fr": "Pinson du Nord",
+"en": "Brambling"
+},
+"Fulica americana": {
+"fr": "foulque d'Amérique",
+"en": "American Coot"
+},
+"Fulica atra": {
+"fr": "Foulque macroule",
+"en": "Eurasian Coot"
+},
+"Fulmarus glacialis": {
+"fr": "Fulmar boréal",
+"en": "Northern Fulmar"
+},
+"Galbula ruficauda": {
+"fr": "Jacamar à queue rousse",
+"en": "Rufous-tailed Jacamar"
+},
+"Galerida cristata": {
+"fr": "Cochevis huppé",
+"en": "Crested Lark"
+},
+"Gallinago delicata": {
+"fr": "bécassine de Wilson",
+"en": "Wilson's Snipe"
+},
+"Gallinago gallinago": {
+"fr": "Bécassine des marais",
+"en": "Common Snipe"
+},
+"Gallinula chloropus": {
+"fr": "Gallinule poule-d'eau",
+"en": "Eurasian Moorhen"
+},
+"Gallinula galeata": {
+"fr": "Gallinule d'Amérique",
+"en": "Common Gallinule"
+},
+"Gallinula tenebrosa": {
+"fr": "Gallinule sombre",
+"en": "Dusky Moorhen"
+},
+"Gallirallus australis": {
+"fr": "Râle wéka",
+"en": "Weka"
+},
+"Gallus gallus": {
+"fr": "Coq doré",
+"en": "Red Junglefowl"
+},
+"Gallus gallus domesticus": {
+"fr": "Poule domestique",
+"en": "Domestic Chicken"
+},
+"Garrulus glandarius": {
+"fr": "Geai des chênes",
+"en": "Eurasian Jay"
+},
+"Gavia immer": {
+"fr": "Plongeon imbrin",
+"en": "Common Loon"
+},
+"Gavia pacifica": {
+"fr": "plongeon du Pacifique",
+"en": "Pacific Loon"
+},
+"Gavia stellata": {
+"fr": "plongeon catmarin",
+"en": "Red-throated Loon"
+},
+"Gelochelidon nilotica": {
+"fr": "Sterne hansel",
+"en": "Gull-billed Tern"
+},
+"Geococcyx californianus": {
+"fr": "Grand géocoucou",
+"en": "Greater Roadrunner"
+},
+"Geococcyx velox": {
+"fr": "Géocoucou véloce",
+"en": "Lesser Roadrunner"
+},
+"Geopelia striata": {
+"fr": "Géopélie zébrée",
+"en": "Zebra Dove"
+},
+"Geothlypis formosa": {
+"fr": "paruline du Kentucky",
+"en": "Kentucky Warbler"
+},
+"Geothlypis philadelphia": {
+"fr": "paruline triste",
+"en": "Mourning Warbler"
+},
+"Geothlypis tolmiei": {
+"fr": "Paruline des buissons",
+"en": "MacGillivray's Warbler"
+},
+"Geothlypis trichas": {
+"fr": "paruline masquée",
+"en": "Common Yellowthroat"
+},
+"Geranoaetus albicaudatus": {
+"fr": "Buse à queue blanche",
+"en": "White-tailed Hawk"
+},
+"Gerygone igata": {
+"fr": "Gérygone de Nouvelle-Zélande",
+"en": "Grey Gerygone"
+},
+"Glaucidium brasilianum": {
+"fr": "Chevêchette brune",
+"en": "Ferruginous Pygmy-Owl"
+},
+"Glaucidium gnoma": {
+"fr": "Chevêchette naine",
+"en": "Northern Pygmy-Owl"
+},
+"Grallina cyanoleuca": {
+"fr": "Gralline pie",
+"en": "Magpie-lark"
+},
+"Grus americana": {
+"fr": "grue blanche",
+"en": "Whooping Crane"
+},
+"Grus grus": {
+"fr": "Grue cendrée",
+"en": "Common Crane"
+},
+"Gygis alba": {
+"fr": "Gygis blanche",
+"en": "Atlantic White-Tern"
+},
+"Gymnogyps californianus": {
+"fr": "Condor de Californie",
+"en": "California Condor"
+},
+"Gymnorhina tibicen": {
+"fr": "Cassican flûteur",
+"en": "Australian Magpie"
+},
+"Gyps africanus": {
+"fr": "Vautour africain",
+"en": "White-backed Vulture"
+},
+"Gyps fulvus": {
+"fr": "Vautour fauve",
+"en": "Eurasian Griffon"
+},
+"Haematopus bachmani": {
+"fr": "Huîtrier de Bachman",
+"en": "Black Oystercatcher"
+},
+"Haematopus finschi": {
+"fr": "Huîtrier de Finsch",
+"en": "South Island Pied Oystercatcher"
+},
+"Haematopus ostralegus": {
+"fr": "Huîtrier pie",
+"en": "Eurasian Oystercatcher"
+},
+"Haematopus palliatus": {
+"fr": "huîtrier d'Amérique",
+"en": "American Oystercatcher"
+},
+"Haematopus unicolor": {
+"fr": "Huîtrier variable",
+"en": "Variable Oystercatcher"
+},
+"Haemorhous cassinii": {
+"fr": "Roselin de Cassin",
+"en": "Cassin's Finch"
+},
+"Haemorhous mexicanus": {
+"fr": "roselin familier",
+"en": "House Finch"
+},
+"Haemorhous purpureus": {
+"fr": "roselin pourpré",
+"en": "Purple Finch"
+},
+"Halcyon smyrnensis": {
+"fr": "Martin-chasseur de Smyrne",
+"en": "White-throated Kingfisher"
+},
+"Haliaeetus leucocephalus": {
+"fr": "Pygargue à tête blanche",
+"en": "Bald Eagle"
+},
+"Haliaeetus leucogaster": {
+"fr": "Pygargue blagre",
+"en": "White-bellied Sea-Eagle"
+},
+"Haliaeetus vocifer": {
+"fr": "Pygargue vocifer",
+"en": "African Fish-Eagle"
+},
+"Haliastur indus": {
+"fr": "Milan sacré",
+"en": "Brahminy Kite"
+},
+"Helmitheros vermivorum": {
+"fr": "paruline vermivore",
+"en": "Worm-eating Warbler"
+},
+"Hemiphaga novaeseelandiae": {
+"fr": "Carpophage de Nouvelle-Zélande",
+"en": "New Zealand Pigeon"
+},
+"Herpetotheres cachinnans": {
+"fr": "Macagua rieur",
+"en": "Laughing Falcon"
+},
+"Himantopus himantopus": {
+"fr": "Échasse blanche",
+"en": "Black-winged Stilt"
+},
+"Himantopus leucocephalus": {
+"fr": "Échasse d'Australie",
+"en": "Pied Stilt"
+},
+"Himantopus mexicanus": {
+"fr": "Échasse d'Amérique",
+"en": "Black-necked Stilt"
+},
+"Hirundo neoxena": {
+"fr": "Hirondelle messagère",
+"en": "Welcome Swallow"
+},
+"Hirundo rustica": {
+"fr": "Hirondelle rustique",
+"en": "Barn Swallow"
+},
+"Hirundo rustica erythrogaster": {
+"en": "American Barn Swallow"
+},
+"Histrionicus histrionicus": {
+"fr": "arlequin plongeur",
+"en": "Harlequin Duck"
+},
+"Hydroprogne caspia": {
+"fr": "Sterne caspienne",
+"en": "Caspian Tern"
+},
+"Hylocharis leucotis": {
+"fr": "Colibri à oreilles blanches",
+"en": "White-eared Hummingbird"
+},
+"Hylocichla mustelina": {
+"fr": "Grive des bois",
+"en": "Wood Thrush"
+},
+"Hymenolaimus malacorhynchos": {
+"fr": "Hyménolaime bleu",
+"en": "Blue Duck"
+},
+"Icteria virens": {
+"fr": "paruline polyglotte",
+"en": "Yellow-breasted Chat"
+},
+"Icterus abeillei": {
+"fr": "Oriole d'Abeillé",
+"en": "Black-backed Oriole"
+},
+"Icterus bullockii": {
+"fr": "oriole de Bullock",
+"en": "Bullock's Oriole"
+},
+"Icterus cucullatus": {
+"fr": "Oriole masqué",
+"en": "Hooded Oriole"
+},
+"Icterus galbula": {
+"fr": "Oriole de Baltimore",
+"en": "Baltimore Oriole"
+},
+"Icterus graduacauda": {
+"fr": "Oriole d'Audubon",
+"en": "Audubon's Oriole"
+},
+"Icterus gularis": {
+"fr": "Oriole à gros bec",
+"en": "Altamira Oriole"
+},
+"Icterus parisorum": {
+"fr": "Oriole jaune-verdâtre",
+"en": "Scott's Oriole"
+},
+"Icterus pustulatus": {
+"fr": "Oriole à dos rayé",
+"en": "Streak-backed Oriole"
+},
+"Icterus spurius": {
+"fr": "oriole des vergers",
+"en": "Orchard Oriole"
+},
+"Icterus wagleri": {
+"fr": "Oriole cul-noir",
+"en": "Black-vented Oriole"
+},
+"Ictinia mississippiensis": {
+"fr": "Milan du Mississippi",
+"en": "Mississippi Kite"
+},
+"Ixobrychus exilis": {
+"fr": "petit blongios",
+"en": "Least Bittern"
+},
+"Ixoreus naevius": {
+"fr": "Grive à collier",
+"en": "Varied Thrush"
+},
+"Jabiru mycteria": {
+"fr": "Jabiru d'Amérique",
+"en": "Jabiru"
+},
+"Jacana jacana": {
+"fr": "Jacana noir",
+"en": "Wattled Jacana"
+},
+"Jacana spinosa": {
+"fr": "Jacana du Mexique",
+"en": "Northern Jacana"
+},
+"Junco hyemalis": {
+"fr": "Junco ardoisé",
+"en": "Dark-eyed Junco"
+},
+"Junco hyemalis caniceps": {
+"en": "Gray-headed Junco"
+},
+"Junco hyemalis hyemalis": {
+"fr": "Junco ardoisé",
+"en": "Dark-eyed Junco"
+},
+"Junco hyemalis oreganus": {
+"en": "Alaskan Oregon Junco"
+},
+"Junco phaeonotus": {
+"fr": "Junco aux yeux jaunes",
+"en": "Yellow-eyed Junco"
+},
+"Lagopus lagopus": {
+"fr": "Lagopède des saules",
+"en": "Willow Ptarmigan"
+},
+"Lampornis clemenciae": {
+"fr": "Colibri à gorge bleue",
+"en": "Blue-throated Mountain-gem"
+},
+"Lanius collurio": {
+"fr": "Pie-grièche écorcheur",
+"en": "Red-backed Shrike"
+},
+"Lanius excubitor": {
+"fr": "pie-griÃ¨che grise",
+"en": "Northern Shrike"
+},
+"Lanius ludovicianus": {
+"fr": "pie-grièche migratrice",
+"en": "Loggerhead Shrike"
+},
+"Larus argentatus": {
+"fr": "goéland argenté",
+"en": "Herring Gull"
+},
+"Larus argentatus smithsonianus": {
+"fr": "Goéland hudsonien",
+"en": "American Herring Gull"
+},
+"Larus californicus": {
+"fr": "Goéland de Californie",
+"en": "California Gull"
+},
+"Larus canus": {
+"fr": "Goéland cendré",
+"en": "Common Gull"
+},
+"Larus delawarensis": {
+"fr": "Goéland à bec cerclé",
+"en": "Ring-billed Gull"
+},
+"Larus dominicanus": {
+"fr": "Goéland dominicain",
+"en": "Kelp Gull"
+},
+"Larus dominicanus dominicanus": {
+"fr": "Goéland dominicain",
+"en": "Kelp Gull"
+},
+"Larus fuscus": {
+"fr": "Goéland brun",
+"en": "Lesser Black-backed Gull"
+},
+"Larus glaucescens": {
+"fr": "goéland à ailes grises",
+"en": "Glaucous-winged Gull"
+},
+"Larus glaucescens \\xd7 occidentalis": {},
+"Larus glaucoides": {
+"fr": "Goéland à ailes blanches",
+"en": "Iceland Gull"
+},
+"Larus heermanni": {
+"fr": "Goéland de Heermann",
+"en": "Heermann's Gull"
+},
+"Larus hyperboreus": {
+"fr": "Goéland bourgmestre",
+"en": "Glaucous Gull"
+},
+"Larus livens": {
+"fr": "Goéland de Cortez",
+"en": "Yellow-footed Gull"
+},
+"Larus marinus": {
+"fr": "Goéland marin",
+"en": "Great Black-backed Gull"
+},
+"Larus michahellis": {
+"fr": "Goéland leucophée",
+"en": "Yellow-legged Gull"
+},
+"Larus occidentalis": {
+"fr": "Goéland d'Audubon",
+"en": "Western Gull"
+},
+"Larus thayeri": {
+"fr": "goéland de Thayer",
+"en": "Thayer's Gull"
+},
+"Leptoptilos crumenifer": {
+"fr": "Marabout d'Afrique",
+"en": "Marabou Stork"
+},
+"Leptotila verreauxi": {
+"fr": "Colombe de Verreaux",
+"en": "White-tipped Dove"
+},
+"Leucophaeus atricilla": {
+"fr": "mouette atricille",
+"en": "Laughing Gull"
+},
+"Leucophaeus pipixcan": {
+"fr": "mouette de Franklin",
+"en": "Franklin's Gull"
+},
+"Limnodromus griseus": {
+"fr": "Bécassin à bec court",
+"en": "Short-billed Dowitcher"
+},
+"Limnodromus scolopaceus": {
+"fr": "Bécassin à long bec",
+"en": "Long-billed Dowitcher"
+},
+"Limosa fedoa": {
+"fr": "barge marbrée",
+"en": "Marbled Godwit"
+},
+"Limosa haemastica": {
+"fr": "barge hudsonienne",
+"en": "Hudsonian Godwit"
+},
+"Limosa lapponica": {
+"fr": "Barge rousse",
+"en": "Bar-tailed Godwit"
+},
+"Limosa limosa": {
+"fr": "Barge à queue noire",
+"en": "Black-tailed Godwit"
+},
+"Lonchura oryzivora": {
+"fr": "Padda de Java",
+"en": "Java Sparrow"
+},
+"Lonchura punctulata": {
+"fr": "Capucin damier",
+"en": "Scaly-breasted Munia"
+},
+"Lophodytes cucullatus": {
+"fr": "Harle couronné",
+"en": "Hooded Merganser"
+},
+"Lophura leucomelanos": {
+"fr": "Faisan leucomèle",
+"en": "Kalij Pheasant"
+},
+"Loxia curvirostra": {
+"fr": "bec-croisé des sapins",
+"en": "Red Crossbill"
+},
+"Loxia leucoptera": {
+"fr": "Bec-croisé bifascié",
+"en": "White-winged Crossbill"
+},
+"Luscinia svecica": {
+"fr": "gorgebleue à miroir",
+"en": "Bluethroat"
+},
+"Malurus cyaneus": {
+"fr": "Mérion superbe",
+"en": "Superb Fairywren"
+},
+"Manorina melanocephala": {
+"fr": "Méliphage bruyant",
+"en": "Noisy Miner"
+},
+"Megaceryle alcyon": {
+"fr": "martin-pêcheur d'Amérique",
+"en": "Belted Kingfisher"
+},
+"Megaceryle torquata": {
+"fr": "Martin-pêcheur à ventre roux",
+"en": "Ringed Kingfisher"
+},
+"Megadyptes antipodes": {
+"fr": "Manchot antipode",
+"en": "Yellow-eyed Penguin"
+},
+"Megarynchus pitangua": {
+"fr": "Tyran pitangua",
+"en": "Boat-billed Flycatcher"
+},
+"Megascops asio": {
+"fr": "petit-duc maculé",
+"en": "Eastern Screech-Owl"
+},
+"Megascops kennicottii": {
+"fr": "petit-duc des montagnes",
+"en": "Western Screech-Owl"
+},
+"Melanerpes aurifrons": {
+"fr": "Pic à front doré",
+"en": "Golden-fronted Woodpecker"
+},
+"Melanerpes carolinus": {
+"fr": "Pic à ventre roux",
+"en": "Red-bellied Woodpecker"
+},
+"Melanerpes chrysogenys": {
+"fr": "Pic élégant",
+"en": "Golden-cheeked Woodpecker"
+},
+"Melanerpes erythrocephalus": {
+"fr": "pic à tête rouge",
+"en": "Red-headed Woodpecker"
+},
+"Melanerpes formicivorus": {
+"fr": "Pic glandivore",
+"en": "Acorn Woodpecker"
+},
+"Melanerpes lewis": {
+"fr": "pic de Lewis",
+"en": "Lewis's Woodpecker"
+},
+"Melanerpes pucherani": {
+"fr": "Pic de Pucheran",
+"en": "Black-cheeked Woodpecker"
+},
+"Melanerpes uropygialis": {
+"fr": "pic des saguaros",
+"en": "Gila Woodpecker"
+},
+"Melanitta americana": {
+"fr": "Macreuse à bec jaune",
+"en": "Black Scoter"
+},
+"Melanitta fusca": {
+"fr": "Macreuse brune",
+"en": "Velvet Scoter"
+},
+"Melanitta perspicillata": {
+"fr": "macreuse à front blanc",
+"en": "Surf Scoter"
+},
+"Melanotis caerulescens": {
+"fr": "Moqueur bleu",
+"en": "Blue Mockingbird"
+},
+"Meleagris gallopavo": {
+"fr": "Dindon sauvage",
+"en": "Wild Turkey"
+},
+"Meleagris gallopavo intermedia": {
+"en": "Rio Grande Wild Turkey"
+},
+"Meleagris gallopavo silvestris": {
+"en": "Eastern Wild Turkey"
+},
+"Meleagris ocellata": {
+"fr": "Dindon ocellé",
+"en": "Ocellated Turkey"
+},
+"Melopsittacus undulatus": {
+"fr": "Perruche ondulée",
+"en": "Budgerigar"
+},
+"Melospiza georgiana": {
+"fr": "bruant des marais",
+"en": "Swamp Sparrow"
+},
+"Melospiza lincolnii": {
+"fr": "bruant de Lincoln",
+"en": "Lincoln's Sparrow"
+},
+"Melospiza melodia": {
+"fr": "Bruant chanteur",
+"en": "Song Sparrow"
+},
+"Melozone aberti": {
+"fr": "Tohi d'Abert",
+"en": "Abert's Towhee"
+},
+"Melozone crissalis": {
+"fr": "Tohi de Californie",
+"en": "California Towhee"
+},
+"Melozone fusca": {
+"fr": "Tohi des canyons",
+"en": "Canyon Towhee"
+},
+"Mergus merganser": {
+"fr": "Harle bièvre",
+"en": "Common Merganser"
+},
+"Mergus serrator": {
+"fr": "Harle huppé",
+"en": "Red-breasted Merganser"
+},
+"Merops apiaster": {
+"fr": "Guêpier d'Europe",
+"en": "European Bee-eater"
+},
+"Merops orientalis": {
+"fr": "Guêpier d'Orient",
+"en": "Asian Green Bee-eater"
+},
+"Merops pusillus": {
+"fr": "Guêpier nain",
+"en": "Little Bee-eater"
+},
+"Microcarbo melanoleucos": {
+"fr": "Cormoran pie",
+"en": "Little Pied Cormorant"
+},
+"Microcarbo melanoleucos brevirostris": {
+"en": "New Zealand Little Pied Cormorant"
+},
+"Milvago chimachima": {
+"fr": "Caracara à tête jaune",
+"en": "Yellow-headed Caracara"
+},
+"Milvus migrans": {
+"fr": "Milan noir",
+"en": "Black Kite"
+},
+"Milvus milvus": {
+"fr": "Milan royal",
+"en": "Red Kite"
+},
+"Mimus gilvus": {
+"fr": "Moqueur des savanes",
+"en": "Tropical Mockingbird"
+},
+"Mimus polyglottos": {
+"fr": "moqueur polyglotte",
+"en": "Northern Mockingbird"
+},
+"Mitrephanes phaeocercus": {
+"fr": "Moucherolle huppé",
+"en": "Tawny Tufted-Flycatcher"
+},
+"Mniotilta varia": {
+"fr": "paruline noir et blanc",
+"en": "Black-and-white Warbler"
+},
+"Molothrus aeneus": {
+"fr": "Vacher bronzé",
+"en": "Bronzed Cowbird"
+},
+"Molothrus ater": {
+"fr": "Vacher à tête brune",
+"en": "Brown-headed Cowbird"
+},
+"Momotus coeruliceps": {
+"fr": "Motmot à tête bleue",
+"en": "Blue-capped Motmot"
+},
+"Momotus lessonii": {
+"fr": "Motmot de Lesson",
+"en": "Lesson's Motmot"
+},
+"Momotus mexicanus": {
+"fr": "Motmot à tête rousse",
+"en": "Mexican Motmot"
+},
+"Monticola solitarius": {
+"fr": "Monticole bleu",
+"en": "Blue Rock-Thrush"
+},
+"Morus bassanus": {
+"fr": "Fou de bassan",
+"en": "Northern Gannet"
+},
+"Morus serrator": {
+"fr": "Fou austral",
+"en": "Australasian Gannet"
+},
+"Motacilla aguimp": {
+"fr": "Bergeronnette pie",
+"en": "African Pied Wagtail"
+},
+"Motacilla alba": {
+"fr": "Bergeronnette grise",
+"en": "White Wagtail"
+},
+"Motacilla cinerea": {
+"fr": "Bergeronnette des ruisseaux",
+"en": "Grey Wagtail"
+},
+"Motacilla flava": {
+"fr": "Bergeronnette printanière",
+"en": "Western Yellow Wagtail"
+},
+"Muscicapa striata": {
+"fr": "Gobemouche gris",
+"en": "Spotted Flycatcher"
+},
+"Myadestes townsendi": {
+"fr": "solitaire de Townsend",
+"en": "Townsend's Solitaire"
+},
+"Mycteria americana": {
+"fr": "Tantale d'Amérique",
+"en": "Wood Stork"
+},
+"Mycteria ibis": {
+"fr": "Tantale ibis",
+"en": "Yellow-billed Stork"
+},
+"Myiarchus cinerascens": {
+"fr": "tyran à gorge cendrée",
+"en": "Ash-throated Flycatcher"
+},
+"Myiarchus crinitus": {
+"fr": "tyran huppé",
+"en": "Great Crested Flycatcher"
+},
+"Myiarchus tuberculifer": {
+"fr": "Tyran olivâtre",
+"en": "Dusky-capped Flycatcher"
+},
+"Myiarchus tyrannulus": {
+"fr": "tyran de Wied",
+"en": "Brown-crested Flycatcher"
+},
+"Myioborus miniatus": {
+"fr": "Paruline ardoisée",
+"en": "Slate-throated Whitestart"
+},
+"Myioborus pictus": {
+"fr": "Paruline à ailes blanches",
+"en": "Painted Whitestart"
+},
+"Myiodynastes luteiventris": {
+"fr": "Tyran tigré",
+"en": "Sulphur-bellied Flycatcher"
+},
+"Myiopsitta monachus": {
+"fr": "Conure veuve",
+"en": "Monk Parakeet"
+},
+"Myiozetetes similis": {
+"fr": "Tyran sociable",
+"en": "Social Flycatcher"
+},
+"Nestor meridionalis": {
+"fr": "Nestor superbe",
+"en": "New Zealand Kaka"
+},
+"Nestor meridionalis septentrionalis": {
+"en": "North Island Kākā"
+},
+"Nestor notabilis": {
+"fr": "Nestor kéa",
+"en": "Kea"
+},
+"Netta rufina": {
+"fr": "Nette rousse",
+"en": "Red-crested Pochard"
+},
+"Ninox novaeseelandiae novaeseelandiae": {
+"fr": "Ninoxe boubouk",
+"en": "Morepork"
+},
+"Notiomystis cincta": {
+"fr": "Hihi de Nouvelle-Zélande",
+"en": "Stitchbird"
+},
+"Nucifraga columbiana": {
+"fr": "Cassenoix d'Amérique",
+"en": "Clark's Nutcracker"
+},
+"Numenius americanus": {
+"fr": "Courlis à long bec",
+"en": "Long-billed Curlew"
+},
+"Numenius arquata": {
+"fr": "Courlis cendré",
+"en": "Eurasian Curlew"
+},
+"Numenius phaeopus": {
+"fr": "Courlis corlieu",
+"en": "Eurasian Whimbrel"
+},
+"Numida meleagris": {
+"fr": "Pintade de Numidie",
+"en": "Helmeted Guineafowl"
+},
+"Nyctanassa violacea": {
+"fr": "bihoreau violacé",
+"en": "Yellow-crowned Night Heron"
+},
+"Nyctibius jamaicensis": {
+"fr": "Ibijau jamaïcain",
+"en": "Northern Potoo"
+},
+"Nycticorax nycticorax": {
+"fr": "Bihoreau gris",
+"en": "Black-crowned Night Heron"
+},
+"Nyctidromus albicollis": {
+"fr": "Engoulevent pauraqué",
+"en": "Common Pauraque"
+},
+"Oceanites oceanicus": {
+"fr": "océanite de Wilson",
+"en": "Wilson's Storm-Petrel"
+},
+"Ocyphaps lophotes": {
+"fr": "Colombine longup",
+"en": "Crested Pigeon"
+},
+"Oenanthe oenanthe": {
+"fr": "Traquet motteux",
+"en": "Northern Wheatear"
+},
+"Onychognathus morio": {
+"fr": "Rufipenne morio",
+"en": "Red-winged Starling"
+},
+"Onychoprion fuscatus": {
+"fr": "Sterne fuligineuse",
+"en": "Sooty Tern"
+},
+"Opisthocomus hoazin": {
+"fr": "Hoazin huppé",
+"en": "Hoatzin"
+},
+"Oreoscoptes montanus": {
+"fr": "moqueur des armoises",
+"en": "Sage Thrasher"
+},
+"Oreothlypis celata": {
+"fr": "paruline verdâtre",
+"en": "Orange-crowned Warbler"
+},
+"Oreothlypis peregrina": {
+"fr": "paruline obscure",
+"en": "Tennessee Warbler"
+},
+"Oreothlypis ruficapilla": {
+"fr": "paruline à joues grises",
+"en": "Nashville Warbler"
+},
+"Oriturus superciliosus": {
+"fr": "Bruant rayé",
+"en": "Striped Sparrow"
+},
+"Ortalis poliocephala": {
+"fr": "Ortalide de Wagler",
+"en": "West Mexican Chachalaca"
+},
+"Ortalis vetula": {
+"fr": "Ortalide chacamel",
+"en": "Plain Chachalaca"
+},
+"Oxyura jamaicensis": {
+"fr": "Érismature rousse",
+"en": "Ruddy Duck"
+},
+"Pachyramphus aglaiae": {
+"fr": "bécarde à gorge rose",
+"en": "Rose-throated Becard"
+},
+"Pandion haliaetus": {
+"fr": "Balbuzard pêcheur",
+"en": "Osprey"
+},
+"Parabuteo unicinctus": {
+"fr": "Buse de Harris",
+"en": "Harris's Hawk"
+},
+"Parkesia motacilla": {
+"fr": "paruline hochequeue",
+"en": "Louisiana Waterthrush"
+},
+"Parkesia noveboracensis": {
+"fr": "paruline des ruisseaux",
+"en": "Northern Waterthrush"
+},
+"Paroaria capitata": {
+"fr": "Paroare à bec jaune",
+"en": "Yellow-billed Cardinal"
+},
+"Paroaria coronata": {
+"fr": "Paroare huppé",
+"en": "Red-crested Cardinal"
+},
+"Parus major": {
+"fr": "Mésange charbonnière",
+"en": "Great Tit"
+},
+"Passer domesticus": {
+"fr": "Moineau domestique",
+"en": "House Sparrow"
+},
+"Passer italiae": {
+"fr": "Moineau cisalpin",
+"en": "Italian Sparrow"
+},
+"Passer montanus": {
+"fr": "Moineau friquet",
+"en": "Eurasian Tree Sparrow"
+},
+"Passerculus sandwichensis": {
+"fr": "bruant des prés",
+"en": "Savannah Sparrow"
+},
+"Passerella iliaca": {
+"fr": "bruant fauve",
+"en": "Fox Sparrow"
+},
+"Passerina amoena": {
+"fr": "passerin azuré",
+"en": "Lazuli Bunting"
+},
+"Passerina caerulea": {
+"fr": "Guiraca bleu",
+"en": "Blue Grosbeak"
+},
+"Passerina ciris": {
+"fr": "Passerin nonpareil",
+"en": "Painted Bunting"
+},
+"Passerina cyanea": {
+"fr": "passerin indigo",
+"en": "Indigo Bunting"
+},
+"Passerina leclancherii": {
+"fr": "Passerin arc-en-ciel",
+"en": "Orange-breasted Bunting"
+},
+"Passerina versicolor": {
+"fr": "Passerin varié",
+"en": "Varied Bunting"
+},
+"Patagioenas fasciata": {
+"fr": "Pigeon à queue barrée",
+"en": "Band-tailed Pigeon"
+},
+"Patagioenas flavirostris": {
+"fr": "Pigeon à bec rouge",
+"en": "Red-billed Pigeon"
+},
+"Patagioenas leucocephala": {
+"fr": "Pigeon à couronne blanche",
+"en": "White-crowned Pigeon"
+},
+"Pavo cristatus": {
+"fr": "Paon bleu",
+"en": "Indian Peafowl"
+},
+"Pelecanus conspicillatus": {
+"fr": "Pélican à lunettes",
+"en": "Australian Pelican"
+},
+"Pelecanus erythrorhynchos": {
+"fr": "pélican d'Amérique",
+"en": "American White Pelican"
+},
+"Pelecanus occidentalis": {
+"fr": "Pélican brun",
+"en": "Brown Pelican"
+},
+"Pelecanus occidentalis californicus": {
+"fr": "Pélican Brun de Californie",
+"en": "California Brown Pelican"
+},
+"Pelecanus occidentalis carolinensis": {
+"en": "Eastern Brown Pelican"
+},
+"Pelecanus onocrotalus": {
+"fr": "Pélican blanc",
+"en": "Great White Pelican"
+},
+"Penelope purpurascens": {
+"fr": "Pénélope panachée",
+"en": "Crested Guan"
+},
+"Periparus ater": {
+"fr": "Mésange noire",
+"en": "Coal Tit"
+},
+"Perisoreus canadensis": {
+"fr": "mésangeai du Canada",
+"en": "Canada Jay"
+},
+"Petrochelidon fulva": {
+"fr": "Hirondelle à front brun",
+"en": "Cave Swallow"
+},
+"Petrochelidon pyrrhonota": {
+"fr": "hirondelle à front blanc",
+"en": "Cliff Swallow"
+},
+"Petroica australis australis": {
+"fr": "Miro rubisole",
+"en": "South Island Robin"
+},
+"Petroica australis longipes": {
+"fr": "Miro de Garnot",
+"en": "North Island Robin"
+},
+"Petroica macrocephala macrocephala": {
+"fr": "Miro mésange",
+"en": "Tomtit"
+},
+"Peucaea ruficauda": {
+"fr": "Bruant ligné",
+"en": "Stripe-headed Sparrow"
+},
+"Phaethon aethereus": {
+"fr": "phaéton à bec rouge",
+"en": "Red-billed Tropicbird"
+},
+"Phainopepla nitens": {
+"fr": "Phénopèple luisant",
+"en": "Phainopepla"
+},
+"Phalacrocorax auritus": {
+"fr": "Cormoran à aigrettes",
+"en": "Double-crested Cormorant"
+},
+"Phalacrocorax brasilianus": {
+"fr": "Cormoran vigua",
+"en": "Neotropic Cormorant"
+},
+"Phalacrocorax carbo": {
+"fr": "Grand Cormoran",
+"en": "Great Cormorant"
+},
+"Phalacrocorax carbo novaehollandiae": {
+"fr": "Grand Cormoran d'Australasie",
+"en": "Australasian Great Cormorant"
+},
+"Phalacrocorax pelagicus": {
+"fr": "Cormoran pélagique",
+"en": "Pelagic Cormorant"
+},
+"Phalacrocorax penicillatus": {
+"fr": "Cormoran de Brandt",
+"en": "Brandt's Cormorant"
+},
+"Phalacrocorax sulcirostris": {
+"fr": "Cormoran noir",
+"en": "Little Black Cormorant"
+},
+"Phalacrocorax varius": {
+"fr": "Cormoran varié",
+"en": "Pied Cormorant"
+},
+"Phalacrocorax varius varius": {
+"fr": "Cormoran varié",
+"en": "Pied Cormorant"
+},
+"Phalaenoptilus nuttallii": {
+"fr": "engoulevent de Nuttall",
+"en": "Common Poorwill"
+},
+"Phalaropus fulicarius": {
+"fr": "Phalarope à bec large",
+"en": "Red Phalarope"
+},
+"Phalaropus lobatus": {
+"fr": "Phalarope à bec étroit",
+"en": "Red-necked Phalarope"
+},
+"Phalaropus tricolor": {
+"fr": "Phalarope de Wilson",
+"en": "Wilson's Phalarope"
+},
+"Pharomachrus mocinno": {
+"fr": "Quetzal resplendissant",
+"en": "Resplendent Quetzal"
+},
+"Phasianus colchicus": {
+"fr": "Faisan de Colchide",
+"en": "Ring-necked Pheasant"
+},
+"Pheucticus ludovicianus": {
+"fr": "Cardinal à poitrine rose",
+"en": "Rose-breasted Grosbeak"
+},
+"Pheucticus melanocephalus": {
+"fr": "Cardinal à tête noire",
+"en": "Black-headed Grosbeak"
+},
+"Philesturnus rufusater": {
+"fr": "Créadion de Lesson",
+"en": "North Island Saddleback"
+},
+"Phoebastria immutabilis": {
+"fr": "Albatros de Laysan",
+"en": "Laysan Albatross"
+},
+"Phoebastria nigripes": {
+"fr": "Albatros à pieds noirs",
+"en": "Black-footed Albatross"
+},
+"Phoenicopterus roseus": {
+"fr": "Flamant rose",
+"en": "Greater Flamingo"
+},
+"Phoenicopterus ruber": {
+"fr": "Flamant des Caraïbes",
+"en": "American Flamingo"
+},
+"Phoenicurus ochruros": {
+"fr": "Rougequeue noir",
+"en": "Black Redstart"
+},
+"Phoenicurus phoenicurus": {
+"fr": "Rougequeue à front blanc",
+"en": "Common Redstart"
+},
+"Phylloscopus collybita": {
+"fr": "Pouillot véloce",
+"en": "Common Chiffchaff"
+},
+"Piaya cayana": {
+"fr": "Piaye écureuil",
+"en": "Common Squirrel-Cuckoo"
+},
+"Pica hudsonia": {
+"fr": "pie d'Amérique",
+"en": "Black-billed Magpie"
+},
+"Pica nuttalli": {
+"fr": "Pie à bec jaune",
+"en": "Yellow-billed Magpie"
+},
+"Pica pica": {
+"fr": "pie bavarde",
+"en": "Black-billed Magpie"
+},
+"Picoides albolarvatus": {
+"fr": "Pic à tête blanche",
+"en": "White-headed Woodpecker"
+},
+"Picoides arcticus": {
+"fr": "pic à dos noir",
+"en": "Black-backed Woodpecker"
+},
+"Picoides dorsalis": {
+"fr": "pic à dos rayé",
+"en": "American Three-toed Woodpecker"
+},
+"Picoides nuttallii": {
+"fr": "Pic de Nuttall",
+"en": "Nuttall's Woodpecker"
+},
+"Picoides pubescens": {
+"fr": "pic mineur",
+"en": "Downy Woodpecker"
+},
+"Picoides scalaris": {
+"fr": "pic arlequin",
+"en": "Ladder-backed Woodpecker"
+},
+"Picoides villosus": {
+"fr": "pic chevelu",
+"en": "Hairy Woodpecker"
+},
+"Picus viridis": {
+"fr": "Pic vert",
+"en": "European Green Woodpecker"
+},
+"Pinicola enucleator": {
+"fr": "durbec des sapins",
+"en": "Pine Grosbeak"
+},
+"Pipilo chlorurus": {
+"fr": "Tohi à queue verte",
+"en": "Green-tailed Towhee"
+},
+"Pipilo erythrophthalmus": {
+"fr": "Tohi à flancs roux",
+"en": "Eastern Towhee"
+},
+"Pipilo maculatus": {
+"fr": "tohi tacheté",
+"en": "Spotted Towhee"
+},
+"Piranga bidentata": {
+"fr": "Piranga à dos rayé",
+"en": "Flame-colored Tanager"
+},
+"Piranga flava": {
+"fr": "Piranga orangé",
+"en": "Hepatic Tanager"
+},
+"Piranga ludoviciana": {
+"fr": "Piranga à tête rouge",
+"en": "Western Tanager"
+},
+"Piranga olivacea": {
+"fr": "Piranga écarlate",
+"en": "Scarlet Tanager"
+},
+"Piranga rubra": {
+"fr": "Piranga vermillon",
+"en": "Summer Tanager"
+},
+"Pitangus sulphuratus": {
+"fr": "Tyran quiquivi",
+"en": "Great Kiskadee"
+},
+"Platalea ajaja": {
+"fr": "Spatule rosée",
+"en": "Roseate Spoonbill"
+},
+"Platalea alba": {
+"fr": "Spatule d'Afrique",
+"en": "African Spoonbill"
+},
+"Platalea leucorodia": {
+"fr": "Spatule blanche",
+"en": "Eurasian Spoonbill"
+},
+"Platalea regia": {
+"fr": "Spatule royale",
+"en": "Royal Spoonbill"
+},
+"Platycercus elegans": {
+"fr": "Perruche de Pennant",
+"en": "Crimson Rosella"
+},
+"Platycercus eximius": {
+"fr": "Perruche omnicolore",
+"en": "Eastern Rosella"
+},
+"Plectrophenax nivalis": {
+"fr": "Plectrophane des neiges",
+"en": "Snow Bunting"
+},
+"Plegadis chihi": {
+"fr": "ibis à face blanche",
+"en": "White-faced Ibis"
+},
+"Plegadis falcinellus": {
+"fr": "Ibis falcinelle",
+"en": "Glossy Ibis"
+},
+"Pluvialis dominica": {
+"fr": "pluvier bronzé",
+"en": "American Golden-Plover"
+},
+"Pluvialis fulva": {
+"fr": "Pluvier fauve",
+"en": "Pacific Golden-Plover"
+},
+"Pluvialis squatarola": {
+"fr": "Pluvier argenté",
+"en": "Black-bellied Plover"
+},
+"Podiceps auritus": {
+"fr": "Grèbe esclavon",
+"en": "Horned Grebe"
+},
+"Podiceps cristatus": {
+"fr": "Grèbe huppé",
+"en": "Great Crested Grebe"
+},
+"Podiceps grisegena": {
+"fr": "Grèbe jougris",
+"en": "Red-necked Grebe"
+},
+"Podiceps nigricollis": {
+"fr": "Grèbe à cou noir",
+"en": "Eared Grebe"
+},
+"Podilymbus podiceps": {
+"fr": "Grèbe à bec bigarré",
+"en": "Pied-billed Grebe"
+},
+"Poecile atricapillus": {
+"fr": "mésange à tête noire",
+"en": "Black-capped Chickadee"
+},
+"Poecile carolinensis": {
+"fr": "Mésange de Caroline",
+"en": "Carolina Chickadee"
+},
+"Poecile gambeli": {
+"fr": "Mésange de Gambel",
+"en": "Mountain Chickadee"
+},
+"Poecile rufescens": {
+"fr": "Mésange à dos marron",
+"en": "Chestnut-backed Chickadee"
+},
+"Polioptila caerulea": {
+"fr": "Gobemoucheron gris-bleu",
+"en": "Blue-gray Gnatcatcher"
+},
+"Polioptila melanura": {
+"fr": "Gobemoucheron à queue noire",
+"en": "Black-tailed Gnatcatcher"
+},
+"Pooecetes gramineus": {
+"fr": "bruant vespéral",
+"en": "Vesper Sparrow"
+},
+"Porphyrio hochstetteri": {
+"fr": "Takahé du Sud",
+"en": "South Island Takahē"
+},
+"Porphyrio martinicus": {
+"fr": "Talève violacée",
+"en": "Purple Gallinule"
+},
+"Porphyrio melanotus": {
+"fr": "Talève australe",
+"en": "Australasian Swamphen"
+},
+"Porphyrio melanotus melanotus": {
+"fr": "Talève australe",
+"en": "Australasian Swamphen"
+},
+"Porphyrio poliocephalus": {
+"fr": "Talève à tête grise",
+"en": "Gray-headed Swamphen"
+},
+"Porzana carolina": {
+"fr": "marouette de Caroline",
+"en": "Sora"
+},
+"Progne subis": {
+"fr": "hirondelle noire",
+"en": "Purple Martin"
+},
+"Prosthemadera novaeseelandiae": {
+"fr": "Méliphage tui",
+"en": "Tūī"
+},
+"Prosthemadera novaeseelandiae novaeseelandiae": {
+"fr": "Méliphage tui",
+"en": "Tūī"
+},
+"Protonotaria citrea": {
+"fr": "paruline orangée",
+"en": "Prothonotary Warbler"
+},
+"Prunella modularis": {
+"fr": "Accenteur mouchet",
+"en": "Dunnock"
+},
+"Psaltriparus minimus": {
+"fr": "Orite buissonnière",
+"en": "Bushtit"
+},
+"Psarocolius montezuma": {
+"fr": "Cassique de Montezuma",
+"en": "Montezuma Oropendola"
+},
+"Psilorhinus morio": {
+"fr": "Geai enfumé",
+"en": "Brown Jay"
+},
+"Psittacara erythrogenys": {
+"fr": "Conure à tête rouge",
+"en": "Red-masked Parakeet"
+},
+"Psittacara holochlorus": {
+"fr": "Conure verte",
+"en": "Green Parakeet"
+},
+"Psittacula krameri": {
+"fr": "Perruche à collier",
+"en": "Rose-ringed Parakeet"
+},
+"Pteroglossus torquatus": {
+"fr": "Araçari à collier",
+"en": "Collared Aracari"
+},
+"Ptiliogonys cinereus": {
+"fr": "Ptilogon cendré",
+"en": "Gray Silky-flycatcher"
+},
+"Pycnonotus barbatus": {
+"fr": "Bulbul des jardins",
+"en": "Common Bulbul"
+},
+"Pycnonotus cafer": {
+"fr": "Bulbul à ventre rouge",
+"en": "Red-vented Bulbul"
+},
+"Pycnonotus jocosus": {
+"fr": "Bulbul orphée",
+"en": "Red-whiskered Bulbul"
+},
+"Pyrocephalus rubinus": {
+"fr": "Moucherolle vermillon",
+"en": "Vermilion Flycatcher"
+},
+"Pyrrhocorax graculus": {
+"fr": "Chocard à bec jaune",
+"en": "Yellow-billed Chough"
+},
+"Pyrrhula pyrrhula": {
+"fr": "Bouvreuil pivoine",
+"en": "Eurasian Bullfinch"
+},
+"Quiscalus major": {
+"fr": "Quiscale des marais",
+"en": "Boat-tailed Grackle"
+},
+"Quiscalus mexicanus": {
+"fr": "Quiscale à longue queue",
+"en": "Great-tailed Grackle"
+},
+"Quiscalus niger": {
+"fr": "Quiscale noir",
+"en": "Greater Antillean Grackle"
+},
+"Quiscalus quiscula": {
+"fr": "quiscale bronzé",
+"en": "Common Grackle"
+},
+"Rallus crepitans": {
+"fr": "Râle tapageur",
+"en": "Clapper Rail"
+},
+"Rallus limicola": {
+"fr": "râle de Virginie",
+"en": "Virginia Rail"
+},
+"Rallus obsoletus": {
+"fr": "Râle de Californie",
+"en": "Ridgway's Rail"
+},
+"Ramphastos ambiguus": {
+"fr": "Toucan tocard",
+"en": "Yellow-throated Toucan"
+},
+"Ramphastos sulfuratus": {
+"fr": "Toucan à carène",
+"en": "Keel-billed Toucan"
+},
+"Ramphocelus passerinii": {
+"fr": "Tangara à croupion rouge",
+"en": "Passerini's Tanager"
+},
+"Recurvirostra americana": {
+"fr": "Avocette d'Amérique",
+"en": "American Avocet"
+},
+"Recurvirostra avosetta": {
+"fr": "Avocette élégante",
+"en": "Pied Avocet"
+},
+"Regulus calendula": {
+"fr": "roitelet à couronne rubis",
+"en": "Ruby-crowned Kinglet"
+},
+"Regulus ignicapilla": {
+"fr": "Roitelet triple-bandeau",
+"en": "Common Firecrest"
+},
+"Regulus regulus": {
+"fr": "Roitelet huppé",
+"en": "Goldcrest"
+},
+"Regulus satrapa": {
+"fr": "roitelet à couronne dorée",
+"en": "Golden-crowned Kinglet"
+},
+"Rhipidura fuliginosa": {
+"fr": "Rhipidure à collier",
+"en": "New Zealand Fantail"
+},
+"Rhipidura fuliginosa fuliginosa": {
+"fr": "Rhipidure à collier",
+"en": "New Zealand Fantail"
+},
+"Rhipidura fuliginosa placabilis": {
+"fr": "Rhipidure à collier de l'île du Nord",
+"en": "North Island Fantail"
+},
+"Rhipidura leucophrys": {
+"fr": "Rhipidure hochequeue",
+"en": "Willie Wagtail"
+},
+"Riparia riparia": {
+"fr": "Hirondelle de rivage",
+"en": "Bank Swallow"
+},
+"Rissa tridactyla": {
+"fr": "Mouette tridactyle",
+"en": "Black-legged Kittiwake"
+},
+"Rostrhamus sociabilis": {
+"fr": "Milan des marais",
+"en": "Snail Kite"
+},
+"Rupornis magnirostris": {
+"fr": "Buse à gros bec",
+"en": "Roadside Hawk"
+},
+"Rynchops niger": {
+"fr": "Bec-en-ciseaux noir",
+"en": "Black Skimmer"
+},
+"Sagittarius serpentarius": {
+"fr": "Messager sagittaire",
+"en": "Secretarybird"
+},
+"Salpinctes obsoletus": {
+"fr": "troglodyte des rochers",
+"en": "Rock Wren"
+},
+"Saltator atriceps": {
+"fr": "Saltator à tête noire",
+"en": "Black-headed Saltator"
+},
+"Saltator coerulescens": {
+"fr": "Saltator gris",
+"en": "Bluish-gray Saltator"
+},
+"Sarcoramphus papa": {
+"fr": "Sarcoramphe roi",
+"en": "King Vulture"
+},
+"Saxicola rubetra": {
+"fr": "Tarier des prés",
+"en": "Whinchat"
+},
+"Saxicola rubicola": {
+"fr": "Tarier pâtre",
+"en": "European Stonechat"
+},
+"Sayornis nigricans": {
+"fr": "Moucherolle noir",
+"en": "Black Phoebe"
+},
+"Sayornis phoebe": {
+"fr": "moucherolle phébi",
+"en": "Eastern Phoebe"
+},
+"Sayornis saya": {
+"fr": "Moucherolle à ventre roux",
+"en": "Say's Phoebe"
+},
+"Scolopax minor": {
+"fr": "bécasse d'Amérique",
+"en": "American Woodcock"
+},
+"Scopus umbretta": {
+"fr": "Ombrette africaine",
+"en": "Hamerkop"
+},
+"Seiurus aurocapilla": {
+"fr": "Paruline couronnée",
+"en": "Ovenbird"
+},
+"Selasphorus calliope": {
+"fr": "colibri calliope",
+"en": "Calliope Hummingbird"
+},
+"Selasphorus platycercus": {
+"fr": "Colibri à queue large",
+"en": "Broad-tailed Hummingbird"
+},
+"Selasphorus rufus": {
+"fr": "colibri roux",
+"en": "Rufous Hummingbird"
+},
+"Selasphorus sasin": {
+"fr": "Colibri d'Allen",
+"en": "Allen's Hummingbird"
+},
+"Serinus mozambicus": {
+"fr": "Serin du Mozambique",
+"en": "Yellow-fronted Canary"
+},
+"Serinus serinus": {
+"fr": "Serin cini",
+"en": "European Serin"
+},
+"Setophaga americana": {
+"fr": "paruline à collier",
+"en": "Northern Parula"
+},
+"Setophaga caerulescens": {
+"fr": "paruline bleue",
+"en": "Black-throated Blue Warbler"
+},
+"Setophaga castanea": {
+"fr": "paruline à poitrine baie",
+"en": "Bay-breasted Warbler"
+},
+"Setophaga cerulea": {
+"fr": "paruline azurée",
+"en": "Cerulean Warbler"
+},
+"Setophaga chrysoparia": {
+"fr": "Paruline à dos noir",
+"en": "Golden-cheeked Warbler"
+},
+"Setophaga citrina": {
+"fr": "paruline à capuchon",
+"en": "Hooded Warbler"
+},
+"Setophaga coronata": {
+"fr": "Paruline à croupion jaune",
+"en": "Yellow-rumped Warbler"
+},
+"Setophaga coronata auduboni": {
+"en": "Audubon's Warbler"
+},
+"Setophaga coronata coronata": {
+"fr": "Paruline à croupion jaune",
+"en": "Yellow-rumped Warbler"
+},
+"Setophaga discolor": {
+"fr": "paruline des prés",
+"en": "Prairie Warbler"
+},
+"Setophaga dominica": {
+"fr": "Paruline à gorge jaune",
+"en": "Yellow-throated Warbler"
+},
+"Setophaga fusca": {
+"fr": "paruline à gorge orangée",
+"en": "Blackburnian Warbler"
+},
+"Setophaga magnolia": {
+"fr": "paruline à tête cendrée",
+"en": "Magnolia Warbler"
+},
+"Setophaga nigrescens": {
+"fr": "paruline grise",
+"en": "Black-throated Gray Warbler"
+},
+"Setophaga occidentalis": {
+"fr": "paruline à tête jaune",
+"en": "Hermit Warbler"
+},
+"Setophaga palmarum": {
+"fr": "Paruline à couronne rousse",
+"en": "Palm Warbler"
+},
+"Setophaga pensylvanica": {
+"fr": "Paruline à flancs marron",
+"en": "Chestnut-sided Warbler"
+},
+"Setophaga petechia": {
+"fr": "Paruline des mangroves",
+"en": "Mangrove Yellow Warbler"
+},
+"Setophaga pinus": {
+"fr": "paruline des pins",
+"en": "Pine Warbler"
+},
+"Setophaga ruticilla": {
+"fr": "paruline flamboyante",
+"en": "American Redstart"
+},
+"Setophaga striata": {
+"fr": "paruline rayée",
+"en": "Blackpoll Warbler"
+},
+"Setophaga tigrina": {
+"fr": "paruline tigrée",
+"en": "Cape May Warbler"
+},
+"Setophaga townsendi": {
+"fr": "paruline de Townsend",
+"en": "Townsend's Warbler"
+},
+"Setophaga virens": {
+"fr": "paruline à gorge noire",
+"en": "Black-throated Green Warbler"
+},
+"Sialia currucoides": {
+"fr": "Merlebleu azuré",
+"en": "Mountain Bluebird"
+},
+"Sialia mexicana": {
+"fr": "Merlebleu de l'Ouest",
+"en": "Western Bluebird"
+},
+"Sialia sialis": {
+"fr": "merlebleu de l'est",
+"en": "Eastern Bluebird"
+},
+"Sicalis flaveola": {
+"fr": "Sicale bouton-d'or",
+"en": "Saffron Finch"
+},
+"Sitta canadensis": {
+"fr": "Sittelle à poitrine rousse",
+"en": "Red-breasted Nuthatch"
+},
+"Sitta carolinensis": {
+"fr": "Sittelle à poitrine blanche",
+"en": "White-breasted Nuthatch"
+},
+"Sitta europaea": {
+"fr": "Sittelle torchepot",
+"en": "Eurasian Nuthatch"
+},
+"Sitta pusilla": {
+"fr": "Sittelle à tête brune",
+"en": "Brown-headed Nuthatch"
+},
+"Sitta pygmaea": {
+"fr": "Sittelle pygmée",
+"en": "Pygmy Nuthatch"
+},
+"Somateria mollissima": {
+"fr": "eider à duvet",
+"en": "Common Eider"
+},
+"Spheniscus demersus": {
+"fr": "Manchot du Cap",
+"en": "African Penguin"
+},
+"Sphyrapicus nuchalis": {
+"fr": "Pic à nuque rouge",
+"en": "Red-naped Sapsucker"
+},
+"Sphyrapicus ruber": {
+"fr": "Pic à poitrine rouge",
+"en": "Red-breasted Sapsucker"
+},
+"Sphyrapicus thyroideus": {
+"fr": "Pic de Williamson",
+"en": "Williamson's Sapsucker"
+},
+"Sphyrapicus varius": {
+"fr": "Pic maculé",
+"en": "Yellow-bellied Sapsucker"
+},
+"Spinus lawrencei": {
+"fr": "Chardonneret gris",
+"en": "Lawrence's Goldfinch"
+},
+"Spinus pinus": {
+"fr": "tarin des pins",
+"en": "Pine Siskin"
+},
+"Spinus psaltria": {
+"fr": "Chardonneret mineur",
+"en": "Lesser Goldfinch"
+},
+"Spinus spinus": {
+"fr": "Tarin des aulnes",
+"en": "Eurasian Siskin"
+},
+"Spinus tristis": {
+"fr": "chardonneret jaune",
+"en": "American Goldfinch"
+},
+"Spiza americana": {
+"fr": "Dickcissel d'Amérique",
+"en": "Dickcissel"
+},
+"Spizella atrogularis": {
+"fr": "Bruant à menton noir",
+"en": "Black-chinned Sparrow"
+},
+"Spizella breweri": {
+"fr": "Bruant de Brewer",
+"en": "Brewer's Sparrow"
+},
+"Spizella pallida": {
+"fr": "bruant des plaines",
+"en": "Clay-colored Sparrow"
+},
+"Spizella passerina": {
+"fr": "bruant familier",
+"en": "Chipping Sparrow"
+},
+"Spizella pusilla": {
+"fr": "bruant des champs",
+"en": "Field Sparrow"
+},
+"Spizelloides arborea": {
+"fr": "bruant hudsonien",
+"en": "American Tree Sparrow"
+},
+"Sporophila torqueola": {
+"fr": "Sporophile à col blanc",
+"en": "Cinnamon-rumped Seedeater"
+},
+"Stelgidopteryx serripennis": {
+"fr": "hirondelle à ailes hérissées",
+"en": "Northern Rough-winged Swallow"
+},
+"Stercorarius parasiticus": {
+"fr": "Labbe parasite",
+"en": "Parasitic Jaeger"
+},
+"Stercorarius pomarinus": {
+"fr": "labbe pomarin",
+"en": "Pomarine Jaeger"
+},
+"Sterna forsteri": {
+"fr": "sterne de Forster",
+"en": "Forster's Tern"
+},
+"Sterna hirundo": {
+"fr": "Sterne pierregarin",
+"en": "Common Tern"
+},
+"Sterna paradisaea": {
+"fr": "Sterne arctique",
+"en": "Arctic Tern"
+},
+"Sterna striata": {
+"fr": "Sterne tara",
+"en": "White-fronted Tern"
+},
+"Sternula antillarum": {
+"fr": "Petite sterne",
+"en": "Least Tern"
+},
+"Streptopelia chinensis": {
+"fr": "Tourterelle tigrine",
+"en": "Spotted Dove"
+},
+"Streptopelia decaocto": {
+"fr": "Tourterelle turque",
+"en": "Eurasian Collared-Dove"
+},
+"Streptopelia senegalensis": {
+"fr": "Tourterelle maillée",
+"en": "Laughing Dove"
+},
+"Streptopelia turtur": {
+"fr": "Tourterelle des bois",
+"en": "European Turtle-Dove"
+},
+"Strix nebulosa": {
+"fr": "chouette lapone",
+"en": "Great Gray Owl"
+},
+"Strix varia": {
+"fr": "chouette rayée",
+"en": "Barred Owl"
+},
+"Struthio camelus": {
+"fr": "Autruche d'Afrique",
+"en": "Common Ostrich"
+},
+"Sturnella magna": {
+"fr": "sturnelle des prés",
+"en": "Eastern Meadowlark"
+},
+"Sturnella neglecta": {
+"fr": "sturnelle de l'ouest",
+"en": "Western Meadowlark"
+},
+"Sturnus vulgaris": {
+"fr": "Étourneau sansonnet",
+"en": "European Starling"
+},
+"Sula dactylatra": {
+"fr": "Fou masqué",
+"en": "Masked Booby"
+},
+"Sula granti": {
+"fr": "Fou de Grant",
+"en": "Nazca Booby"
+},
+"Sula leucogaster": {
+"fr": "Fou brun",
+"en": "Brown Booby"
+},
+"Sula nebouxii": {
+"fr": "Fou à pieds bleus",
+"en": "Blue-footed Booby"
+},
+"Sula sula": {
+"fr": "Fou à pieds rouges",
+"en": "Red-footed Booby"
+},
+"Surnia ulula": {
+"fr": "chouette épervière",
+"en": "Northern Hawk Owl"
+},
+"Sylvia atricapilla": {
+"fr": "Fauvette à tête noire",
+"en": "Eurasian Blackcap"
+},
+"Sylvia communis": {
+"fr": "Fauvette grisette",
+"en": "Greater Whitethroat"
+},
+"Tachybaptus dominicus": {
+"fr": "Grèbe minime",
+"en": "Least Grebe"
+},
+"Tachybaptus ruficollis": {
+"fr": "Grèbe castagneux",
+"en": "Little Grebe"
+},
+"Tachycineta albilinea": {
+"fr": "Hirondelle des mangroves",
+"en": "Mangrove Swallow"
+},
+"Tachycineta bicolor": {
+"fr": "hirondelle bicolore",
+"en": "Tree Swallow"
+},
+"Tachycineta thalassina": {
+"fr": "Hirondelle à face blanche",
+"en": "Violet-green Swallow"
+},
+"Tadorna ferruginea": {
+"fr": "Tadorne casarca",
+"en": "Ruddy Shelduck"
+},
+"Tadorna tadorna": {
+"fr": "Tadorne de Belon",
+"en": "Common Shelduck"
+},
+"Tadorna variegata": {
+"fr": "Tadorne de paradis",
+"en": "Paradise Shelduck"
+},
+"Terathopius ecaudatus": {
+"fr": "Bateleur des savanes",
+"en": "Bateleur"
+},
+"Thalasseus bergii": {
+"fr": "Sterne huppée",
+"en": "Greater Crested Tern"
+},
+"Thalasseus elegans": {
+"fr": "Sterne élégante",
+"en": "Elegant Tern"
+},
+"Thalasseus maximus": {
+"fr": "Sterne royale",
+"en": "Royal Tern"
+},
+"Thalasseus sandvicensis": {
+"fr": "Sterne caugek",
+"en": "Sandwich Tern"
+},
+"Thamnophilus doliatus": {
+"fr": "Batara rayé",
+"en": "Barred Antshrike"
+},
+"Thraupis abbas": {
+"fr": "Tangara à miroir jaune",
+"en": "Yellow-winged Tanager"
+},
+"Thraupis episcopus": {
+"fr": "Tangara évêque",
+"en": "Blue-gray Tanager"
+},
+"Thraupis palmarum": {
+"fr": "Tangara des palmiers",
+"en": "Palm Tanager"
+},
+"Threskiornis aethiopicus": {
+"fr": "Ibis sacré",
+"en": "African Sacred Ibis"
+},
+"Threskiornis moluccus": {
+"fr": "Ibis à cou noir",
+"en": "Australian Ibis"
+},
+"Thryomanes bewickii": {
+"fr": "Troglodyte de Bewick",
+"en": "Bewick's Wren"
+},
+"Thryothorus ludovicianus": {
+"fr": "troglodyte de Caroline",
+"en": "Carolina Wren"
+},
+"Tiaris olivaceus": {
+"fr": "Tiaris grand-chanteur",
+"en": "Yellow-faced Grassquit"
+},
+"Tigrisoma mexicanum": {
+"fr": "Onoré du Mexique",
+"en": "Bare-throated Tiger-Heron"
+},
+"Tityra semifasciata": {
+"fr": "Tityre masqué",
+"en": "Masked Tityra"
+},
+"Todiramphus chloris": {
+"fr": "Martin-chasseur à collier blanc",
+"en": "Collared Kingfisher"
+},
+"Todiramphus sanctus": {
+"fr": "Martin-chasseur sacré",
+"en": "Sacred Kingfisher"
+},
+"Todiramphus sanctus vagans": {
+"en": "New Zealand Sacred Kingfisher"
+},
+"Toxostoma curvirostre": {
+"fr": "Moqueur à bec courbe",
+"en": "Curve-billed Thrasher"
+},
+"Toxostoma longirostre": {
+"fr": "Moqueur à long bec",
+"en": "Long-billed Thrasher"
+},
+"Toxostoma redivivum": {
+"fr": "Moqueur de Californie",
+"en": "California Thrasher"
+},
+"Toxostoma rufum": {
+"fr": "moqueur roux",
+"en": "Brown Thrasher"
+},
+"Trichoglossus haematodus": {
+"fr": "Loriquet à tête bleue",
+"en": "Rainbow Lorikeet"
+},
+"Tringa flavipes": {
+"fr": "Chevalier à pattes jaunes",
+"en": "Lesser Yellowlegs"
+},
+"Tringa glareola": {
+"fr": "Chevalier sylvain",
+"en": "Wood Sandpiper"
+},
+"Tringa incana": {
+"fr": "Chevalier errant",
+"en": "Wandering Tattler"
+},
+"Tringa melanoleuca": {
+"fr": "Chevalier criard",
+"en": "Greater Yellowlegs"
+},
+"Tringa nebularia": {
+"fr": "Chevalier aboyeur",
+"en": "Common Greenshank"
+},
+"Tringa ochropus": {
+"fr": "Chevalier cul-blanc",
+"en": "Green Sandpiper"
+},
+"Tringa semipalmata": {
+"fr": "chevalier semipalmé",
+"en": "Willet"
+},
+"Tringa semipalmata inornatus": {
+"en": "Prairie Willet"
+},
+"Tringa solitaria": {
+"fr": "Chevalier solitaire",
+"en": "Solitary Sandpiper"
+},
+"Tringa totanus": {
+"fr": "Chevalier gambette",
+"en": "Common Redshank"
+},
+"Troglodytes aedon": {
+"fr": "troglodyte familier",
+"en": "Northern House Wren"
+},
+"Troglodytes hiemalis": {
+"fr": "troglodyte des forêts",
+"en": "Winter Wren"
+},
+"Troglodytes pacificus": {
+"fr": "Troglodyte de Baird",
+"en": "Pacific Wren"
+},
+"Troglodytes troglodytes": {
+"fr": "troglodyte mignon",
+"en": "Winter Wren"
+},
+"Trogon caligatus": {
+"fr": "Trogon pattu",
+"en": "Gartered Violaceous Trogon"
+},
+"Trogon citreolus": {
+"fr": "Trogon citrin",
+"en": "Citreoline Trogon"
+},
+"Trogon collaris": {
+"fr": "Trogon rosalba",
+"en": "Collared Trogon"
+},
+"Trogon elegans": {
+"fr": "Trogon élégant",
+"en": "Elegant Trogon"
+},
+"Trogon massena": {
+"fr": "Trogon de Masséna",
+"en": "Slaty-tailed Trogon"
+},
+"Trogon melanocephalus": {
+"fr": "trogon à tête noire",
+"en": "Black-headed Trogon"
+},
+"Turdus grayi": {
+"fr": "Merle fauve",
+"en": "Clay-colored Thrush"
+},
+"Turdus merula": {
+"fr": "Merle noir",
+"en": "Eurasian Blackbird"
+},
+"Turdus migratorius": {
+"fr": "Merle d'Amérique",
+"en": "American Robin"
+},
+"Turdus philomelos": {
+"fr": "Grive musicienne",
+"en": "Song Thrush"
+},
+"Turdus pilaris": {
+"fr": "Grive litorne",
+"en": "Fieldfare"
+},
+"Turdus plumbeus": {
+"fr": "Merle vantard",
+"en": "Western Red-legged Thrush"
+},
+"Turdus rufopalliatus": {
+"fr": "Merle à dos roux",
+"en": "Rufous-backed Robin"
+},
+"Turdus viscivorus": {
+"fr": "Grive draine",
+"en": "Mistle Thrush"
+},
+"Tyrannus couchii": {
+"fr": "Tyran de Couch",
+"en": "Couch's Kingbird"
+},
+"Tyrannus crassirostris": {
+"fr": "Tyran à bec épais",
+"en": "Thick-billed Kingbird"
+},
+"Tyrannus dominicensis": {
+"fr": "Tyran gris",
+"en": "Gray Kingbird"
+},
+"Tyrannus forficatus": {
+"fr": "Tyran à longue queue",
+"en": "Scissor-tailed Flycatcher"
+},
+"Tyrannus melancholicus": {
+"fr": "Tyran mélancolique",
+"en": "Tropical Kingbird"
+},
+"Tyrannus savana": {
+"fr": "tyran des savanes",
+"en": "Fork-tailed Flycatcher"
+},
+"Tyrannus tyrannus": {
+"fr": "tyran tritri",
+"en": "Eastern Kingbird"
+},
+"Tyrannus verticalis": {
+"fr": "tyran de l'ouest",
+"en": "Western Kingbird"
+},
+"Tyrannus vociferans": {
+"fr": "Tyran de Cassin",
+"en": "Cassin's Kingbird"
+},
+"Tyto alba": {
+"fr": "Effraie des Clochers",
+"en": "Western Barn Owl"
+},
+"Upupa epops": {
+"fr": "Huppe fasciée",
+"en": "Common Hoopoe"
+},
+"Uria aalge": {
+"fr": "Guillemot de Troïl",
+"en": "Common Murre"
+},
+"Vanellus armatus": {
+"fr": "Vanneau armé",
+"en": "Blacksmith Lapwing"
+},
+"Vanellus chilensis": {
+"fr": "Vanneau téro",
+"en": "Southern Lapwing"
+},
+"Vanellus miles": {
+"fr": "Vanneau soldat",
+"en": "Masked Lapwing"
+},
+"Vanellus spinosus": {
+"fr": "Vanneau à éperons",
+"en": "Spur-winged Lapwing"
+},
+"Vanellus vanellus": {
+"fr": "Vanneau huppé",
+"en": "Northern Lapwing"
+},
+"Vermivora chrysoptera": {
+"fr": "paruline à ailes dorées",
+"en": "Golden-winged Warbler"
+},
+"Vermivora cyanoptera": {
+"fr": "paruline à ailes bleues",
+"en": "Blue-winged Warbler"
+},
+"Vireo bellii": {
+"fr": "Viréo de Bell",
+"en": "Bell's Vireo"
+},
+"Vireo cassinii": {
+"fr": "Viréo de Cassin",
+"en": "Cassin's Vireo"
+},
+"Vireo flavifrons": {
+"fr": "viréo à gorge jaune",
+"en": "Yellow-throated Vireo"
+},
+"Vireo gilvus": {
+"fr": "viréo mélodieux",
+"en": "Eastern Warbling Vireo"
+},
+"Vireo griseus": {
+"fr": "viréo aux yeux blancs",
+"en": "White-eyed Vireo"
+},
+"Vireo huttoni": {
+"fr": "Viréo de Hutton",
+"en": "Hutton's Vireo"
+},
+"Vireo olivaceus": {
+"fr": "viréo aux yeux rouges",
+"en": "Red-eyed Vireo"
+},
+"Vireo philadelphicus": {
+"fr": "viréo de Philadelphie",
+"en": "Philadelphia Vireo"
+},
+"Vireo plumbeus": {
+"fr": "Viréo plombé",
+"en": "Plumbeous Vireo"
+},
+"Vireo solitarius": {
+"fr": "viréo à tête bleue",
+"en": "Blue-headed Vireo"
+},
+"Volatinia jacarina": {
+"fr": "Jacarini noir",
+"en": "Blue-black Grassquit"
+},
+"Xanthocephalus xanthocephalus": {
+"fr": "Carouge à tête jaune",
+"en": "Yellow-headed Blackbird"
+},
+"Xema sabini": {
+"fr": "Mouette de Sabine",
+"en": "Sabine's Gull"
+},
+"Xiphorhynchus flavigaster": {
+"fr": "Grimpar à bec ivoire",
+"en": "Ivory-billed Woodcreeper"
+},
+"Zenaida asiatica": {
+"fr": "tourterelle à ailes blanches",
+"en": "White-winged Dove"
+},
+"Zenaida auriculata": {
+"fr": "Tourterelle oreillarde",
+"en": "Eared Dove"
+},
+"Zenaida aurita": {
+"fr": "Tourterelle à queue carrée",
+"en": "Zenaida Dove"
+},
+"Zenaida macroura": {
+"fr": "tourterelle triste",
+"en": "Mourning Dove"
+},
+"Zonotrichia albicollis": {
+"fr": "Bruant à gorge blanche",
+"en": "White-throated Sparrow"
+},
+"Zonotrichia atricapilla": {
+"fr": "bruant à couronne dorée",
+"en": "Golden-crowned Sparrow"
+},
+"Zonotrichia capensis": {
+"fr": "Bruant chingolo",
+"en": "Rufous-collared Sparrow"
+},
+"Zonotrichia leucophrys": {
+"fr": "bruant à couronne blanche",
+"en": "White-crowned Sparrow"
+},
+"Zonotrichia querula": {
+"fr": "bruant à face noire",
+"en": "Harris's Sparrow"
+},
+"Zosterops japonicus": {
+"fr": "Zostérops du Japon",
+"en": "Japanese White-eye"
+},
+"Zosterops lateralis": {
+"fr": "Zostérops à dos gris",
+"en": "Silvereye"
+},
+"Zosterops lateralis lateralis": {
+"fr": "Zostérops à dos gris",
+"en": "Silvereye"
+}
+}

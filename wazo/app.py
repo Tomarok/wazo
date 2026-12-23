@@ -92,6 +92,7 @@ class Engine:
         self.models = Path(os.environ.get("WAZO_MODELS", directory / "models"))
         self.region_file = directory / "region.json"
         self.region = regions.load(self.region_file)
+        self.common_names = regions.load(regions.NAMES_FILE)
         self.notifier = Notifier(self.store, directory)
         self.labels: dict[str, str] = {}
         self.capture: Capture | None = None
@@ -138,7 +139,10 @@ class Engine:
 
     def names(self) -> dict[str, dict[str, str]]:
         known = {name: {"en": common} for name, common in self.labels.items()}
-        return known | self.region
+        for source in (self.common_names, self.region):
+            for species, names in source.items():
+                known[species] = known.get(species, {}) | names
+        return known
 
     def name_for(self, species: str, language: str) -> str:
         names = self.names().get(species, {})
@@ -383,14 +387,14 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     @app.put("/api/region")
     def save_region(body: Region, _: Admin):
         try:
-            count = regions.download(body.id, engine.region_file)
+            count, name = regions.download(body.id, engine.region_file)
         except OSError:
             raise HTTPException(502, "iNaturalist is unreachable") from None
         except ValueError as error:
             raise HTTPException(422, str(error)) from None
         engine.region = regions.load(engine.region_file)
-        store.save_settings({"region": body.model_dump()})
-        return {"species": count}
+        store.save_settings({"region": {"id": body.id, "name": name}})
+        return {"species": count, "name": name}
 
     # Visits and species
 
