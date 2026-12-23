@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Rarity, type SpeciesRow, api } from "./api";
 import { useWazo } from "./App";
 import { clock, count, day, t } from "./i18n";
@@ -62,16 +62,46 @@ export function Species() {
 function Page({ row, back }: { row: SpeciesRow; back: () => void }) {
   const { nameOf } = useWazo();
   const { visits, more } = useVisits(`&species=${encodeURIComponent(row.species)}`);
+  const body = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const summary = useRef<HTMLDivElement>(null);
+  // The visible part of the sheet is as tall as its text: a long name takes two lines.
+  useLayoutEffect(() => {
+    const page = body.current!.closest<HTMLElement>(".page")!;
+    page.scrollTop = 0; // The album may have been scrolled.
+    const measure = () => body.current?.parentElement?.style.setProperty("--summary", `${summary.current!.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(summary.current!);
+    return () => observer.disconnect();
+  }, []);
+  // The page may also be scrolled by hand: the arrow follows.
+  useEffect(() => {
+    const page = body.current!.closest(".page")!;
+    const follow = () => setOpen(page.scrollTop > 60);
+    page.addEventListener("scroll", follow, { passive: true });
+    return () => page.removeEventListener("scroll", follow);
+  }, []);
+  const toggle = () => {
+    const page = body.current!.closest(".page")!;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    page.scrollTo({ top: open ? 0 : body.current!.offsetTop, behavior: calm ? "auto" : "smooth" });
+  };
   return (
     <div className="bird-page">
       <div className="hero">
         {row.photo_visit && <Photo visit={row.photo_visit} full />}
         <button className="square left" aria-label={t("back")} onClick={back}><Icon name="back" /></button>
       </div>
-      <div className="body">
-        <p className="latin">{row.species}</p>
-        <h1>{nameOf(row.species)}</h1>
-        <p className="tags"><em>{count(row.visits, "visitOne", "visitMany")}</em><Level rarity={row.rarity} /></p>
+      <div className="body" ref={body}>
+        <header className="peek" onClick={toggle}>
+          <div ref={summary}>
+            <p className="latin">{row.species}</p>
+            <h1>{nameOf(row.species)}</h1>
+            <p className="tags"><em>{count(row.visits, "visitOne", "visitMany")}</em><Level rarity={row.rarity} /></p>
+          </div>
+          <button aria-expanded={open} aria-label={t("details")}><Icon name="up" /></button>
+        </header>
         <dl>
           <dt>{t("last")}</dt><dd>{day(row.last_at)}, {clock(row.last_at)}</dd>
         </dl>

@@ -1,7 +1,7 @@
 const fr = {
   very_common: "Très commun", common: "Commun", uncommon: "Peu commun", rare: "Rare", very_rare: "Très rare", unseen: "Jamais signalé ici",
   rarityHelp: "Choisissez votre région pour voir la rareté des oiseaux",
-  home: "Accueil", hello: "Bonjour", back: "Retour", watch: "Voir le direct", birdOfDay: "Oiseau du jour", dayMany: "passages à la mangeoire aujourd'hui", dayOne: "passage à la mangeoire aujourd'hui",
+  details: "Voir les passages", home: "Accueil", hello: "Bonjour", back: "Retour", watch: "Voir le direct", birdOfDay: "Oiseau du jour", dayMany: "passages à la mangeoire aujourd'hui", dayOne: "passage à la mangeoire aujourd'hui",
   dayVisits: "Passages du jour", latest: "Derniers passages", allVisits: "Tous les passages", fixSpecies: "Corriger l'espèce", cancel: "Annuler", notYet: "Pas encore vu",
   live: "Direct", visits: "Passages", species: "Espèces", settings: "Réglages",
   onAir: "En direct", offline: "Caméra hors ligne", connecting: "Connexion à la caméra",
@@ -44,7 +44,7 @@ type Key = keyof typeof fr;
 const en: Record<Key, string> = {
   very_common: "Very common", common: "Common", uncommon: "Uncommon", rare: "Rare", very_rare: "Very rare", unseen: "Never recorded here",
   rarityHelp: "Choose your region to see how rare the birds are",
-  home: "Home", hello: "Hello", back: "Back", watch: "Watch live", birdOfDay: "Bird of the day", dayMany: "visits to the feeder today", dayOne: "visit to the feeder today",
+  details: "See the visits", home: "Home", hello: "Hello", back: "Back", watch: "Watch live", birdOfDay: "Bird of the day", dayMany: "visits to the feeder today", dayOne: "visit to the feeder today",
   dayVisits: "Today's visits", latest: "Latest visits", allVisits: "All visits", fixSpecies: "Fix the species", cancel: "Cancel", notYet: "Not seen yet",
   live: "Live", visits: "Visits", species: "Species", settings: "Settings",
   onAir: "Live", offline: "Camera offline", connecting: "Connecting to the camera",

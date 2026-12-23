@@ -142,14 +142,21 @@ button:disabled { opacity: .5; cursor: default; }
 
 /* A bird: photo or video on top, details in the sheet below. */
 .bird-page { min-height: 100%; display: flex; flex-direction: column; background: #101211; }
-.hero { position: relative; flex: none; height: 44dvh; }
-.hero > img { width: 100%; height: calc(100% + 34px); object-fit: cover; background: #101211; }
+/* The photo fills the screen above --peek, the visible part of the sheet, which then slides over it. */
+.bird-page { --peek: calc(var(--summary, 100px) + 44px + var(--bottom)); }
+.hero { position: sticky; top: 0; flex: none; height: 100dvh; margin-bottom: calc(-1 * var(--peek)); }
+.hero > img { width: 100%; height: calc(100% - var(--peek) + 34px); object-fit: cover; background: #101211; }
 .square { position: absolute; top: calc(12px + var(--top)); width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--ink); color: #fff; }
 .square.left { left: max(16px, env(safe-area-inset-left)); }
 .body { position: relative; flex: 1; min-width: 0; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 26px var(--right) calc(24px + var(--bottom)) var(--left); border-radius: 34px 34px 0 0; background: var(--paper); }
-.body h1 { margin-top: -8px; }
+.body { min-height: 100dvh; }
+.peek { display: flex; align-items: center; gap: 12px; padding-bottom: calc(18px + var(--bottom)); cursor: pointer; }
+.peek > div { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.peek button { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 16px; background: var(--tile); }
+.peek .icon { transition: transform .25s; }
+.peek [aria-expanded="true"] .icon { transform: rotate(180deg); }
 .body h2 { margin-top: 12px; }
-.body .tags { margin: 0 0 6px; }
+.body .tags { margin: 4px 0 0; }
 .body .tags em { font-size: .95rem; padding: 4px 10px; }
 .body dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; padding-bottom: 8px; }
 .body dt { color: var(--soft); }
@@ -231,9 +238,11 @@ input[type="range"] { width: 100%; accent-color: var(--green); min-height: 32px;
   .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
   .strip { margin-left: 0; margin-right: 0; padding: 0; }
   .bird-page { height: 100dvh; flex-direction: row; }
-  .bird-page .hero { flex: 1.35; height: 100%; max-height: none; aspect-ratio: auto; margin: 0; }
+  .bird-page .hero { position: relative; flex: 1.35; height: 100%; margin: 0; }
+  .peek { padding: 0; cursor: auto; pointer-events: none; }
+  .peek button { display: none; }
   .hero > img { height: 100%; }
-  .body { flex: 1; margin: 0; border-radius: 0; overflow-y: auto; padding-left: 24px; padding-top: calc(22px + var(--top)); }
+  .body { flex: 1; min-height: 0; margin: 0; border-radius: 0; overflow-y: auto; padding-left: 24px; padding-top: calc(22px + var(--top)); }
 }
 @media (min-width: 700px) {
   .player.editing[open] { flex-direction: row; }
