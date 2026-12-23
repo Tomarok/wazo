@@ -95,6 +95,7 @@ class Engine:
         self.models = Path(os.environ.get("WAZO_MODELS", directory / "models"))
         self.region_file = directory / "region.json"
         self.region = regions.load(self.region_file)
+        self.region_counts = regions.load(regions.counts_file(self.region_file))
         self.common_names = regions.load(regions.NAMES_FILE)
         self.notifier = Notifier(self.store, directory)
         self.labels: dict[str, str] = {}
@@ -409,6 +410,7 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         except ValueError as error:
             raise HTTPException(422, str(error)) from None
         engine.region = regions.load(engine.region_file)
+        engine.region_counts = regions.load(regions.counts_file(engine.region_file))
         store.save_settings({"region": {"id": body.id, "name": name}})
         return {"species": count, "name": name}
 
@@ -511,7 +513,7 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     @app.get("/api/species")
     def species(_: User):
         """Journal: one row per species, with its most confident photo."""
-        return store.query(
+        rows = store.query(
             "SELECT species, COUNT(*) AS visits, MIN(started_at) AS first_at, "
             "MAX(started_at) AS last_at, "
             "(SELECT id FROM visits AS v WHERE v.species = visits.species AND v.bytes > 0 "
@@ -519,13 +521,17 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
             "FROM visits WHERE species IS NOT NULL AND bytes > 0 "
             "GROUP BY species ORDER BY last_at DESC"
         )
+        counts = engine.region_counts
+        return [row | {"rarity": regions.rarity(row["species"], counts)} for row in rows]
 
     @app.get("/api/species/expected")
     def expected_species(_: User):
         """Feeder birds living in the region that have not come yet."""
         seen = {row["species"] for row in store.query("SELECT DISTINCT species FROM visits")}
         local = engine.allowed() or set()
-        return [name for name in regions.FEEDER_BIRDS if name in local and name not in seen][:6]
+        missing = [name for name in regions.FEEDER_BIRDS if name in local and name not in seen]
+        counts = engine.region_counts
+        return [{"species": s, "rarity": regions.rarity(s, counts)} for s in missing[:6]]
 
     # Notifications
 

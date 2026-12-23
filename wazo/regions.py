@@ -11,6 +11,8 @@ BIRDS = 3
 MIN_OBSERVATIONS = 20
 # Below this, the list says more about the lack of observers than about the birds.
 MIN_SPECIES = 100
+# Smallest share of all the bird records of the region for each level.
+RARITY = (("very_common", 0.01), ("common", 0.0025), ("uncommon", 0.0005))
 # Common visitors of European feeders, offered in the album before their first visit.
 FEEDER_BIRDS = (
     "Erithacus rubecula",
@@ -48,6 +50,7 @@ SMALL_WORDS = {
     "the",
     "and",
 }
+RENAMED_FILE = Path(__file__).with_name("renamed.json")
 NAMES_FILE = Path(__file__).with_name("names.json")
 LANGUAGES = ("fr", "en")
 
@@ -82,18 +85,40 @@ def title(name: str) -> str:
 def download(region_id: int, target: Path) -> tuple[int, str]:
     """Save the species of a region, or of the closest larger one with enough records.
 
+    The number of records per species is saved next to it, to tell how rare a bird is.
     Returns the number of species and the name of the area really used.
     """
     for place in _with_parents(region_id):
-        species = _species(place["id"])
+        species, counts = _species(place["id"])
         if len(species) >= MIN_SPECIES:
             break
     else:
         raise ValueError("not enough bird records for this region")
-    partial = target.with_suffix(".part")
-    partial.write_text(json.dumps(species, ensure_ascii=False))
-    partial.rename(target)
+    for path, content in ((counts_file(target), counts), (target, species)):
+        partial = path.with_suffix(".part")
+        partial.write_text(json.dumps(content, ensure_ascii=False))
+        partial.rename(path)
     return len(species), place["display_name"]
+
+
+def counts_file(region_file: Path) -> Path:
+    return region_file.with_name("region_counts.json")
+
+
+def rarity(species: str, counts: dict[str, int]) -> str | None:
+    """How often a bird is recorded in the region, None when no region is set."""
+    if not counts:
+        return None
+    count = counts.get(species, 0)
+    if not count:
+        return "unseen"
+    share = count / sum(counts.values())
+    if count < 5 or share < 0.00005:
+        return "very_rare"
+    for level, minimum in RARITY:
+        if share >= minimum:
+            return level
+    return "rare"
 
 
 def _with_parents(region_id: int) -> list[dict]:
@@ -121,9 +146,12 @@ def _around(place: dict) -> list[dict]:
     return sorted(nearby, key=lambda area: area.get("bbox_area") or float("inf"))
 
 
-def _species(region_id: int) -> dict[str, dict[str, str]]:
+def _species(region_id: int) -> tuple[dict[str, dict[str, str]], dict[str, int]]:
     species: dict[str, dict[str, str]] = {}
+    counts: dict[str, int] = {}
+    renamed = load(RENAMED_FILE)
     for language in LANGUAGES:
+        first = language == LANGUAGES[0]
         page = 1
         while True:
             results = _get(
@@ -136,15 +164,19 @@ def _species(region_id: int) -> dict[str, dict[str, str]]:
                 page=page,
             )["results"]
             for row in results:
+                taxon = row["taxon"]
+                # The model may know the bird by a former name.
+                key = renamed.get(taxon["name"], taxon["name"])
+                if first:
+                    counts[key] = counts.get(key, 0) + row["count"]
                 if row["count"] >= MIN_OBSERVATIONS:
-                    taxon = row["taxon"]
                     name = taxon.get("preferred_common_name") or taxon["name"]
-                    species.setdefault(taxon["name"], {})[language] = name
-            if len(results) < 500 or results[-1]["count"] < MIN_OBSERVATIONS:
+                    species.setdefault(key, {})[language] = name
+            if len(results) < 500 or (not first and results[-1]["count"] < MIN_OBSERVATIONS):
                 break
             page += 1
-    return species
+    return species, counts
 
 
-def load(path: Path) -> dict[str, dict[str, str]]:
+def load(path: Path) -> dict:
     return json.loads(path.read_text()) if path.exists() else {}

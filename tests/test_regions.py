@@ -47,6 +47,28 @@ def test_a_hand_drawn_area_uses_the_official_ones_around_it(monkeypatch, tmp_pat
     assert regions.download(9, tmp_path / "region.json") == (150, "County")
 
 
+def test_renamed_birds_keep_the_name_known_by_the_model(monkeypatch, tmp_path):
+    listing = fake_api({1: 150})
+
+    def get(path, **params):
+        answer = listing(path, **params)
+        if "place_id" in params:
+            answer["results"][0]["taxon"]["name"] = "Coloeus monedula"
+        return answer
+
+    monkeypatch.setattr(regions, "_get", get)
+    regions.download(1, tmp_path / "region.json")
+    assert "Corvus monedula" in regions.load(tmp_path / "region.json")
+    assert regions.load(tmp_path / "region_counts.json")["Corvus monedula"] == 50
+
+
+def test_rarity_levels():
+    counts = {"a": 90_000, "b": 500, "c": 100, "d": 10, "e": 3}
+    levels = [regions.rarity(name, counts) for name in "abcdex"]
+    assert levels == ["very_common", "common", "uncommon", "rare", "very_rare", "unseen"]
+    assert regions.rarity("a", {}) is None
+
+
 def test_a_region_without_records_is_refused(monkeypatch, tmp_path):
     monkeypatch.setattr(regions, "_get", fake_api({1: 0, 2: 0, 3: 0}))
     with pytest.raises(ValueError):

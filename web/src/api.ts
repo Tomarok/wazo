@@ -17,7 +17,9 @@ export type SpeciesRow = {
   first_at: number;
   last_at: number;
   photo_visit: number | null;
+  rarity: Rarity | null;
 };
+export type Rarity = "very_common" | "common" | "uncommon" | "rare" | "very_rare" | "unseen";
 export type Day = {
   visits: number;
   species: number;

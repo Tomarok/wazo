@@ -139,7 +139,11 @@ def test_expected_species_follow_the_region(app, viewer):
     assert viewer.get("/api/species/expected").json() == []
     app.state.engine.region = {"Parus major": {}, "Erithacus rubecula": {}, "Ardea cinerea": {}}
     add_visit(app, "Parus major")
-    assert viewer.get("/api/species/expected").json() == ["Erithacus rubecula"]
+    expected = [{"species": "Erithacus rubecula", "rarity": None}]
+    assert viewer.get("/api/species/expected").json() == expected
+    assert viewer.get("/api/species").json()[0]["rarity"] is None
+    app.state.engine.region_counts = {"Parus major": 900, "Erithacus rubecula": 100}
+    assert viewer.get("/api/species").json()[0]["rarity"] == "very_common"
 
 
 def test_lists_get_a_light_photo(app, viewer):
