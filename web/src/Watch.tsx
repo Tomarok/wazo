@@ -79,14 +79,22 @@ function Player({ video, muted, onMuted, leave }: PlayerProps) {
 }
 
 const INTRO = 5_000;
-let introEnd = 0;
+const AWAY = 5 * 60_000;
+// Kept with the tab: a reload is not a new opening of the app.
+const INTRO_END = "wazo:intro";
+let introEnd = Number(sessionStorage.getItem(INTRO_END));
+const introduce = () => {
+  introEnd = Date.now() + INTRO;
+  sessionStorage.setItem(INTRO_END, String(introEnd));
+};
 
-/** True for the first seconds after the app is opened, or brought back to the front. */
+/** True for the first seconds after the app is opened, or brought back after a while. */
 function useIntro(ready: boolean) {
   const [open, setOpen] = useState(() => !introEnd || Date.now() < introEnd);
   useEffect(() => {
     if (!ready) return;
     let timer = 0;
+    let hiddenAt = 0;
     const start = () => {
       clearTimeout(timer);
       const left = introEnd - Date.now();
@@ -94,11 +102,14 @@ function useIntro(ready: boolean) {
       if (left > 0) timer = window.setTimeout(() => setOpen(false), left);
     };
     const back = () => {
-      if (document.hidden) return;
-      introEnd = Date.now() + INTRO;
-      start();
+      // Videos and notifications also hide the page for a moment.
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > AWAY) {
+        introduce();
+        start();
+      }
     };
-    introEnd ||= Date.now() + INTRO;
+    if (!introEnd) introduce();
     start();
     document.addEventListener("visibilitychange", back);
     return () => {

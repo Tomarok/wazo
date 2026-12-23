@@ -12,11 +12,10 @@ const NEW_FOR = 48 * 3600;
 
 const Level = ({ rarity }: { rarity: Rarity | null }) => rarity && <em className={`level ${rarity}`}>{t(rarity)}</em>;
 
-export function Species() {
+export function Species({ open }: { open: string | null }) {
   const { user, nameOf, version } = useWazo();
   const [rows, setRows] = useState<SpeciesRow[] | null>(null);
   const [expected, setExpected] = useState<Pick<SpeciesRow, "species" | "rarity">[]>([]);
-  const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
     api<SpeciesRow[]>("species").then(setRows, () => setRows([]));
@@ -26,7 +25,7 @@ export function Species() {
   if (!rows) return null;
   // Read again after a correction: the count changes, and the species may be gone.
   const row = rows.find((item) => item.species === open);
-  if (row) return <Page row={row} back={() => setOpen(null)} />;
+  if (row) return <Page row={row} />;
   return (
     <>
       <Top title={t("species")} detail={rows.length ? count(rows.length, "speciesOne", "speciesMany") : undefined} />
@@ -35,7 +34,7 @@ export function Species() {
         {user.role === "admin" && rows.length > 0 && !rows[0].rarity && <a className="hint" href="#settings">{t("rarityHelp")}<Icon name="info" /></a>}
         <div className="album">
           {rows.map((row) => (
-            <button key={row.species} onClick={() => setOpen(row.species)}>
+            <button key={row.species} onClick={() => (location.hash = `species/${encodeURIComponent(row.species)}`)}>
               {row.photo_visit && <Photo visit={row.photo_visit} />}
               <Level rarity={row.rarity} />
               <strong>
@@ -59,7 +58,7 @@ export function Species() {
   );
 }
 
-function Page({ row, back }: { row: SpeciesRow; back: () => void }) {
+function Page({ row }: { row: SpeciesRow }) {
   const { nameOf } = useWazo();
   const { visits, more } = useVisits(`&species=${encodeURIComponent(row.species)}`);
   const body = useRef<HTMLDivElement>(null);
@@ -91,7 +90,7 @@ function Page({ row, back }: { row: SpeciesRow; back: () => void }) {
     <div className="bird-page">
       <div className="hero">
         {row.photo_visit && <Photo visit={row.photo_visit} full />}
-        <button className="square left" aria-label={t("back")} onClick={back}><Icon name="back" /></button>
+        <a className="square left" aria-label={t("back")} href="#species"><Icon name="back" /></a>
       </div>
       <div className="body" ref={body}>
         <header className="peek" onClick={toggle}>

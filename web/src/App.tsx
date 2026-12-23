@@ -1,14 +1,12 @@
-import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { type Names, type Session, type User, api } from "./api";
 import { language, t } from "./i18n";
+import { Settings } from "./Settings";
 import { SignIn } from "./SignIn";
+import { Species } from "./Species";
+import { VisitPlayer } from "./VisitPlayer";
+import { Visits } from "./Visits";
 import { Watch } from "./Watch";
-
-// Only the home screen is downloaded at start, the others when they are opened.
-const Settings = lazy(() => import("./Settings").then((m) => ({ default: m.Settings })));
-const Species = lazy(() => import("./Species").then((m) => ({ default: m.Species })));
-const VisitPlayer = lazy(() => import("./VisitPlayer").then((m) => ({ default: m.VisitPlayer })));
-const Visits = lazy(() => import("./Visits").then((m) => ({ default: m.Visits })));
 
 type Shared = { user: User; names: Names; nameOf: (species: string | null) => string; version: number; refresh: () => void };
 const Context = createContext<Shared>(null!);
@@ -17,6 +15,8 @@ export const useWazo = () => useContext(Context);
 const PAGES = ["home", "live", "visits", "species", "settings"] as const;
 type Page = (typeof PAGES)[number];
 const readHash = () => location.hash.slice(1).split("/");
+// Screen under the video, kept if the phone reloads the app while a video is open.
+const UNDER = "wazo:under";
 
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -45,7 +45,7 @@ export function App() {
 }
 
 function Shell({ user }: { user: User }) {
-  const [page, setPage] = useState<Page>("home");
+  const [under, setUnder] = useState(() => sessionStorage.getItem(UNDER) ?? "home");
   const [visit, setVisit] = useState<number | null>(null);
   const [names, setNames] = useState<Names>({});
   const [version, setVersion] = useState(0);
@@ -55,8 +55,10 @@ function Shell({ user }: { user: User }) {
     const follow = () => {
       const [name, id] = readHash();
       if (name === "visit" && Number(id)) return setVisit(Number(id));
+      const next = PAGES.includes(name as Page) ? location.hash.slice(1) : "home";
+      sessionStorage.setItem(UNDER, next);
       setVisit(null);
-      setPage(PAGES.includes(name as Page) ? (name as Page) : "home");
+      setUnder(next);
     };
     follow();
     window.addEventListener("hashchange", follow);
@@ -72,8 +74,9 @@ function Shell({ user }: { user: User }) {
     [names],
   );
   const close = () => {
-    location.hash = page;
+    location.hash = under;
   };
+  const [page, detail] = under.split("/");
 
   return (
     <Context.Provider value={{ user, names, nameOf, version, refresh }}>
@@ -81,14 +84,12 @@ function Shell({ user }: { user: User }) {
         <main className="page still"><Watch live={page === "live"} /></main>
       ) : (
         <main className="page" key={page}>
-          <Suspense fallback={<div className="top" />}>
-            {page === "visits" && <Visits />}
-            {page === "species" && <Species />}
-            {page === "settings" && <Settings />}
-          </Suspense>
+          {page === "visits" && <Visits />}
+          {page === "species" && <Species open={detail ? decodeURIComponent(detail) : null} />}
+          {page === "settings" && <Settings />}
         </main>
       )}
-      <Suspense>{visit !== null && <VisitPlayer key={visit} id={visit} close={close} />}</Suspense>
+      {visit !== null && <VisitPlayer key={visit} id={visit} close={close} />}
     </Context.Provider>
   );
 }
