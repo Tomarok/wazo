@@ -1,0 +1,147 @@
+import { type RefObject, useEffect, useRef, useState } from "react";
+import { type Day, type Status, type Visit, api } from "./api";
+import { useWazo } from "./App";
+import { startOfDay, t } from "./i18n";
+import { Icon } from "./Icon";
+import { Photo } from "./Photo";
+import { Timeline } from "./Timeline";
+import { VisitRow } from "./VisitRow";
+
+const SOURCE = "/live/live.m3u8";
+
+function Player({ video, muted }: { video: RefObject<HTMLVideoElement | null>; muted: boolean }) {
+  useEffect(() => {
+    const element = video.current!;
+    let stop = () => element.removeAttribute("src");
+    let cancelled = false;
+    if (element.canPlayType("application/vnd.apple.mpegurl")) {
+      element.src = SOURCE;
+    } else {
+      import("hls.js").then(({ default: Hls }) => {
+        if (cancelled || !Hls.isSupported()) return;
+        const hls = new Hls({ liveSyncDurationCount: 2 });
+        hls.loadSource(SOURCE);
+        hls.attachMedia(element);
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (!data.fatal) return;
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+          else setTimeout(() => !cancelled && hls.loadSource(SOURCE), 3000);
+        });
+        stop = () => hls.destroy();
+      });
+    }
+    // iOS pauses the stream in the background: jump back to the present on return.
+    const resume = () => {
+      if (document.hidden) return;
+      if (element.seekable.length) element.currentTime = element.seekable.end(0) - 3;
+      element.play().catch(() => null);
+    };
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", resume);
+      stop();
+    };
+  }, [video]);
+
+  return <video ref={video} autoPlay playsInline muted={muted} />;
+}
+
+/** Home and live screens. They share one player, so the picture never restarts between them. */
+export function Watch({ live }: { live: boolean }) {
+  const { user, nameOf, version } = useWazo();
+  const video = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const [status, setStatus] = useState<Status | null>(null);
+  const [day, setDay] = useState<Day | null>(null);
+  const [visits, setVisits] = useState<Visit[]>([]);
+
+  useEffect(() => {
+    const load = () => {
+      if (document.hidden) return;
+      api<Status>("status").then(setStatus, () => setStatus((s) => s && { ...s, online: false }));
+      api<Day>(`day?since=${startOfDay()}`).then(setDay, () => null);
+      api<Visit[]>("visits?limit=12").then(setVisits, () => null);
+    };
+    load();
+    const timer = setInterval(load, 5000);
+    return () => clearInterval(timer);
+  }, [version]);
+  useEffect(() => {
+    if (!live) setMuted(true);
+  }, [live]);
+
+  const fullscreen = () => {
+    const element = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (element?.requestFullscreen) element.requestFullscreen().catch(() => null);
+    else element?.webkitEnterFullscreen?.();
+  };
+
+  const playing = !!status?.online && status.live;
+  const latest = visits[0];
+  const present = latest?.species && Date.now() / 1000 - latest.ended_at < 120;
+  const bird = day?.bird;
+  return (
+    <div className={live ? "watch is-live" : "watch is-home"}>
+      <div className="stage">
+        {live && (
+          <div className="bar">
+            <a className="back" href="#home" aria-label={t("back")}><Icon name="back" /></a>
+            <h1 className="on-air">{playing && <span className="dot" />}{t(playing ? "onAir" : "live")}</h1>
+            {playing && <button className="back" aria-label={t("fullscreen")} onClick={fullscreen}><Icon name="expand" /></button>}
+          </div>
+        )}
+        <section className="window" key="window">
+          {playing ? (
+            <Player video={video} muted={muted} />
+          ) : (
+            status && (
+              <div className="notice">
+                <h2>{t(status.configured ? "offline" : "noCamera")}</h2>
+                <p>{status.configured ? t("offlineHelp") : t(user.role === "admin" ? "noCameraHelp" : "askAdmin")}</p>
+                {!status.configured && user.role === "admin" && <a className="secondary" href="#settings">{t("addCamera")}</a>}
+              </div>
+            )
+          )}
+          {!live && playing && <a className="cover" href="#live" aria-label={t("watch")} />}
+        </section>
+        {live && day && <Timeline starts={day.starts} />}
+        {!live && bird && (
+          <a className="day-bird" href={`#visit/${bird.visit}`}>
+            <Photo visit={bird.visit} />
+            <span><small>{t("birdOfDay")}</small>{nameOf(bird.species)}</span>
+            <Icon name="info" />
+          </a>
+        )}
+      </div>
+      {live ? (
+        <section className="feed">
+          <h2>{t("latest")}</h2>
+          {visits.length ? visits.map((visit, i) => <VisitRow key={visit.id} visit={visit} latest={!i} />) : <p>{t("noVisitsHelp")}</p>}
+          {playing && (
+            <button className="primary float" onClick={() => setMuted(!muted)}>
+              <Icon name={muted ? "muted" : "sound"} />{t(muted ? "sound" : "mute")}
+            </button>
+          )}
+        </section>
+      ) : (
+        <section className="sheet">
+          <p className="hello">{t("hello")} {user.name}{"\u00a0"}!</p>
+          <h1>
+            {present
+              ? `${nameOf(latest.species)} ${t("lastBird")}`
+              : day?.visits
+                ? `${day.visits} ${t(day.visits > 1 ? "dayMany" : "dayOne")}`
+                : t("waiting")}
+          </h1>
+          <a className="primary" href="#live"><span className="dot" />{t("watch")}</a>
+          <div className="pair">
+            <a className="secondary" href="#species"><Icon name="species" />{t("species")}</a>
+            <a className="secondary" href="#settings"><Icon name="settings" />{t("settings")}</a>
+          </div>
+          <a className="all" href="#visits"><Icon name="up" />{t("allVisits")}<Icon name="up" /></a>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -18,6 +18,12 @@ export type SpeciesRow = {
   last_at: number;
   photo_visit: number | null;
 };
+export type Day = {
+  visits: number;
+  species: number;
+  starts: number[];
+  bird: { species: string; visit: number } | null;
+};
 export type Settings = {
   region: { id: number; name: string } | null;
   min_score: number;

@@ -1,20 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { type Names, type Session, type User, api } from "./api";
 import { language, t } from "./i18n";
-import { Icon, type IconName } from "./Icon";
-import { Live } from "./Live";
 import { Settings } from "./Settings";
 import { SignIn } from "./SignIn";
 import { Species } from "./Species";
 import { VisitDialog } from "./VisitDialog";
 import { Visits } from "./Visits";
+import { Watch } from "./Watch";
 
 type Shared = { user: User; names: Names; nameOf: (species: string | null) => string; version: number; refresh: () => void };
 const Context = createContext<Shared>(null!);
 export const useWazo = () => useContext(Context);
 
-const TABS = ["live", "visits", "species", "settings"] as const;
-type Tab = (typeof TABS)[number];
+const PAGES = ["home", "live", "visits", "species", "settings"] as const;
+type Page = (typeof PAGES)[number];
 const readHash = () => location.hash.slice(1).split("/");
 
 export function App() {
@@ -44,7 +43,7 @@ export function App() {
 }
 
 function Shell({ user }: { user: User }) {
-  const [tab, setTab] = useState<Tab>("live");
+  const [page, setPage] = useState<Page>("home");
   const [visit, setVisit] = useState<number | null>(null);
   const [names, setNames] = useState<Names>({});
   const [version, setVersion] = useState(0);
@@ -52,10 +51,10 @@ function Shell({ user }: { user: User }) {
 
   useEffect(() => {
     const follow = () => {
-      const [page, id] = readHash();
-      if (page === "visit" && Number(id)) return setVisit(Number(id));
+      const [name, id] = readHash();
+      if (name === "visit" && Number(id)) return setVisit(Number(id));
       setVisit(null);
-      setTab(TABS.includes(page as Tab) ? (page as Tab) : "live");
+      setPage(PAGES.includes(name as Page) ? (name as Page) : "home");
     };
     follow();
     window.addEventListener("hashchange", follow);
@@ -71,27 +70,20 @@ function Shell({ user }: { user: User }) {
     [names],
   );
   const close = () => {
-    location.hash = tab;
+    location.hash = page;
   };
 
   return (
     <Context.Provider value={{ user, names, nameOf, version, refresh }}>
-      <div className="shell">
-        <nav aria-label="Wazo">
-          {TABS.map((name) => (
-            <a key={name} href={`#${name}`} aria-current={tab === name ? "page" : undefined}>
-              <Icon name={name as IconName} />
-              {t(name)}
-            </a>
-          ))}
-        </nav>
-        <main className={`page page-${tab}`} key={tab}>
-          {tab === "live" && <Live />}
-          {tab === "visits" && <Visits />}
-          {tab === "species" && <Species />}
-          {tab === "settings" && <Settings />}
+      {page === "home" || page === "live" ? (
+        <main className="page still"><Watch live={page === "live"} /></main>
+      ) : (
+        <main className="page" key={page}>
+          {page === "visits" && <Visits />}
+          {page === "species" && <Species />}
+          {page === "settings" && <Settings />}
         </main>
-      </div>
+      )}
       {visit !== null && <VisitDialog key={visit} id={visit} close={close} />}
     </Context.Provider>
   );

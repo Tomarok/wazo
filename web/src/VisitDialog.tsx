@@ -12,9 +12,16 @@ export function VisitDialog({ id, close }: { id: number; close: () => void }) {
   const [visit, setVisit] = useState<Visit | null>(null);
   const [query, setQuery] = useState("");
   const [error, setError] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const play = () => {
+    setPlaying(true);
+    video.current?.play().catch(() => null);
+  };
 
   useEffect(() => {
     dialog.current?.showModal();
+    dialog.current?.focus();
     api<Visit>(`visits/${id}`).then(setVisit, () => setError(true));
   }, [id]);
 
@@ -49,37 +56,41 @@ export function VisitDialog({ id, close }: { id: number; close: () => void }) {
 
   const choices = query.trim().length > 1 ? matches : (visit?.suggestions ?? []).map(([key]) => key);
   return (
-    <dialog ref={dialog} onClose={close} aria-label={visit ? nameOf(visit.species) : t("visits")}>
-      <button className="round" aria-label={t("close")} onClick={() => dialog.current?.close()}><Icon name="close" /></button>
-      {visit && (
-        <>
-          <video src={`/api/visits/${id}/clip`} poster={photo(id)} controls playsInline />
-          <div className="visit-body">
-            <header>
-              <div>
-                <h1>{nameOf(visit.species)}</h1>
-                <p>
-                  {day(visit.started_at)}, {clock(visit.started_at)}
-                  {visit.corrected ? `. ${t("corrected")}` : visit.species && visit.score ? `, ${t("sure")} ${Math.round(visit.score * 100)} %` : ""}
-                </p>
+    <dialog ref={dialog} tabIndex={-1} onClose={close} aria-label={visit ? nameOf(visit.species) : t("visits")}>
+      <div className="bird-page">
+        <div className={playing ? "hero playing" : "hero"}>
+          {visit && <video ref={video} src={`/api/visits/${id}/clip`} poster={photo(id)} preload="none" controls={playing} playsInline />}
+          <button className="square left" aria-label={t("close")} onClick={() => dialog.current?.close()}><Icon name="back" /></button>
+          {visit && (
+            <button className="square right" aria-pressed={visit.favorite} aria-label={t(visit.favorite ? "unfavorite" : "favorite")} onClick={() => update({ favorite: !visit.favorite })}>
+              <Icon name="heart" filled={visit.favorite} />
+            </button>
+          )}
+        </div>
+        <div className="body">
+          {visit && (
+            <>
+              {visit.species && <p className="latin">{visit.species}</p>}
+              <h1>{nameOf(visit.species)}</h1>
+              <p className="tags">
+                {visit.corrected ? <em>{t("corrected")}</em> : visit.species && visit.score && <em>{Math.round(visit.score * 100)} %</em>}
+                <em>{day(visit.started_at)}, {clock(visit.started_at)}</em>
+              </p>
+              {!playing && <button className="primary" onClick={play}><Icon name="play" filled />{t("play")}</button>}
+              <h2>{t("whichBird")}</h2>
+              <input type="search" aria-label={t("searchBird")} placeholder={t("searchBird")} value={query} onChange={(e) => setQuery(e.target.value)} />
+              <div className="choices">
+                {choices.map((key) => (
+                  <button key={key} aria-pressed={visit.species === key} onClick={() => update({ species: key })}>{nameOf(key)}</button>
+                ))}
+                {!query && <button aria-pressed={visit.species === null} onClick={() => update({ species: null })}>{t("unknown")}</button>}
               </div>
-              <button className="round star" aria-pressed={visit.favorite} aria-label={t(visit.favorite ? "unfavorite" : "favorite")} onClick={() => update({ favorite: !visit.favorite })}>
-                <Icon name="star" filled={visit.favorite} />
-              </button>
-            </header>
-            <h2>{t("whichBird")}</h2>
-            <input type="search" aria-label={t("searchBird")} placeholder={t("searchBird")} value={query} onChange={(e) => setQuery(e.target.value)} />
-            <div className="choices">
-              {choices.map((key) => (
-                <button key={key} aria-pressed={visit.species === key} onClick={() => update({ species: key })}>{nameOf(key)}</button>
-              ))}
-              {!query && <button aria-pressed={visit.species === null} onClick={() => update({ species: null })}>{t("unknown")}</button>}
-            </div>
-            {user.role === "admin" && <button className="danger" onClick={remove}><Icon name="trash" />{t("remove")}</button>}
-          </div>
-        </>
-      )}
-      {error && <p role="alert" className="visit-body">{t("failed")}</p>}
+              {user.role === "admin" && <button className="danger" onClick={remove}><Icon name="trash" />{t("remove")}</button>}
+            </>
+          )}
+          {error && <p role="alert">{t("failed")}</p>}
+        </div>
+      </div>
     </dialog>
   );
 }

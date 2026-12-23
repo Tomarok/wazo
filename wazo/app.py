@@ -6,6 +6,7 @@ import os
 import sqlite3
 import subprocess
 import threading
+from collections import Counter
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
@@ -428,6 +429,31 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         )
         return [present(row) for row in rows]
 
+    @app.get("/api/day")
+    def day(_: User, since: float):
+        """Summary of the visits since a moment, the user's own midnight for the home screen."""
+        rows = store.query(
+            "SELECT id, started_at, species, score FROM visits "
+            "WHERE started_at >= ? AND bytes > 0 ORDER BY started_at",
+            since,
+        )
+        named = [row for row in rows if row["species"]]
+        counts = Counter(row["species"] for row in named)
+        bird = None
+        if counts:
+            species = counts.most_common(1)[0][0]
+            best = max(
+                (row for row in named if row["species"] == species),
+                key=lambda row: row["score"] or 0,
+            )
+            bird = {"species": species, "visit": best["id"]}
+        return {
+            "visits": len(rows),
+            "species": len(counts),
+            "starts": [row["started_at"] for row in rows],
+            "bird": bird,
+        }
+
     @app.get("/api/visits/{visit_id}")
     def visit(visit_id: int, _: User):
         return present(find_visit(visit_id))
@@ -476,6 +502,13 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
             "FROM visits WHERE species IS NOT NULL AND bytes > 0 "
             "GROUP BY species ORDER BY last_at DESC"
         )
+
+    @app.get("/api/species/expected")
+    def expected_species(_: User):
+        """Feeder birds living in the region that have not come yet."""
+        seen = {row["species"] for row in store.query("SELECT DISTINCT species FROM visits")}
+        local = engine.allowed() or set()
+        return [name for name in regions.FEEDER_BIRDS if name in local and name not in seen][:6]
 
     # Notifications
 

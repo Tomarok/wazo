@@ -10,6 +10,27 @@ BIRDS = 3
 MIN_OBSERVATIONS = 20
 # Below this, the list says more about the lack of observers than about the birds.
 MIN_SPECIES = 100
+# Common visitors of European feeders, offered in the album before their first visit.
+FEEDER_BIRDS = (
+    "Erithacus rubecula",
+    "Parus major",
+    "Cyanistes caeruleus",
+    "Sitta europaea",
+    "Fringilla coelebs",
+    "Carduelis carduelis",
+    "Chloris chloris",
+    "Turdus merula",
+    "Passer domesticus",
+    "Dendrocopos major",
+    "Garrulus glandarius",
+    "Streptopelia decaocto",
+    "Periparus ater",
+    "Prunella modularis",
+    "Sturnus vulgaris",
+    "Spinus spinus",
+    "Pyrrhula pyrrhula",
+    "Aegithalos caudatus",
+)
 NAMES_FILE = Path(__file__).with_name("names.json")
 LANGUAGES = ("fr", "en")
 

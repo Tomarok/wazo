@@ -119,6 +119,27 @@ def test_species_journal_and_paging(app, viewer):
     assert len(first) == 2 and len(rest) == 2
 
 
+def test_day_summary_and_bird_of_the_day(app, viewer):
+    midnight = time.time() - 3600
+    assert viewer.get("/api/day", params={"since": midnight}).json()["bird"] is None
+    add_visit(app, "Erithacus rubecula", age=7200)  # Yesterday.
+    add_visit(app, "Erithacus rubecula", age=600)
+    add_visit(app, None, age=500)
+    add_visit(app, "Parus major", age=400)
+    best = add_visit(app, "Parus major", age=300)
+    app.state.engine.store.execute("UPDATE visits SET score = 0.9 WHERE id = ?", best)
+    day = viewer.get("/api/day", params={"since": midnight}).json()
+    assert (day["visits"], day["species"], len(day["starts"])) == (4, 2, 4)
+    assert day["bird"] == {"species": "Parus major", "visit": best}
+
+
+def test_expected_species_follow_the_region(app, viewer):
+    assert viewer.get("/api/species/expected").json() == []
+    app.state.engine.region = {"Parus major": {}, "Erithacus rubecula": {}, "Ardea cinerea": {}}
+    add_visit(app, "Parus major")
+    assert viewer.get("/api/species/expected").json() == ["Erithacus rubecula"]
+
+
 def test_clip_supports_range_requests(app, viewer):
     visit_id = add_visit(app)
     reply = viewer.get(f"/api/visits/{visit_id}/clip", headers={"Range": "bytes=2-4"})

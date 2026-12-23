@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from
 import { ApiError, type Preferences, type Settings as Values, type User, api } from "./api";
 import { useWazo } from "./App";
 import { type Language, language, setLanguage, t } from "./i18n";
+import { Top } from "./Top";
 
 const size = (bytes: number) =>
   `${(bytes / 1e9).toLocaleString(language, { maximumFractionDigits: 1 })} ${language === "fr" ? "Go" : "GB"}`;
@@ -19,8 +20,9 @@ export function Settings() {
   useEffect(load, [load]);
 
   return (
-    <div className="content">
-      <h1>{t("settings")}</h1>
+    <>
+      <Top title={t("settings")} />
+      <div className="content">
       <div className="panels">
         {values && <Camera values={values} reload={load} />}
         {values && <Region values={values} reload={load} />}
@@ -38,7 +40,8 @@ export function Settings() {
           <button className="secondary" onClick={() => api("logout", "POST").finally(() => location.reload())}>{t("signOut")}</button>
         </Panel>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

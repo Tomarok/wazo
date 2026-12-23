@@ -109,6 +109,10 @@ specs/wazo/       — spécification et plan
 | Interface | React 19, TypeScript, Vite, hls.js |
 | Infra | Docker, GitHub Actions, GHCR |
 
+## Crédits
+
+Interface adaptée de [Merlin - Bird identification app](https://www.figma.com/community/file/1418265549982708659), une proposition de Valentin publiée sur Figma Community sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Wazo n'est pas affilié à l'application Merlin Bird ID.
+
 ## CI/CD
 
 1. Lint, tests et construction de l'interface.

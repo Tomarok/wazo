@@ -49,8 +49,9 @@ vidéosurveillance généraliste.
 
 - Nom : Wazo. Projet sans lien avec la plateforme de téléphonie wazo-platform.
 - Dépôt public, application livrée en PWA.
-- Interface : le direct en grand à l'accueil, puis un album des espèces où
-  chacune prend la couleur de son plumage.
+- Interface adaptée de la proposition « Merlin » de Valentin (Figma Community,
+  CC BY 4.0) : accueil avec le direct en grand et l'oiseau du jour, écran direct
+  avec la frise des passages, liste des passages, album des espèces.
 
 ## Plus tard
 

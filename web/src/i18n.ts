@@ -1,4 +1,6 @@
 const fr = {
+  home: "Accueil", hello: "Bonjour", back: "Retour", watch: "Voir le direct", birdOfDay: "Oiseau du jour", dayMany: "passages à la mangeoire aujourd'hui", dayOne: "passage à la mangeoire aujourd'hui",
+  dayVisits: "Passages du jour", latest: "Derniers passages", allVisits: "Tous les passages", play: "Voir la vidéo", notYet: "Pas encore vu",
   live: "Direct", visits: "Passages", species: "Espèces", settings: "Réglages",
   onAir: "En direct", offline: "Caméra hors ligne", connecting: "Connexion à la caméra",
   offlineHelp: "Wazo réessaie tout seul. Vérifiez que la caméra est alimentée et connectée au Wi-Fi.",
@@ -38,6 +40,8 @@ const fr = {
 };
 type Key = keyof typeof fr;
 const en: Record<Key, string> = {
+  home: "Home", hello: "Hello", back: "Back", watch: "Watch live", birdOfDay: "Bird of the day", dayMany: "visits to the feeder today", dayOne: "visit to the feeder today",
+  dayVisits: "Today's visits", latest: "Latest visits", allVisits: "All visits", play: "Watch the video", notYet: "Not seen yet",
   live: "Live", visits: "Visits", species: "Species", settings: "Settings",
   onAir: "Live", offline: "Camera offline", connecting: "Connecting to the camera",
   offlineHelp: "Wazo keeps trying. Check that the camera has power and Wi-Fi.",
