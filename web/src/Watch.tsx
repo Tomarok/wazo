@@ -4,6 +4,7 @@ import { useWazo } from "./App";
 import { startOfDay, t } from "./i18n";
 import { Icon } from "./Icon";
 import { Photo } from "./Photo";
+import { go } from "./navigation";
 import { atFeeder } from "./sentence";
 import { Timeline } from "./Timeline";
 import { VisitGroup, groupVisits } from "./VisitGroup";
@@ -133,8 +134,14 @@ export function Watch({ live }: { live: boolean }) {
     const load = () => {
       if (document.hidden) return;
       api<Status>("status").then(setStatus, () => setStatus((s) => s && { ...s, online: false }));
-      api<Day>(`day?since=${startOfDay()}`).then(setDay, () => null);
-      api<Visit[]>("visits?limit=12").then(setVisits, () => null);
+      // Shown together: the sentence of the home screen needs both.
+      Promise.all([api<Day>(`day?since=${startOfDay()}`), api<Visit[]>("visits?limit=12")]).then(
+        ([today, latest]) => {
+          setDay(today);
+          setVisits(latest);
+        },
+        () => null,
+      );
     };
     load();
     const timer = setInterval(load, 5000);
@@ -148,7 +155,7 @@ export function Watch({ live }: { live: boolean }) {
   const fullscreen = () => {
     const element = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
     const fallback = () => {
-      location.hash = "live";
+      go("live");
     };
     try {
       if (element?.webkitEnterFullscreen) element.webkitEnterFullscreen();
@@ -215,7 +222,9 @@ export function Watch({ live }: { live: boolean }) {
               ? atFeeder(nameOf(latest.species))
               : day?.visits
                 ? `${day.visits} ${t(day.visits > 1 ? "dayMany" : "dayOne")}`
-                : t("waiting")}
+                : day
+                  ? t("waiting")
+                  : "\u00a0"}
           </h1>
           <a className="primary" href="#live"><span className="dot" />{t("watch")}</a>
           <div className="pair">

@@ -3,6 +3,7 @@ import { type Rarity, type SpeciesRow, api } from "./api";
 import { useWazo } from "./App";
 import { clock, count, day, t } from "./i18n";
 import { Icon } from "./Icon";
+import { go } from "./navigation";
 import { Photo } from "./Photo";
 import { Top } from "./Top";
 import { More, useVisits } from "./useVisits";
@@ -32,7 +33,7 @@ export function Species({ open }: { open: string | null }) {
         {user.role === "admin" && rows.length > 0 && !rows[0].rarity && <a className="hint" href="#settings">{t("rarityHelp")}<Icon name="info" /></a>}
         <div className="album">
           {rows.map((row) => (
-            <button key={row.species} onClick={() => (location.hash = `species/${encodeURIComponent(row.species)}`)}>
+            <button key={row.species} onClick={() => go(`species/${encodeURIComponent(row.species)}`)}>
               {row.photo_visit && <Photo visit={row.photo_visit} />}
               <Level rarity={row.rarity} />
               <strong>

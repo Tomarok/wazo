@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { type Names, type Session, type User, api } from "./api";
 import { language, t } from "./i18n";
+import { go } from "./navigation";
 import { Settings } from "./Settings";
 import { SignIn } from "./SignIn";
 import { Species } from "./Species";
@@ -17,6 +18,23 @@ type Page = (typeof PAGES)[number];
 const readHash = () => location.hash.slice(1).split("/");
 // Screen under the video, kept if the phone reloads the app while a video is open.
 const UNDER = "wazo:under";
+const readScreen = () => {
+  const [name, id] = readHash();
+  if (name === "visit" && Number(id)) return { visit: Number(id), under: sessionStorage.getItem(UNDER) ?? "home" };
+  const under = PAGES.includes(name as Page) ? location.hash.slice(1) : "home";
+  sessionStorage.setItem(UNDER, under);
+  return { visit: null, under };
+};
+
+// Bird names of the last session, so that Latin names never flash before the real ones.
+const NAMES = "wazo:names";
+const savedNames = (): Names | null => {
+  try {
+    return JSON.parse(localStorage.getItem(NAMES) ?? "null");
+  } catch {
+    return null;
+  }
+};
 
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -44,28 +62,32 @@ export function App() {
   return <Shell key={session.user.id} user={session.user} />;
 }
 
+const NO_NAMES: Names = {};
+
 function Shell({ user }: { user: User }) {
-  const [under, setUnder] = useState(() => sessionStorage.getItem(UNDER) ?? "home");
-  const [visit, setVisit] = useState<number | null>(null);
-  const [names, setNames] = useState<Names>({});
+  const [{ visit, under }, setScreen] = useState(readScreen);
+  const [known, setKnown] = useState(savedNames);
+  const names = known ?? NO_NAMES;
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
-    const follow = () => {
-      const [name, id] = readHash();
-      if (name === "visit" && Number(id)) return setVisit(Number(id));
-      const next = PAGES.includes(name as Page) ? location.hash.slice(1) : "home";
-      sessionStorage.setItem(UNDER, next);
-      setVisit(null);
-      setUnder(next);
-    };
-    follow();
-    window.addEventListener("hashchange", follow);
-    return () => window.removeEventListener("hashchange", follow);
+    const follow = () => setScreen(readScreen());
+    window.addEventListener("popstate", follow);
+    return () => window.removeEventListener("popstate", follow);
   }, []);
   useEffect(() => {
-    api<Names>("names").then(setNames, () => null);
+    api<Names>("names").then(
+      (fresh) => {
+        setKnown(fresh);
+        try {
+          localStorage.setItem(NAMES, JSON.stringify(fresh));
+        } catch {
+          // Storage may be full or blocked: the names are fetched again next time.
+        }
+      },
+      () => setKnown((old) => old ?? NO_NAMES),
+    );
   }, [version]);
 
   const nameOf = useCallback(
@@ -74,9 +96,10 @@ function Shell({ user }: { user: User }) {
     [names],
   );
   const close = () => {
-    location.hash = under;
+    go(under, true);
   };
   const [page, detail] = under.split("/");
+  if (!known) return null;
 
   return (
     <Context.Provider value={{ user, names, nameOf, version, refresh }}>
