@@ -57,7 +57,7 @@ Relier les deux réseaux par un VPN et utiliser l'adresse locale de la caméra. 
 
 ## Reconnaissance
 
-Le modèle est MobileNet V2 entraîné sur iNaturalist (Apache 2.0). Sur 120 photos iNaturalist prises en France, 15 espèces, il trouve la bonne espèce dans 75 % des cas avec la région réglée et un recadrage. La précision sur une vraie mangeoire n'est pas encore mesurée.
+Le modèle est MobileNet V2 entraîné sur iNaturalist (Apache 2.0). Sur 120 photos iNaturalist prises en France, 15 espèces, avec la région réglée et un recadrage, il nomme l'oiseau 85 fois, dont 77 justes (91 %), et laisse les 35 autres en « non reconnu ». Un oiseau absent de la région n'est pas nommé, mais son nom est proposé en correction. La précision sur une vraie mangeoire n'est pas encore mesurée.
 
 La liste des espèces d'une région est téléchargée depuis iNaturalist quand l'administrateur la choisit. Les notifications passent par le service de push du navigateur.
 

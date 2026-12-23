@@ -4,7 +4,15 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from wazo.capture import Segment, redact, select_segments
-from wazo.classifier import crop_square, parse_label, pick_frames, rank, sharpness
+from wazo.classifier import (
+    MIN_REGIONAL_SHARE,
+    crop_square,
+    parse_label,
+    pick_frames,
+    rank,
+    regional_share,
+    sharpness,
+)
 from wazo.motion import MotionDetector, VisitTracker
 
 
@@ -76,6 +84,14 @@ def test_ranking_keeps_only_regional_species():
     best = rank(scores, labels, {"Cyanistes caeruleus"})
     assert [(p.common, p.score) for p in best] == [("Eurasian Blue Tit", 1.0)]
     assert rank(scores, labels, {"Unknown species"}) == []
+
+
+def test_a_bird_from_elsewhere_is_not_forced_into_the_region():
+    labels = [("Cyanocitta cristata", "Blue Jay"), ("Columba livia", "Rock Pigeon")]
+    france = {"Columba livia"}
+    assert regional_share(np.array([0.95, 0.01]), labels, france) < MIN_REGIONAL_SHARE
+    assert regional_share(np.array([0.3, 0.6]), labels, france) > MIN_REGIONAL_SHARE
+    assert regional_share(np.array([0.95, 0.01]), labels, None) == 1.0
 
 
 def test_conclusive_frames_are_preferred():

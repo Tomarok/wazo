@@ -72,14 +72,14 @@ class Processor:
                 if frame := read_frame(clip, sample.at - origin):
                     frames.append(frame)
                     crops.append(crop_square(frame, sample.box))
-            found, best = self.classifier.classify(crops, self.allowed())
+            found, best, local = self.classifier.classify(crops, self.allowed())
             if frames:
                 frames[best].save(photo, quality=88)
         except Exception:
             self.store.delete_visit(visit_id)
             raise
 
-        confident = bool(found) and found[0].score >= self.store.settings()["min_score"]
+        confident = local and bool(found) and found[0].score >= self.store.settings()["min_score"]
         self.store.execute(
             "UPDATE visits SET species = ?, score = ?, suggestions = ?, bytes = ? WHERE id = ?",
             found[0].scientific if confident else None,
