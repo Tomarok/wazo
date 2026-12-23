@@ -1,0 +1,29 @@
+[project]
+name = "wazo"
+version = "0.1.0"
+description = "Self-hosted PWA for bird feeder cameras"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "ai-edge-litert>=2.0",
+  "fastapi>=0.115",
+  "numpy>=2.0",
+  "pillow>=11.0",
+  "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.27", "pytest>=8.0", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["wazo"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

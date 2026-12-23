@@ -1,0 +1,90 @@
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from wazo.capture import Segment, redact, select_segments
+from wazo.classifier import crop_square, parse_label, rank
+from wazo.motion import MotionDetector, VisitTracker
+
+
+def scene(level=90, bird=None):
+    rng = np.random.default_rng(1)
+    frame = rng.integers(level - 4, level + 4, (180, 320)).astype(np.uint8)
+    if bird:
+        x, y = bird
+        frame[y : y + 30, x : x + 30] = 220
+    return frame
+
+
+def play(frames, detector=None, tracker=None):
+    detector, tracker = detector or MotionDetector(), tracker or VisitTracker()
+    visits = []
+    for index, frame in enumerate(frames):
+        at = index / 5
+        if visit := tracker.feed(detector.feed(frame, at), at):
+            visits.append(visit)
+    return visits
+
+
+def test_bird_visit_is_reported_once_with_its_position():
+    frames = [scene()] * 20 + [scene(bird=(100, 60))] * 25 + [scene()] * 40
+    (visit,) = play(frames)
+    assert 3.9 <= visit.started_at <= 4.3
+    x0, y0, x1, y1 = visit.best(1)[0].box
+    assert abs(x0 - 100 / 320) < 0.02 and abs(x1 - 130 / 320) < 0.02
+    assert abs(y0 - 60 / 180) < 0.02 and abs(y1 - 90 / 180) < 0.02
+
+
+def test_static_scene_and_exposure_change_are_ignored():
+    assert play([scene()] * 60) == []
+    assert play([scene()] * 20 + [scene(level=130)] * 60) == []
+
+
+def test_single_flash_is_not_a_visit():
+    assert play([scene()] * 20 + [scene(bird=(50, 50))] + [scene()] * 40) == []
+
+
+def test_perched_bird_stays_detected():
+    visits = play([scene()] * 20 + [scene(bird=(100, 60))] * 200 + [scene()] * 40)
+    assert len(visits) == 1
+    assert visits[0].ended_at - visits[0].started_at > 38
+
+
+def test_lasting_change_is_absorbed():
+    visits = play([scene()] * 20 + [scene(bird=(100, 60))] * 900)
+    assert len(visits) == 2  # One full-length visit, then the end of the absorption period.
+
+
+def test_clip_includes_the_seconds_before_arrival():
+    segments = [Segment(Path(f"seg_{t}.ts"), t) for t in range(100, 120, 2)]
+    chosen = select_segments(segments, start=105, end=111)
+    assert [s.started_at for s in chosen] == [104, 106, 108, 110]
+
+
+def test_ranking_keeps_only_regional_species():
+    labels = [
+        parse_label(x)
+        for x in (
+            "Spinus psaltria (Lesser Goldfinch)",
+            "Cyanistes caeruleus (Eurasian Blue Tit)",
+            "background",
+        )
+    ]
+    scores = np.array([0.6, 0.3, 0.1])
+    assert rank(scores, labels)[0].common == "Lesser Goldfinch"
+    best = rank(scores, labels, {"Cyanistes caeruleus"})
+    assert [(p.common, p.score) for p in best] == [("Eurasian Blue Tit", 1.0)]
+    assert rank(scores, labels, {"Unknown species"}) == []
+
+
+def test_crop_stays_square_and_inside_the_image():
+    crop = crop_square(Image.new("RGB", (2560, 1440)), (0.9, 0.9, 1.0, 1.0))
+    assert crop.width == crop.height
+    assert 0 < crop.width <= 1440
+
+
+def test_credentials_are_redacted():
+    assert (
+        redact("rtsp://user:secret@10.1.1.1/stream1 failed") == "rtsp://***@10.1.1.1/stream1 failed"
+    )
