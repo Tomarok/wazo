@@ -6,7 +6,7 @@ import { Icon } from "./Icon";
 import { Photo } from "./Photo";
 import { atFeeder } from "./sentence";
 import { Timeline } from "./Timeline";
-import { VisitRow } from "./VisitRow";
+import { VisitGroup, groupVisits } from "./VisitGroup";
 
 const SOURCE = "/live/live.m3u8";
 
@@ -189,7 +189,7 @@ export function Watch({ live }: { live: boolean }) {
       {live ? (
         <section className="feed">
           <h2>{t("latest")}</h2>
-          {visits.length ? visits.map((visit, i) => <VisitRow key={visit.id} visit={visit} latest={!i} />) : <p>{t("noVisitsHelp")}</p>}
+          {visits.length ? groupVisits(visits).map((group, i) => <VisitGroup key={group[0].id} visits={group} latest={!i} />) : <p>{t("noVisitsHelp")}</p>}
           {playing && (
             <button className="primary float" onClick={() => setMuted(!muted)}>
               <Icon name={muted ? "muted" : "sound"} />{t(muted ? "sound" : "mute")}

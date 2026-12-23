@@ -6,9 +6,9 @@ import { Icon } from "./Icon";
 import { Photo } from "./Photo";
 import { Top } from "./Top";
 import { More, useVisits } from "./useVisits";
-import { VisitRow } from "./VisitRow";
+import { VisitTile } from "./VisitGroup";
 
-const WEEK = 7 * 86400;
+const NEW_FOR = 48 * 3600;
 
 export function Species() {
   const { nameOf, version } = useWazo();
@@ -34,7 +34,7 @@ export function Species() {
               {row.photo_visit && <Photo visit={row.photo_visit} />}
               <strong>
                 {nameOf(row.species)}
-                {Date.now() / 1000 - row.first_at < WEEK && <span className="new" role="img" aria-label={t("newOne")} />}
+                {Date.now() / 1000 - row.first_at < NEW_FOR && <span className="new" role="img" aria-label={t("newOne")} />}
               </strong>
               <small>{count(row.visits, "visitOne", "visitMany")}</small>
             </button>
@@ -68,7 +68,12 @@ function Page({ row, back }: { row: SpeciesRow; back: () => void }) {
         <dl>
           <dt>{t("last")}</dt><dd>{day(row.last_at)}, {clock(row.last_at)}</dd>
         </dl>
-        {visits?.map((visit) => <VisitRow key={visit.id} visit={visit} />)}
+        {Object.entries(Object.groupBy(visits ?? [], (visit) => day(visit.started_at))).map(([title, rows]) => (
+          <section key={title}>
+            <h2>{title}</h2>
+            <div className="tiles">{rows!.map((visit) => <VisitTile key={visit.id} visit={visit} />)}</div>
+          </section>
+        ))}
         {more && <More load={more} />}
       </div>
     </div>

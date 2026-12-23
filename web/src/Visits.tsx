@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { clock, day, t } from "./i18n";
+import { day, t } from "./i18n";
 import { Top } from "./Top";
 import { More, useVisits } from "./useVisits";
-import { VisitRow } from "./VisitRow";
+import { VisitGroup, groupVisits } from "./VisitGroup";
 
 const FILTERS = { all: "", favorites: "&favorite=true", toIdentify: "&species=unknown" };
 type Filter = keyof typeof FILTERS;
@@ -26,7 +26,7 @@ export function Visits() {
         {days.map(([title, rows]) => (
           <section key={title}>
             <h2>{title}</h2>
-            <div className="rows">{rows!.map((visit) => <VisitRow key={visit.id} visit={visit} when={clock} />)}</div>
+            <div className="rows">{groupVisits(rows!).map((group) => <VisitGroup key={group[0].id} visits={group} />)}</div>
           </section>
         ))}
         {more && <More load={more} />}
