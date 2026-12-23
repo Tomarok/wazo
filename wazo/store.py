@@ -20,6 +20,11 @@ CREATE TABLE IF NOT EXISTS sessions (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   expires_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS subscriptions (
+  endpoint TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  data TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS visits (
   id INTEGER PRIMARY KEY,
@@ -38,7 +43,7 @@ CREATE INDEX IF NOT EXISTS visits_species ON visits(species, started_at);
 
 DEFAULTS = {
     "camera_url": "",
-    "country": "",
+    "region": None,
     "min_score": 0.6,
     "retention_days": 30,  # None keeps everything.
     "max_gigabytes": None,

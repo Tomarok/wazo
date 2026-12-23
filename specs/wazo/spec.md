@@ -49,6 +49,12 @@ vidéosurveillance généraliste.
 
 - Nom : Wazo. Projet sans lien avec la plateforme de téléphonie wazo-platform.
 - Dépôt public, application livrée en PWA.
+- Interface : le direct en grand à l'accueil, puis un album des espèces où
+  chacune prend la couleur de son plumage.
+
+## Plus tard
+
+- Vue « La journée » : les passages placés du lever au coucher du soleil.
 
 ## Questions Bloquantes (`[?]`)
 

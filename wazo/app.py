@@ -1,0 +1,534 @@
+"""HTTP API and lifecycle of the capture engine."""
+
+import json
+import logging
+import os
+import re
+import sqlite3
+import subprocess
+import threading
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated, Literal
+
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from . import auth, regions
+from .capture import SEGMENT_PATTERN, Capture, redact
+from .classifier import LABELS_FILE, Classifier, download_model, parse_label
+from .processor import Processor
+from .push import Notifier, allowed_endpoint
+from .store import Store
+
+log = logging.getLogger("wazo")
+
+COOKIE = "wazo_session"
+CAMERA_PATTERN = r"^rtsps?://[^\s]+$"
+Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+
+
+class Credentials(BaseModel):
+    name: str = Field(min_length=1, max_length=40)
+    password: str = Field(min_length=10, max_length=200)
+
+
+class Login(BaseModel):
+    name: str = Field(max_length=40)
+    password: str = Field(max_length=200)
+
+
+class NewUser(Credentials):
+    role: Literal["admin", "viewer"] = "viewer"
+
+
+class Region(BaseModel):
+    id: int
+    name: str = Field(max_length=200)
+
+
+class SettingsUpdate(BaseModel):
+    min_score: float | None = Field(None, ge=0.1, le=0.99)
+    retention_days: int | None = Field(None, ge=1, le=36500)
+    max_gigabytes: float | None = Field(None, ge=0.5, le=100000)
+
+
+class CameraUrl(BaseModel):
+    url: str = Field(pattern=CAMERA_PATTERN, max_length=500)
+
+
+class VisitUpdate(BaseModel):
+    species: str | None = None
+    favorite: bool | None = None
+
+
+class NotifyPreferences(BaseModel):
+    mode: Literal["never", "new_species", "selected", "all"] = "new_species"
+    species: list[str] = Field(default=[], max_length=500)
+    quiet_from: Clock | None = None
+    quiet_to: Clock | None = None
+    min_gap_minutes: int = Field(0, ge=0, le=1440)
+    language: Literal["fr", "en"] = "fr"
+
+
+class SubscriptionKeys(BaseModel):
+    p256dh: str = Field(max_length=200)
+    auth: str = Field(max_length=100)
+
+
+class Subscription(BaseModel):
+    endpoint: str = Field(max_length=1000)
+    keys: SubscriptionKeys
+
+
+class Engine:
+    """Owns the background work and restarts capture when the camera changes."""
+
+    def __init__(self, directory: Path, enabled: bool = True):
+        self.enabled = enabled
+        self.store = Store(directory)
+        self.buffer = directory / "buffer"
+        self.models = directory / "models"
+        self.region_file = directory / "region.json"
+        self.region = regions.load(self.region_file)
+        self.notifier = Notifier(self.store, directory)
+        self.labels: dict[str, str] = {}
+        self.capture: Capture | None = None
+        self.processor: Processor | None = None
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+
+    def start(self) -> None:
+        if not self.enabled:
+            return
+        download_model(self.models)
+        self.load_labels()
+        self.processor = Processor(
+            self.store, self.buffer, Classifier(self.models), self.allowed, self.visit_done
+        )
+        self.processor.start()
+        self.restart_capture()
+        threading.Thread(target=self._retention, name="retention", daemon=True).start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self.capture:
+            self.capture.stop()
+        if self.processor:
+            self.processor.stop()
+
+    def load_labels(self) -> None:
+        lines = (self.models / LABELS_FILE).read_text().splitlines()
+        self.labels = {name: common for name, common in map(parse_label, lines) if name}
+        self.labels.pop("background", None)
+
+    def restart_capture(self) -> None:
+        with self._lock:
+            if self.capture:
+                self.capture.stop()
+                self.capture = None
+            url = self.store.settings()["camera_url"]
+            if url and self.processor:
+                self.capture = Capture(url, self.buffer, self.processor.submit)
+                self.capture.start()
+
+    def allowed(self) -> set[str] | None:
+        return set(self.region) or None
+
+    def names(self) -> dict[str, dict[str, str]]:
+        known = {name: {"en": common} for name, common in self.labels.items()}
+        return known | self.region
+
+    def name_for(self, species: str, language: str) -> str:
+        names = self.names().get(species, {})
+        return names.get(language) or names.get("en") or species
+
+    def visit_done(self, visit: dict) -> None:
+        species = visit["species"]
+        is_new = bool(species) and self.store.is_new_species(species, visit["id"])
+        self.notifier.notify(visit, is_new, self.name_for)
+
+    def _retention(self) -> None:
+        while True:
+            try:
+                self.store.apply_retention()
+            except Exception:
+                log.exception("retention failed")
+            if self._stop.wait(3600):
+                return
+
+
+def probe_camera(url: str) -> dict:
+    try:
+        result = subprocess.run(
+            ["ffprobe", "-v", "error", "-rtsp_transport", "tcp", "-timeout", "8000000",
+             "-show_entries", "stream=codec_type,codec_name,width,height", "-of", "json", url],
+            check=False, capture_output=True, timeout=20,
+        )  # fmt: skip
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "timeout"}
+    streams = json.loads(result.stdout or b"{}").get("streams", [])
+    video = next((s for s in streams if s["codec_type"] == "video"), None)
+    if not video:
+        message = redact(result.stderr.decode(errors="replace").strip())
+        return {"ok": False, "error": message.splitlines()[-1] if message else "no video"}
+    return {
+        "ok": True,
+        "width": video["width"],
+        "height": video["height"],
+        "codec": video["codec_name"],
+        "audio": any(s["codec_type"] == "audio" for s in streams),
+    }
+
+
+def create_app(directory: Path, static: Path | None = None, engine_enabled: bool = True) -> FastAPI:
+    directory.mkdir(parents=True, exist_ok=True)
+    engine = Engine(directory, engine_enabled)
+    store = engine.store
+    throttle = auth.Throttle()
+    setup_lock = threading.Lock()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        engine.start()
+        yield
+        engine.stop()
+
+    app = FastAPI(title="Wazo", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.engine = engine
+
+    def current_user(wazo_session: Annotated[str | None, Cookie()] = None) -> dict:
+        user = auth.session_user(store, wazo_session)
+        if not user:
+            raise HTTPException(401, "login required")
+        return user
+
+    User = Annotated[dict, Depends(current_user)]
+
+    def current_admin(user: User) -> dict:
+        if user["role"] != "admin":
+            raise HTTPException(403, "administrator only")
+        return user
+
+    Admin = Annotated[dict, Depends(current_admin)]
+
+    def sign_in(request: Request, response: Response, user_id: int) -> None:
+        response.set_cookie(
+            COOKIE,
+            auth.open_session(store, user_id),
+            max_age=auth.SESSION_SECONDS,
+            httponly=True,
+            samesite="lax",
+            secure=request.url.scheme == "https",
+        )
+
+    def create_user(name: str, password: str, role: str) -> int:
+        try:
+            return store.execute(
+                "INSERT INTO users (name, password, role, created_at) "
+                "VALUES (?, ?, ?, unixepoch('subsec'))",
+                name.strip(),
+                auth.hash_password(password),
+                role,
+            ).lastrowid
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, "name already used") from None
+
+    def public_user(user: dict) -> dict:
+        return {"id": user["id"], "name": user["name"], "role": user["role"]}
+
+    def present(visit: dict) -> dict:
+        return visit | {
+            "suggestions": json.loads(visit["suggestions"]),
+            "corrected": bool(visit["corrected"]),
+            "favorite": bool(visit["favorite"]),
+        }
+
+    def find_visit(visit_id: int) -> dict:
+        visit = store.visit(visit_id)
+        if not visit:
+            raise HTTPException(404, "visit not found")
+        return visit
+
+    # Accounts
+
+    @app.get("/api/session")
+    def session(wazo_session: Annotated[str | None, Cookie()] = None):
+        user = auth.session_user(store, wazo_session)
+        return {
+            "setup": not store.query("SELECT 1 FROM users LIMIT 1"),
+            "user": public_user(user) if user else None,
+        }
+
+    @app.post("/api/setup")
+    def setup(body: Credentials, request: Request, response: Response):
+        with setup_lock:
+            if store.query("SELECT 1 FROM users LIMIT 1"):
+                raise HTTPException(409, "already set up")
+            user_id = create_user(body.name, body.password, "admin")
+        sign_in(request, response, user_id)
+        return {"id": user_id, "name": body.name.strip(), "role": "admin"}
+
+    @app.post("/api/login")
+    def login(body: Login, request: Request, response: Response):
+        client = request.client.host if request.client else ""
+        if throttle.blocked(client):
+            raise HTTPException(429, "too many attempts")
+        rows = store.query("SELECT * FROM users WHERE name = ?", body.name.strip())
+        valid = auth.verify_password(
+            body.password, rows[0]["password"] if rows else auth.DUMMY_HASH
+        )
+        if not rows or not valid:
+            throttle.failed(client)
+            raise HTTPException(401, "wrong name or password")
+        throttle.succeeded(client)
+        sign_in(request, response, rows[0]["id"])
+        return public_user(rows[0])
+
+    @app.post("/api/logout", status_code=204)
+    def logout(response: Response, wazo_session: Annotated[str | None, Cookie()] = None):
+        if wazo_session:
+            auth.close_session(store, wazo_session)
+        response.delete_cookie(COOKIE)
+
+    @app.get("/api/users")
+    def list_users(_: Admin):
+        return store.query("SELECT id, name, role FROM users ORDER BY id")
+
+    @app.post("/api/users", status_code=201)
+    def add_user(body: NewUser, _: Admin):
+        user_id = create_user(body.name, body.password, body.role)
+        return {"id": user_id, "name": body.name.strip(), "role": body.role}
+
+    @app.delete("/api/users/{user_id}", status_code=204)
+    def delete_user(user_id: int, admin: Admin):
+        if user_id == admin["id"]:
+            raise HTTPException(409, "you cannot delete your own account")
+        store.execute("DELETE FROM users WHERE id = ?", user_id)
+
+    # Camera
+
+    @app.get("/api/status")
+    def status(_: User):
+        capture = engine.capture
+        return {
+            "configured": bool(store.settings()["camera_url"]),
+            "online": bool(capture and capture.online),
+            "live": (engine.buffer / "live.m3u8").exists(),
+        }
+
+    @app.post("/api/camera/test")
+    def test_camera(body: CameraUrl, _: Admin):
+        return probe_camera(body.url)
+
+    @app.put("/api/camera", status_code=204)
+    def save_camera(body: CameraUrl, _: Admin):
+        store.save_settings({"camera_url": body.url})
+        engine.restart_capture()
+
+    @app.get("/live/{name}")
+    def live(name: str, _: User):
+        path = engine.buffer / name
+        if not (name == "live.m3u8" or SEGMENT_PATTERN.match(name)) or not path.is_file():
+            raise HTTPException(404, "not available")
+        if name.endswith(".m3u8"):
+            return FileResponse(
+                path,
+                media_type="application/vnd.apple.mpegurl",
+                headers={"Cache-Control": "no-store"},
+            )
+        return FileResponse(path, media_type="video/mp2t")
+
+    # Settings
+
+    def used_bytes() -> int:
+        return store.query("SELECT COALESCE(SUM(bytes), 0) AS total FROM visits")[0]["total"]
+
+    @app.get("/api/settings")
+    def get_settings(admin: Admin):
+        values = store.settings()
+        url = values.pop("camera_url")
+        capture = engine.capture
+        return values | {
+            "camera": redact(url),
+            "camera_error": capture.last_error if capture and not capture.online else "",
+            "used_bytes": used_bytes(),
+        }
+
+    @app.post("/api/settings/preview")
+    def preview_settings(body: SettingsUpdate, _: Admin):
+        """Visits that a retention change would delete, before it is saved."""
+        expired = store.expired_visits(body.retention_days, body.max_gigabytes)
+        freed = sum(store.visit(visit_id)["bytes"] for visit_id in expired)
+        return {"visits": len(expired), "freed_bytes": freed, "used_bytes": used_bytes()}
+
+    @app.put("/api/settings", status_code=204)
+    def save_settings(body: SettingsUpdate, _: Admin):
+        values = body.model_dump(exclude_unset=True)
+        if values.get("min_score", 0) is None:
+            raise HTTPException(422, "min_score is required")
+        store.save_settings(values)
+        store.apply_retention()
+
+    @app.get("/api/regions")
+    def find_regions(q: str, _: Admin):
+        if len(q.strip()) < 2:
+            return []
+        try:
+            return regions.search(q.strip())
+        except OSError:
+            raise HTTPException(502, "iNaturalist is unreachable") from None
+
+    @app.put("/api/region")
+    def save_region(body: Region, _: Admin):
+        try:
+            count = regions.download(body.id, engine.region_file)
+        except OSError:
+            raise HTTPException(502, "iNaturalist is unreachable") from None
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+        engine.region = regions.load(engine.region_file)
+        store.save_settings({"region": body.model_dump()})
+        return {"species": count}
+
+    # Visits and species
+
+    @app.get("/api/names")
+    def names(_: User):
+        return engine.names()
+
+    @app.get("/api/visits")
+    def visits(
+        _: User,
+        before: float | None = None,
+        species: str | None = None,
+        favorite: bool = False,
+        limit: int = 40,
+    ):
+        where, args = ["bytes > 0"], []
+        if before is not None:
+            where.append("started_at < ?")
+            args.append(before)
+        if species == "unknown":
+            where.append("species IS NULL")
+        elif species:
+            where.append("species = ?")
+            args.append(species)
+        if favorite:
+            where.append("favorite = 1")
+        rows = store.query(
+            f"SELECT * FROM visits WHERE {' AND '.join(where)} ORDER BY started_at DESC LIMIT ?",
+            *args,
+            min(max(limit, 1), 100),
+        )
+        return [present(row) for row in rows]
+
+    @app.get("/api/visits/{visit_id}")
+    def visit(visit_id: int, _: User):
+        return present(find_visit(visit_id))
+
+    @app.patch("/api/visits/{visit_id}")
+    def update_visit(visit_id: int, body: VisitUpdate, _: User):
+        find_visit(visit_id)
+        if "species" in body.model_fields_set:
+            if body.species is not None and body.species not in engine.names():
+                raise HTTPException(422, "unknown species")
+            store.execute(
+                "UPDATE visits SET species = ?, corrected = 1 WHERE id = ?", body.species, visit_id
+            )
+        if body.favorite is not None:
+            store.execute("UPDATE visits SET favorite = ? WHERE id = ?", body.favorite, visit_id)
+        return present(find_visit(visit_id))
+
+    @app.delete("/api/visits/{visit_id}", status_code=204)
+    def delete_visit(visit_id: int, _: Admin):
+        find_visit(visit_id)
+        store.delete_visit(visit_id)
+
+    @app.get("/api/visits/{visit_id}/clip")
+    def clip(visit_id: int, _: User):
+        path = store.clip_path(visit_id)
+        if not path.exists():
+            raise HTTPException(404, "clip not found")
+        return FileResponse(path, media_type="video/mp4")
+
+    @app.get("/api/visits/{visit_id}/photo")
+    def photo(visit_id: int, _: User):
+        path = store.photo_path(visit_id)
+        if not path.exists():
+            raise HTTPException(404, "photo not found")
+        headers = {"Cache-Control": "private, max-age=86400"}
+        return FileResponse(path, media_type="image/jpeg", headers=headers)
+
+    @app.get("/api/species")
+    def species(_: User):
+        """Journal: one row per species, with its most confident photo."""
+        return store.query(
+            "SELECT species, COUNT(*) AS visits, MIN(started_at) AS first_at, "
+            "MAX(started_at) AS last_at, "
+            "(SELECT id FROM visits AS v WHERE v.species = visits.species AND v.bytes > 0 "
+            " ORDER BY favorite DESC, corrected DESC, score DESC LIMIT 1) AS photo_visit "
+            "FROM visits WHERE species IS NOT NULL AND bytes > 0 "
+            "GROUP BY species ORDER BY last_at DESC"
+        )
+
+    # Notifications
+
+    @app.get("/api/notifications")
+    def get_notifications(user: User):
+        preferences = NotifyPreferences(**json.loads(user["notify"]))
+        return {"preferences": preferences, "public_key": engine.notifier.public_key}
+
+    @app.put("/api/notifications", status_code=204)
+    def save_notifications(body: NotifyPreferences, user: User):
+        store.execute(
+            "UPDATE users SET notify = ? WHERE id = ?", body.model_dump_json(), user["id"]
+        )
+
+    @app.post("/api/notifications/subscribe", status_code=204)
+    def subscribe(body: Subscription, user: User):
+        if not allowed_endpoint(body.endpoint):
+            raise HTTPException(422, "unknown push service")
+        store.execute(
+            "INSERT INTO subscriptions VALUES (?, ?, ?) "
+            "ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, data = excluded.data",
+            body.endpoint,
+            user["id"],
+            body.model_dump_json(),
+        )
+
+    @app.post("/api/notifications/test")
+    def test_notification(user: User):
+        payload = {"title": "Wazo", "body": "Les notifications fonctionnent / Notifications work"}
+        return {"sent": engine.notifier.send(user["id"], payload)}
+
+    @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+    def unknown_api(path: str):
+        raise HTTPException(404, "not found")
+
+    if static and static.is_dir():
+        app.mount("/", StaticFiles(directory=static, html=True), name="static")
+    return app
+
+
+def main() -> None:
+    import uvicorn
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    default_static = Path(__file__).resolve().parent.parent / "web" / "dist"
+    uvicorn.run(
+        create_app(
+            Path(os.environ.get("WAZO_DATA", "data")),
+            Path(os.environ.get("WAZO_STATIC", default_static)),
+        ),
+        host=os.environ.get("WAZO_HOST", "0.0.0.0"),
+        port=int(os.environ.get("WAZO_PORT", "8080")),
+        proxy_headers=True,
+        forwarded_allow_ips=os.environ.get("WAZO_TRUSTED_PROXIES", "127.0.0.1"),
+    )
+
+
+if __name__ == "__main__":
+    main()

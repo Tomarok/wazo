@@ -9,8 +9,12 @@ dependencies = [
   "fastapi>=0.115",
   "numpy>=2.0",
   "pillow>=11.0",
+  "pywebpush>=2.0",
   "uvicorn>=0.32",
 ]
+
+[project.scripts]
+wazo = "wazo.app:main"
 
 [dependency-groups]
 dev = ["httpx>=0.27", "pytest>=8.0", "ruff>=0.8"]
