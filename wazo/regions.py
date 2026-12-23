@@ -13,27 +13,6 @@ MIN_OBSERVATIONS = 20
 MIN_SPECIES = 100
 # Smallest share of all the bird records of the region for each level.
 RARITY = (("very_common", 0.01), ("common", 0.0025), ("uncommon", 0.0005))
-# Common visitors of European feeders, offered in the album before their first visit.
-FEEDER_BIRDS = (
-    "Erithacus rubecula",
-    "Parus major",
-    "Cyanistes caeruleus",
-    "Sitta europaea",
-    "Fringilla coelebs",
-    "Carduelis carduelis",
-    "Chloris chloris",
-    "Turdus merula",
-    "Passer domesticus",
-    "Dendrocopos major",
-    "Garrulus glandarius",
-    "Streptopelia decaocto",
-    "Periparus ater",
-    "Prunella modularis",
-    "Sturnus vulgaris",
-    "Spinus spinus",
-    "Pyrrhula pyrrhula",
-    "Aegithalos caudatus",
-)
 SMALL_WORDS = {
     "à",
     "au",

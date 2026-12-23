@@ -15,11 +15,9 @@ const Level = ({ rarity }: { rarity: Rarity | null }) => rarity && <em className
 export function Species({ open }: { open: string | null }) {
   const { user, nameOf, version } = useWazo();
   const [rows, setRows] = useState<SpeciesRow[] | null>(null);
-  const [expected, setExpected] = useState<Pick<SpeciesRow, "species" | "rarity">[]>([]);
 
   useEffect(() => {
     api<SpeciesRow[]>("species").then(setRows, () => setRows([]));
-    api<typeof expected>("species/expected").then(setExpected, () => null);
   }, [version]);
 
   if (!rows) return null;
@@ -43,14 +41,6 @@ export function Species({ open }: { open: string | null }) {
               </strong>
               <small>{count(row.visits, "visitOne", "visitMany")}</small>
             </button>
-          ))}
-          {expected.map(({ species, rarity }) => (
-            <div key={species}>
-              <span className="shadow"><img src="/silhouette.svg" alt="" loading="lazy" /></span>
-              <Level rarity={rarity} />
-              <strong>{nameOf(species)}</strong>
-              <small>{t("notYet")}</small>
-            </div>
           ))}
         </div>
       </div>

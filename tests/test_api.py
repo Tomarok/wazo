@@ -135,12 +135,8 @@ def test_day_summary_and_bird_of_the_day(app, viewer):
     assert day["bird"] == {"species": "Parus major", "visit": best}
 
 
-def test_expected_species_follow_the_region(app, viewer):
-    assert viewer.get("/api/species/expected").json() == []
-    app.state.engine.region = {"Parus major": {}, "Erithacus rubecula": {}, "Ardea cinerea": {}}
+def test_album_tells_how_rare_a_species_is(app, viewer):
     add_visit(app, "Parus major")
-    expected = [{"species": "Erithacus rubecula", "rarity": None}]
-    assert viewer.get("/api/species/expected").json() == expected
     assert viewer.get("/api/species").json()[0]["rarity"] is None
     app.state.engine.region_counts = {"Parus major": 900, "Erithacus rubecula": 100}
     assert viewer.get("/api/species").json()[0]["rarity"] == "very_common"

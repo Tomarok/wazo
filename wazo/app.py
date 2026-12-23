@@ -524,15 +524,6 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         counts = engine.region_counts
         return [row | {"rarity": regions.rarity(row["species"], counts)} for row in rows]
 
-    @app.get("/api/species/expected")
-    def expected_species(_: User):
-        """Feeder birds living in the region that have not come yet."""
-        seen = {row["species"] for row in store.query("SELECT DISTINCT species FROM visits")}
-        local = engine.allowed() or set()
-        missing = [name for name in regions.FEEDER_BIRDS if name in local and name not in seen]
-        counts = engine.region_counts
-        return [{"species": s, "rarity": regions.rarity(s, counts)} for s in missing[:6]]
-
     # Notifications
 
     @app.get("/api/notifications")
