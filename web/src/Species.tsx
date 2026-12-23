@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { type SpeciesRow, api } from "./api";
 import { useWazo } from "./App";
-import { count, day, t } from "./i18n";
+import { clock, count, day, t } from "./i18n";
 import { Icon } from "./Icon";
 import { Photo } from "./Photo";
 import { Top } from "./Top";
@@ -25,15 +25,18 @@ export function Species() {
   if (open) return <Page row={open} back={() => setOpen(null)} />;
   return (
     <>
-      <Top title={t("species")} detail={rows.length ? `${count(rows.length, "speciesOne", "speciesMany")} ${t("album")}` : undefined} />
+      <Top title={t("species")} detail={rows.length ? count(rows.length, "speciesOne", "speciesMany") : undefined} />
       <div className="content">
         {!rows.length && <div className="empty"><h2>{t("noSpecies")}</h2><p>{t("noSpeciesHelp")}</p></div>}
         <div className="album">
           {rows.map((row) => (
             <button key={row.species} onClick={() => setOpen(row)}>
               {row.photo_visit && <Photo visit={row.photo_visit} />}
-              <strong>{nameOf(row.species)}</strong>
-              <small>{Date.now() / 1000 - row.first_at < WEEK && `${t("newOne")}, `}{count(row.visits, "visitOne", "visitMany")}</small>
+              <strong>
+                {nameOf(row.species)}
+                {Date.now() / 1000 - row.first_at < WEEK && <span className="new" role="img" aria-label={t("newOne")} />}
+              </strong>
+              <small>{count(row.visits, "visitOne", "visitMany")}</small>
             </button>
           ))}
           {expected.map((species) => (
@@ -63,8 +66,7 @@ function Page({ row, back }: { row: SpeciesRow; back: () => void }) {
         <h1>{nameOf(row.species)}</h1>
         <p className="tags"><em>{count(row.visits, "visitOne", "visitMany")}</em></p>
         <dl>
-          <dt>{t("first")}</dt><dd>{day(row.first_at)}</dd>
-          <dt>{t("last")}</dt><dd>{day(row.last_at)}</dd>
+          <dt>{t("last")}</dt><dd>{day(row.last_at)}, {clock(row.last_at)}</dd>
         </dl>
         {visits?.map((visit) => <VisitRow key={visit.id} visit={visit} />)}
         {more && <More load={more} />}

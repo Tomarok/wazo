@@ -8,7 +8,8 @@ type Props = { title: string; detail?: string; children?: ReactNode };
 export const Top = ({ title, detail, children }: Props) => (
   <header className="top">
     <a className="back" href="#home" aria-label={t("back")}><Icon name="back" /></a>
-    <h1>{title}{detail && <small>{detail}</small>}</h1>
+    <h1>{title}</h1>
+    {detail && <span className="detail">{detail}</span>}
     {children}
   </header>
 );

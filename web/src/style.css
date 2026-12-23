@@ -43,11 +43,14 @@ button:disabled { opacity: .5; cursor: default; }
 .content > .secondary { width: 100%; margin-top: 16px; }
 
 .back { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
-.top { background: var(--green); color: #fff; padding: calc(6px + var(--top)) var(--right) 18px var(--left); }
+/* One line: back, title, count. The page then slides over it like the home sheet. */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: calc(92px + var(--top)); background: var(--green); color: #fff; padding: calc(8px + var(--top)) var(--right) 36px var(--left); }
 .top .back { margin-left: -13px; }
-.top small { display: block; margin-top: 4px; font-size: 1rem; letter-spacing: 0; color: var(--mint); }
+.top h1 { flex: 1; font-size: 1.6rem; }
+.top .detail { padding: 6px 12px; border-radius: 12px; background: var(--night); font-size: .95rem; }
+.top + .content { position: relative; max-width: none; margin-top: -28px; border-radius: 28px 28px 0 0; background: var(--paper); padding-top: 22px; }
 .filters, .choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.filters { margin-top: 14px; }
+.filters { width: 100%; margin-top: 4px; }
 .filters button, .choices button { min-height: 44px; padding: 9px 16px; border-radius: 16px; background: var(--tile); }
 .filters button { background: var(--night); }
 .filters button[aria-pressed="true"] { background: #fff; color: var(--ink); }
@@ -118,6 +121,7 @@ button:disabled { opacity: .5; cursor: default; }
 .shadow { display: grid; place-items: center; background: #e0ecea; }
 .shadow img { width: 54%; opacity: .5; }
 .album strong { display: block; margin-top: 8px; font-weight: 500; font-size: 1.05rem; line-height: 1.2; }
+.new { display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: var(--red); vertical-align: .1em; }
 .album small { font-size: .9rem; color: var(--soft); }
 
 /* A bird: photo or video on top, details in the sheet below. */
@@ -197,9 +201,7 @@ input[type="range"] { width: 100%; accent-color: var(--green); min-height: 32px;
   .timeline { padding-right: 20px; }
   .feed, .sheet { padding-left: 24px; }
   .feed { padding-top: calc(18px + var(--top)); }
-  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; padding-bottom: 10px; }
-  .top h1 { font-size: 1.6rem; }
-  .filters { margin: 0 0 0 auto; }
+  .filters { width: auto; margin: 0; }
   .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
   .bird-page { height: 100dvh; flex-direction: row; }
   .bird-page .hero, .bird-page .hero.playing { flex: 1.35; height: 100%; max-height: none; aspect-ratio: auto; margin: 0; }
