@@ -1,6 +1,7 @@
 """Regional species lists from iNaturalist, downloaded once when a region is chosen."""
 
 import json
+import re
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -31,6 +32,22 @@ FEEDER_BIRDS = (
     "Pyrrhula pyrrhula",
     "Aegithalos caudatus",
 )
+SMALL_WORDS = {
+    "à",
+    "au",
+    "aux",
+    "de",
+    "des",
+    "du",
+    "en",
+    "et",
+    "la",
+    "le",
+    "les",
+    "of",
+    "the",
+    "and",
+}
 NAMES_FILE = Path(__file__).with_name("names.json")
 LANGUAGES = ("fr", "en")
 
@@ -47,6 +64,19 @@ def _get(path: str, **params) -> dict:
 def search(text: str) -> list[dict]:
     found = _get("places/autocomplete", q=text, per_page=10)["results"]
     return [{"id": place["id"], "name": place["display_name"]} for place in found]
+
+
+def title(name: str) -> str:
+    """Same look for every name: "mésange à tête noire" becomes "Mésange à Tête Noire"."""
+
+    def capital(word: str) -> str:
+        start = 2 if re.match(r"[dl]['’].", word) else 0
+        return word[:start] + word[start : start + 1].upper() + word[start + 1 :]
+
+    if "Ã" in name:  # A few iNaturalist names were saved with the wrong encoding.
+        name = name.encode("latin-1", "ignore").decode("utf-8", "ignore")
+    first, *others = name.split() or [""]
+    return " ".join([capital(first), *(w if w in SMALL_WORDS else capital(w) for w in others)])
 
 
 def download(region_id: int, target: Path) -> tuple[int, str]:

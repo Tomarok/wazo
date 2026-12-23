@@ -54,6 +54,15 @@ def test_a_region_without_records_is_refused(monkeypatch, tmp_path):
     assert not (tmp_path / "region.json").exists()
 
 
+def test_names_are_written_in_title_case():
+    assert regions.title("cardinal rouge") == "Cardinal Rouge"
+    assert regions.title("Mésange à tête noire") == "Mésange à Tête Noire"
+    assert regions.title("engoulevent d'Amérique") == "Engoulevent d'Amérique"
+    assert regions.title("Garrot à oeil d'or") == "Garrot à Oeil d'Or"
+    assert regions.title("pie-griÃ¨che grise") == "Pie-grièche Grise"
+    assert regions.title("épervier de Cooper") == "Épervier de Cooper"
+
+
 def test_french_names_are_bundled():
     names = regions.load(regions.NAMES_FILE)
     assert names["Cyanistes caeruleus"]["fr"] == "Mésange bleue"

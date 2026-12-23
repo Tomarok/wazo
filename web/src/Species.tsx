@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { type SpeciesRow, type Visit, api } from "./api";
+import { type SpeciesRow, api } from "./api";
 import { useWazo } from "./App";
 import { count, day, t } from "./i18n";
 import { Icon } from "./Icon";
 import { Photo } from "./Photo";
 import { Top } from "./Top";
+import { More, useVisits } from "./useVisits";
 import { VisitRow } from "./VisitRow";
 
 const WEEK = 7 * 86400;
@@ -37,7 +38,7 @@ export function Species() {
           ))}
           {expected.map((species) => (
             <div key={species}>
-              <span className="shadow"><img src="/silhouette.svg" alt="" /></span>
+              <span className="shadow"><img src="/silhouette.svg" alt="" loading="lazy" /></span>
               <strong>{nameOf(species)}</strong>
               <small>{t("notYet")}</small>
             </div>
@@ -49,16 +50,12 @@ export function Species() {
 }
 
 function Page({ row, back }: { row: SpeciesRow; back: () => void }) {
-  const { nameOf, version } = useWazo();
-  const [visits, setVisits] = useState<Visit[]>([]);
-  useEffect(() => {
-    api<Visit[]>(`visits?limit=100&species=${encodeURIComponent(row.species)}`).then(setVisits, () => null);
-  }, [row.species, version]);
-
+  const { nameOf } = useWazo();
+  const { visits, more } = useVisits(`&species=${encodeURIComponent(row.species)}`);
   return (
     <div className="bird-page">
       <div className="hero">
-        {row.photo_visit && <Photo visit={row.photo_visit} />}
+        {row.photo_visit && <Photo visit={row.photo_visit} full />}
         <button className="square left" aria-label={t("back")} onClick={back}><Icon name="back" /></button>
       </div>
       <div className="body">
@@ -69,7 +66,8 @@ function Page({ row, back }: { row: SpeciesRow; back: () => void }) {
           <dt>{t("first")}</dt><dd>{day(row.first_at)}</dd>
           <dt>{t("last")}</dt><dd>{day(row.last_at)}</dd>
         </dl>
-        {visits.map((visit) => <VisitRow key={visit.id} visit={visit} />)}
+        {visits?.map((visit) => <VisitRow key={visit.id} visit={visit} />)}
+        {more && <More load={more} />}
       </div>
     </div>
   );

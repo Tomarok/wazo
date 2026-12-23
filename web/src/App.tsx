@@ -1,12 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useState } from "react";
 import { type Names, type Session, type User, api } from "./api";
 import { language, t } from "./i18n";
-import { Settings } from "./Settings";
 import { SignIn } from "./SignIn";
-import { Species } from "./Species";
-import { VisitDialog } from "./VisitDialog";
-import { Visits } from "./Visits";
 import { Watch } from "./Watch";
+
+// Only the home screen is downloaded at start, the others when they are opened.
+const Settings = lazy(() => import("./Settings").then((m) => ({ default: m.Settings })));
+const Species = lazy(() => import("./Species").then((m) => ({ default: m.Species })));
+const VisitDialog = lazy(() => import("./VisitDialog").then((m) => ({ default: m.VisitDialog })));
+const Visits = lazy(() => import("./Visits").then((m) => ({ default: m.Visits })));
 
 type Shared = { user: User; names: Names; nameOf: (species: string | null) => string; version: number; refresh: () => void };
 const Context = createContext<Shared>(null!);
@@ -79,12 +81,14 @@ function Shell({ user }: { user: User }) {
         <main className="page still"><Watch live={page === "live"} /></main>
       ) : (
         <main className="page" key={page}>
-          {page === "visits" && <Visits />}
-          {page === "species" && <Species />}
-          {page === "settings" && <Settings />}
+          <Suspense fallback={<div className="top" />}>
+            {page === "visits" && <Visits />}
+            {page === "species" && <Species />}
+            {page === "settings" && <Settings />}
+          </Suspense>
         </main>
       )}
-      {visit !== null && <VisitDialog key={visit} id={visit} close={close} />}
+      <Suspense>{visit !== null && <VisitDialog key={visit} id={visit} close={close} />}</Suspense>
     </Context.Provider>
   );
 }

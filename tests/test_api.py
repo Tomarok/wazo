@@ -1,7 +1,9 @@
+import io
 import time
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from wazo.app import create_app
 from wazo.push import allowed_endpoint, in_quiet_hours, wants
@@ -138,6 +140,16 @@ def test_expected_species_follow_the_region(app, viewer):
     app.state.engine.region = {"Parus major": {}, "Erithacus rubecula": {}, "Ardea cinerea": {}}
     add_visit(app, "Parus major")
     assert viewer.get("/api/species/expected").json() == ["Erithacus rubecula"]
+
+
+def test_lists_get_a_light_photo(app, viewer):
+    visit_id = add_visit(app)
+    path = app.state.engine.store.photo_path(visit_id)
+    Image.effect_noise((1920, 1080), 60).convert("RGB").save(path)
+    full = viewer.get(f"/api/visits/{visit_id}/photo").content
+    small = viewer.get(f"/api/visits/{visit_id}/photo", params={"small": True}).content
+    assert Image.open(io.BytesIO(small)).size == (480, 270)
+    assert len(small) < len(full) / 8
 
 
 def test_clip_supports_range_requests(app, viewer):

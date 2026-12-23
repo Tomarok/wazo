@@ -1,5 +1,6 @@
 """HTTP API and lifecycle of the capture engine."""
 
+import io
 import json
 import logging
 import os
@@ -14,6 +15,7 @@ from typing import Annotated, Literal
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from PIL import Image
 from pydantic import BaseModel, Field
 
 from . import auth, regions
@@ -143,7 +145,10 @@ class Engine:
         for source in (self.common_names, self.region):
             for species, names in source.items():
                 known[species] = known.get(species, {}) | names
-        return known
+        return {
+            species: {language: regions.title(name) for language, name in names.items()}
+            for species, names in known.items()
+        }
 
     def name_for(self, species: str, language: str) -> str:
         names = self.names().get(species, {})
@@ -162,6 +167,16 @@ class Engine:
                 log.exception("retention failed")
             if self._stop.wait(3600):
                 return
+
+
+def thumbnail(path: Path, width: int = 480) -> bytes:
+    """Photo for the lists, about ten times lighter than the original."""
+    with Image.open(path) as image:
+        image.draft("RGB", (width, width))
+        image.thumbnail((width, width))
+        output = io.BytesIO()
+        image.convert("RGB").save(output, "JPEG", quality=80)
+    return output.getvalue()
 
 
 def probe_camera(url: str) -> dict:
@@ -484,11 +499,13 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         return FileResponse(path, media_type="video/mp4")
 
     @app.get("/api/visits/{visit_id}/photo")
-    def photo(visit_id: int, _: User):
+    def photo(visit_id: int, _: User, small: bool = False):
         path = store.photo_path(visit_id)
         if not path.exists():
             raise HTTPException(404, "photo not found")
         headers = {"Cache-Control": "private, max-age=86400"}
+        if small:
+            return Response(thumbnail(path), media_type="image/jpeg", headers=headers)
         return FileResponse(path, media_type="image/jpeg", headers=headers)
 
     @app.get("/api/species")

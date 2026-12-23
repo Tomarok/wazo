@@ -64,4 +64,4 @@ export async function api<T = void>(path: string, method = "GET", body?: unknown
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
-export const photo = (visit: number) => `/api/visits/${visit}/photo`;
+export const photo = (visit: number, small = false) => `/api/visits/${visit}/photo${small ? "?small=true" : ""}`;

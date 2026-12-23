@@ -4,6 +4,7 @@ import { useWazo } from "./App";
 import { startOfDay, t } from "./i18n";
 import { Icon } from "./Icon";
 import { Photo } from "./Photo";
+import { atFeeder } from "./sentence";
 import { Timeline } from "./Timeline";
 import { VisitRow } from "./VisitRow";
 
@@ -47,6 +48,37 @@ function Player({ video, muted }: { video: RefObject<HTMLVideoElement | null>; m
   return <video ref={video} autoPlay playsInline muted={muted} />;
 }
 
+const INTRO = 15_000;
+let introEnd = 0;
+
+/** True for the first seconds after the app is opened, or brought back to the front. */
+function useIntro(ready: boolean) {
+  const [open, setOpen] = useState(() => !introEnd || Date.now() < introEnd);
+  useEffect(() => {
+    if (!ready) return;
+    let timer = 0;
+    const start = () => {
+      clearTimeout(timer);
+      const left = introEnd - Date.now();
+      setOpen(left > 0);
+      if (left > 0) timer = window.setTimeout(() => setOpen(false), left);
+    };
+    const back = () => {
+      if (document.hidden) return;
+      introEnd = Date.now() + INTRO;
+      start();
+    };
+    introEnd ||= Date.now() + INTRO;
+    start();
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, [ready]);
+  return open;
+}
+
 /** Home and live screens. They share one player, so the picture never restarts between them. */
 export function Watch({ live }: { live: boolean }) {
   const { user, nameOf, version } = useWazo();
@@ -81,6 +113,7 @@ export function Watch({ live }: { live: boolean }) {
   const latest = visits[0];
   const present = latest?.species && Date.now() / 1000 - latest.ended_at < 120;
   const bird = day?.bird;
+  const intro = useIntro(!!bird);
   return (
     <div className={live ? "watch is-live" : "watch is-home"}>
       <div className="stage">
@@ -107,7 +140,7 @@ export function Watch({ live }: { live: boolean }) {
         </section>
         {live && day && <Timeline starts={day.starts} />}
         {!live && bird && (
-          <a className="day-bird" href={`#visit/${bird.visit}`}>
+          <a className="day-bird" inert={!intro} href={`#visit/${bird.visit}`}>
             <Photo visit={bird.visit} />
             <span><small>{t("birdOfDay")}</small>{nameOf(bird.species)}</span>
             <Icon name="info" />
@@ -129,7 +162,7 @@ export function Watch({ live }: { live: boolean }) {
           <p className="hello">{t("hello")} {user.name}{"\u00a0"}!</p>
           <h1>
             {present
-              ? `${nameOf(latest.species)} ${t("lastBird")}`
+              ? atFeeder(nameOf(latest.species))
               : day?.visits
                 ? `${day.visits} ${t(day.visits > 1 ? "dayMany" : "dayOne")}`
                 : t("waiting")}
