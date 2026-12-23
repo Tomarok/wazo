@@ -1,0 +1,61 @@
+export type User = { id: number; name: string; role: "admin" | "viewer" };
+export type Session = { setup: boolean; user: User | null };
+export type Status = { configured: boolean; online: boolean; live: boolean };
+export type Visit = {
+  id: number;
+  started_at: number;
+  ended_at: number;
+  species: string | null;
+  score: number | null;
+  suggestions: [string, string, number][];
+  corrected: boolean;
+  favorite: boolean;
+};
+export type SpeciesRow = {
+  species: string;
+  visits: number;
+  first_at: number;
+  last_at: number;
+  photo_visit: number | null;
+};
+export type Settings = {
+  region: { id: number; name: string } | null;
+  min_score: number;
+  retention_days: number | null;
+  max_gigabytes: number | null;
+  camera: string;
+  camera_error: string;
+  used_bytes: number;
+};
+export type Preferences = {
+  mode: "never" | "new_species" | "selected" | "all";
+  species: string[];
+  quiet_from: string | null;
+  quiet_to: string | null;
+  min_gap_minutes: number;
+  language: "fr" | "en";
+};
+export type Names = Record<string, { fr?: string; en?: string }>;
+
+export class ApiError extends Error {
+  constructor(public status: number) {
+    super(`HTTP ${status}`);
+  }
+}
+
+export async function api<T = void>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await fetch(`/api/${path}`, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) {
+    if (response.status === 401 && path !== "login") {
+      window.dispatchEvent(new Event("wazo:signed-out"));
+    }
+    throw new ApiError(response.status);
+  }
+  return response.status === 204 ? (undefined as T) : response.json();
+}
+
+export const photo = (visit: number) => `/api/visits/${visit}/photo`;

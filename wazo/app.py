@@ -3,7 +3,6 @@
 import json
 import logging
 import os
-import re
 import sqlite3
 import subprocess
 import threading
@@ -90,7 +89,7 @@ class Engine:
         self.enabled = enabled
         self.store = Store(directory)
         self.buffer = directory / "buffer"
-        self.models = directory / "models"
+        self.models = Path(os.environ.get("WAZO_MODELS", directory / "models"))
         self.region_file = directory / "region.json"
         self.region = regions.load(self.region_file)
         self.notifier = Notifier(self.store, directory)

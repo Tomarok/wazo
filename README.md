@@ -1,0 +1,131 @@
+<p align="center"><img src="web/public/icon.svg" width="150px" height="150px" alt="Wazo"></p>
+
+<h1 align="center">Wazo</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/react-19-087EA4?style=for-the-badge&logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/docker-ready-blue?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT">
+  <img src="https://img.shields.io/badge/status-alpha-orange?style=for-the-badge" alt="Alpha">
+</p>
+
+<p align="center">
+  PWA auto-hébergée pour les mangeoires équipées d'une caméra.<br>
+  Direct, clips et reconnaissance des oiseaux, sans abonnement.
+</p>
+
+---
+
+## Fonctionnalités
+
+- **Direct** — La mangeoire en plein écran, avec le son si la caméra en envoie.
+- **Passages** — Un clip et une photo par visite, avec les secondes qui précèdent l'arrivée.
+- **Reconnaissance locale** — L'espèce est proposée sur votre machine, sans envoyer d'image.
+- **Correction** — L'espèce se corrige à la main depuis le passage.
+- **Album** — Une carte par espèce, à la couleur de son plumage.
+- **Notifications** — Jamais, nouvelle espèce, espèces choisies ou chaque passage, au choix de chacun.
+- **Conservation** — Durée et espace disque réglables, les favoris ne sont jamais supprimés.
+- **Comptes** — Un administrateur et des spectateurs.
+
+## Installation
+
+Il faut Docker et une caméra qui expose un flux RTSP en H.264.
+
+```bash
+# Télécharger le fichier compose
+curl -O https://raw.githubusercontent.com/Tomarok/wazo/main/compose.yaml
+# Démarrer Wazo sur le port 8080
+docker compose up -d
+```
+
+1. Ouvrir `http://adresse-du-serveur:8080` et créer le compte administrateur, avant d'exposer Wazo ailleurs que sur le réseau local.
+2. Dans les réglages, saisir l'adresse RTSP de la caméra et la tester.
+3. Choisir la région, pour limiter la reconnaissance aux oiseaux présents.
+
+### Caméras
+
+Wazo n'impose aucune marque. Pour une caméra Tapo sur secteur, créer un compte caméra dans l'application Tapo, puis utiliser `rtsp://utilisateur:motdepasse@adresse/stream1`. Les caméras sur batterie n'exposent en général pas de flux RTSP.
+
+### HTTPS et notifications
+
+Les notifications demandent une adresse HTTPS, et sur iPhone l'ajout de Wazo à l'écran d'accueil. Derrière un proxy inverse, renseigner son adresse dans `WAZO_TRUSTED_PROXIES`.
+
+### Caméra sur un autre site
+
+Relier les deux réseaux par un VPN et utiliser l'adresse locale de la caméra. Ne jamais ouvrir le port de la caméra sur Internet. Rien n'est enregistré pendant une coupure du VPN.
+
+## Reconnaissance
+
+Le modèle est MobileNet V2 entraîné sur iNaturalist (Apache 2.0). Sur 120 photos iNaturalist prises en France, 15 espèces, il trouve la bonne espèce dans 75 % des cas avec la région réglée et un recadrage. La précision sur une vraie mangeoire n'est pas encore mesurée.
+
+La liste des espèces d'une région est téléchargée depuis iNaturalist quand l'administrateur la choisit. Les notifications passent par le service de push du navigateur.
+
+## Développement
+
+### Prérequis
+
+- Python 3.12 et uv
+- Node.js 22 et pnpm 12
+- FFmpeg
+
+### Commandes
+
+```bash
+# Installer les dépendances
+uv sync && pnpm --dir web install
+# Construire l'interface
+pnpm --dir web build
+# Démarrer le serveur
+uv run wazo
+# Interface en rechargement à chaud
+pnpm --dir web dev
+# Vérifier le code et lancer les tests
+uv run ruff check wazo tests && uv run pytest
+```
+
+## Architecture
+
+```
+wazo/
+  capture.py      — flux RTSP, direct HLS, tampon et clips
+  motion.py       — détection de mouvement et regroupement en passages
+  classifier.py   — reconnaissance de l'espèce
+  processor.py    — clip, photo et espèce d'un passage
+  store.py        — base SQLite et conservation
+  app.py          — API HTTP
+  push.py         — notifications
+web/src/          — PWA
+specs/wazo/       — spécification et plan
+```
+
+## Stack
+
+| Couche | Technologies |
+|---|---|
+| Serveur | Python 3.12, FastAPI, SQLite |
+| Vidéo | FFmpeg, HLS |
+| Reconnaissance | LiteRT, MobileNet V2 iNaturalist |
+| Interface | React 19, TypeScript, Vite, hls.js |
+| Infra | Docker, GitHub Actions, GHCR |
+
+## CI/CD
+
+1. Lint, tests et construction de l'interface.
+2. Construction de l'image et démarrage avec `compose.yaml`.
+3. Publication sur GHCR pour `amd64` et `arm64`, depuis `main`.
+
+## Configuration
+
+| Variable | Description | Défaut |
+|---|---|---|
+| `TZ` | Fuseau horaire des plages silencieuses | `UTC` |
+| `WAZO_DATA` | Base, clips et clés de notification | `/data` |
+| `WAZO_PORT` | Port d'écoute | `8080` |
+| `WAZO_TRUSTED_PROXIES` | Adresses des proxys inverses autorisés | `127.0.0.1` |
+
+---
+
+<p align="center">
+  <a href="https://github.com/Tomarok/wazo">github.com/Tomarok/wazo</a>
+</p>

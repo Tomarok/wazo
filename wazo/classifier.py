@@ -15,6 +15,10 @@ from .motion import Box
 BASE_URL = "https://raw.githubusercontent.com/google-coral/test_data/master/"
 MODEL_FILE = "mobilenet_v2_1.0_224_inat_bird_quant.tflite"
 LABELS_FILE = "inat_bird_labels.txt"
+SHA256 = {
+    MODEL_FILE: "350fcd8cf1df1560060d464595dfed8b174b05792788052896004848d9ad04f9",
+    LABELS_FILE: "a16108dfe3f8daff015b87a97ab6a17e717b9b1bccd719f6d8f747746d7b9277",
+}
 LABEL_PATTERN = re.compile(r"^(?P<scientific>.+?)(?: \((?P<common>.+)\))?$")
 
 
@@ -95,6 +99,9 @@ def download_model(directory: Path) -> None:
         partial = target.with_suffix(".part")
         with urllib.request.urlopen(BASE_URL + name, timeout=60) as response:
             partial.write_bytes(response.read())
+        if checksum(partial) != SHA256[name]:
+            partial.unlink()
+            raise ValueError(f"unexpected content for {name}")
         partial.rename(target)
 
 
