@@ -3,6 +3,7 @@
 import io
 import json
 import logging
+import mimetypes
 import os
 import sqlite3
 import subprocess
@@ -642,6 +643,8 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         raise HTTPException(404, "not found")
 
     if static and static.is_dir():
+        # Unknown to Python on a system without a list of file types, as in the image.
+        mimetypes.add_type("image/webp", ".webp")
         app.mount("/", StaticFiles(directory=static, html=True), name="static")
     return app
 
