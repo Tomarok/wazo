@@ -6,6 +6,8 @@ from PIL import Image, ImageFilter
 from wazo.capture import Segment, redact, select_segments
 from wazo.classifier import (
     MIN_REGIONAL_SHARE,
+    Classifier,
+    EuropeanModel,
     crop_square,
     parse_label,
     pick_frames,
@@ -113,6 +115,32 @@ def test_ranking_keeps_only_regional_species():
     best = rank(scores, labels, {"Cyanistes caeruleus"})
     assert [(p.common, p.score) for p in best] == [("Eurasian Blue Tit", 1.0)]
     assert rank(scores, labels, {"Unknown species"}) == []
+
+
+def two_models(world, europe):
+    """Classifier whose models always answer the same thing."""
+    model = Classifier.__new__(Classifier)
+    model.labels = [("Parus major", "Great Tit"), ("Cardinalis cardinalis", "Cardinal")]
+    model.scores = lambda image: np.array(world)
+    model.europe = EuropeanModel(Path("unused"))
+    model.europe.labels = [("Parus major", "Parus major"), ("Nannus troglodytes", "Wren")]
+    model.europe.scores = lambda image: np.array(europe)
+    return model
+
+
+def test_the_european_model_names_the_birds_of_a_european_region():
+    image, region = Image.new("RGB", (64, 64)), {"Parus major", "Nannus troglodytes"}
+    # Unknown to the worldwide model, which takes the wren for a foreign bird.
+    found, _, local = two_models([0.01, 0.9], [0.04, 0.96]).classify([image], region)
+    assert (found[0].scientific, local) == ("Nannus troglodytes", True)
+    # A real foreign bird: the European model hesitates.
+    found, _, local = two_models([0.01, 0.9], [0.2, 0.7]).classify([image], region)
+    assert (found[0].scientific, local) == ("Cardinalis cardinalis", False)
+    # Another continent: only the worldwide model is used.
+    found, _, local = two_models([0.01, 0.9], [0.0, 1.0]).classify(
+        [image], {"Cardinalis cardinalis"}
+    )
+    assert (found[0].scientific, local) == ("Cardinalis cardinalis", True)
 
 
 def test_a_bird_from_elsewhere_is_not_forced_into_the_region():

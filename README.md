@@ -57,7 +57,7 @@ Relier les deux réseaux par un VPN et utiliser l'adresse locale de la caméra. 
 
 ## Reconnaissance
 
-Le modèle est MobileNet V2 entraîné sur iNaturalist (Apache 2.0). Sur 120 photos iNaturalist prises en France, 15 espèces, avec la région réglée et un recadrage, il nomme l'oiseau 85 fois, dont 77 justes (91 %), et laisse les 35 autres en « non reconnu ». Un oiseau absent de la région n'est pas nommé, mais son nom est proposé en correction. La précision sur une vraie mangeoire n'est pas encore mesurée.
+Deux modèles travaillent ensemble, tous deux sous licence Apache 2.0. En Europe, [Birder](https://github.com/birder-project/birder) ConvNeXt nomme l'oiseau ; ailleurs, MobileNet V2 entraîné sur iNaturalist prend le relais. Sur 420 photos iNaturalist prises en France, 30 espèces, avec une région réglée et un recadrage, le modèle européen donne le bon nom 73 fois sur 100, un faux nom 7 fois, et laisse le reste en « non reconnu ». Un oiseau absent de la région n'est en général pas nommé, mais son nom est proposé en correction. Le modèle européen demande environ 300 Mo de mémoire, seulement si la région est en Europe. La précision sur une vraie mangeoire n'est pas encore mesurée.
 
 La liste des espèces d'une région est téléchargée depuis iNaturalist quand l'administrateur la choisit. Les notifications passent par le service de push du navigateur.
 
@@ -105,7 +105,7 @@ specs/wazo/       — spécification et plan
 |---|---|
 | Serveur | Python 3.12, FastAPI, SQLite |
 | Vidéo | FFmpeg, HLS |
-| Reconnaissance | LiteRT, MobileNet V2 iNaturalist |
+| Reconnaissance | ONNX Runtime, ConvNeXt Birder (Europe) ; LiteRT, MobileNet V2 iNaturalist |
 | Interface | React 19, TypeScript, Vite, hls.js |
 | Infra | Docker, GitHub Actions, GHCR |
 
