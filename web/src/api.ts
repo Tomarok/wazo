@@ -33,7 +33,6 @@ export type Settings = {
   retention_days: number | null;
   max_gigabytes: number | null;
   camera: string;
-  groq: boolean;
   camera_error: string;
   used_bytes: number;
 };

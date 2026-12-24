@@ -1,8 +1,6 @@
 from pathlib import Path
-from urllib.error import HTTPError
 
 import numpy as np
-import pytest
 from PIL import Image, ImageFilter
 
 from wazo.capture import Segment, redact, select_segments
@@ -10,7 +8,6 @@ from wazo.classifier import (
     MIN_REGIONAL_SHARE,
     Classifier,
     EuropeanModel,
-    Prediction,
     crop_square,
     parse_label,
     pick_frames,
@@ -19,10 +16,7 @@ from wazo.classifier import (
     sharpness,
     shows_bird,
 )
-from wazo.groq import identify
 from wazo.motion import MotionDetector, VisitTracker
-from wazo.processor import Processor
-from wazo.store import Store
 
 
 def scene(level=90, bird=None):
@@ -158,48 +152,6 @@ def test_the_heavy_model_is_only_asked_when_in_doubt():
     assert found[0].scientific == "Parus major"
     found, _, _ = models([0.9, 0.0], [0.75, 0.25], expert=(0.0, 1.0)).classify([image], region)
     assert found[0].scientific == "Nannus troglodytes"
-
-
-@pytest.mark.parametrize(
-    ("answer", "expected"),
-    [
-        (("Troglodytes troglodytes", 0.9), ("Nannus troglodytes", 0.9, True)),
-        (("Nannus troglodytes", 0.7), ("Parus major", 0.5, True)),  # Not sure enough.
-        (("Parus major", 0.7), ("Parus major", 0.7, True)),  # Agrees with the local models.
-        (("Cardinalis cardinalis", 1.0), ("Parus major", 0.5, True)),  # Not in the region.
-        (None, ("Parus major", 0.5, True)),
-    ],
-)
-def test_groq_is_believed_only_when_sure_or_in_agreement(tmp_path, monkeypatch, answer, expected):
-    store = Store(tmp_path)
-    region = {"Parus major", "Nannus troglodytes"}
-    processor = Processor(store, tmp_path, None, lambda: region)
-    asked = []
-    monkeypatch.setattr("wazo.groq.identify", lambda *args: asked.append(args) or answer)
-    guess = [Prediction("Parus major", "Great Tit", 0.5)]
-    image = Image.new("RGB", (64, 64))
-    assert processor.ask_online(image, guess, True) == (guess, True) and not asked
-    store.save_settings({"groq_key": "gsk_good", "region": {"id": 1, "name": "France"}})
-    found, local = processor.ask_online(image, guess, True)
-    assert (found[0].scientific, found[0].score, local) == expected
-    assert asked[0][0] == "gsk_good" and asked[0][2] == "France"
-
-
-def test_a_groq_failure_never_loses_the_visit(monkeypatch):
-    image = Image.new("RGB", (2000, 1000))
-    reply = {"choices": [{"message": {"content": '{"species": "Parus major", "confidence": 0.9}'}}]}
-    monkeypatch.setattr("wazo.groq._call", lambda *args, **kwargs: reply)
-    assert identify("key", image) == ("Parus major", 0.9)
-    for content in ('{"species": null, "confidence": 0}', "no idea", "[]", "{}"):
-        reply["choices"][0]["message"]["content"] = content
-        assert identify("key", image) is None
-    for error in (TimeoutError(), HTTPError("", 429, "", {}, None)):
-
-        def fail(*args, error=error, **kwargs):
-            raise error
-
-        monkeypatch.setattr("wazo.groq._call", fail)
-        assert identify("key", image) is None
 
 
 def test_a_bird_from_elsewhere_is_not_forced_into_the_region():

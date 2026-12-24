@@ -8,11 +8,8 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from PIL import Image
-
-from . import groq, regions
 from .capture import list_segments, read_frame, select_segments, write_clip
-from .classifier import DOUBT, Classifier, Prediction, crop_square
+from .classifier import Classifier, crop_square
 from .motion import Visit
 from .store import Store
 
@@ -82,8 +79,6 @@ class Processor:
                 return None
             if frames:
                 frames[best].save(photo, quality=88)
-                if not local or found[0].score < DOUBT:
-                    found, local = self.ask_online(crops[best], found, local)
         except Exception:
             self.store.delete_visit(visit_id)
             raise
@@ -100,29 +95,6 @@ class Processor:
         saved = self.store.visit(visit_id)
         self.on_visit(saved)
         return saved
-
-    def ask_online(
-        self, crop: Image.Image, found: list[Prediction], local: bool
-    ) -> tuple[list[Prediction], bool]:
-        """Opinion of Groq, kept only if it is sure of itself or agrees with the local models."""
-        settings = self.store.settings()
-        if not settings["groq_key"]:
-            return found, local
-        place = (settings["region"] or {}).get("name", "")
-        answer = groq.identify(settings["groq_key"], crop, place)
-        if not answer:
-            return found, local
-        known = self.allowed() or {name for name, _ in self.classifier.labels}
-        name, score = regions.known_name(answer[0], known), answer[1]
-        log.info("Groq: %s, %.2f", answer[0], score)
-        if not name:
-            return found, local
-        if local and found[0].scientific == name:
-            score = max(score, found[0].score)
-        elif score < DOUBT:
-            return found, local
-        others = [p for p in found if p.scientific != name]
-        return [Prediction(name, name, score), *others][:5], True
 
     def _wait_for_segments(self, start: float, end: float, patience: float = 12.0):
         """The last useful segment is complete once a later one exists."""

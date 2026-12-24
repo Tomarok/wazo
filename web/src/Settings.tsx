@@ -26,7 +26,6 @@ export function Settings() {
       <div className="panels">
         {values && <Camera values={values} reload={load} />}
         {values && <Region values={values} reload={load} />}
-        {values && <Online values={values} reload={load} />}
         <Notifications />
         {values && <Storage values={values} reload={load} />}
         {user.role === "admin" && <Accounts />}
@@ -133,40 +132,6 @@ function Region({ values, reload }: Props) {
         <input type="range" min="0.2" max="0.95" step="0.05" value={score} onChange={(e) => setScore(Number(e.target.value))} onPointerUp={saveScore} onKeyUp={saveScore} />
         <small>{t("minScoreHelp")}</small>
       </label>
-    </Panel>
-  );
-}
-
-function Online({ values, reload }: Props) {
-  const [key, setKey] = useState("");
-  const [message, setMessage] = useState("");
-  async function save(next: string) {
-    setMessage(t("testing"));
-    try {
-      await api("groq", "PUT", { key: next.trim() });
-      setKey("");
-      setMessage(t("saved"));
-      reload();
-    } catch (cause) {
-      setMessage(t(cause instanceof ApiError && cause.status === 422 ? "groqRefused" : "failed"));
-    }
-  }
-  return (
-    <Panel title={t("groq")}>
-      <p>{t("groqHelp")}</p>
-      {values.groq && <p className="value">{t("groqOn")}</p>}
-      <form onSubmit={(e) => { e.preventDefault(); save(key); }}>
-        <label>
-          {t("groqKey")}
-          <input required type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
-          <small>{t("groqKeyHelp")}</small>
-        </label>
-        <div className="row">
-          {values.groq && <button type="button" className="secondary" onClick={() => save("")}>{t("groqOff")}</button>}
-          <button className="primary" disabled={!key.trim()}>{t("save")}</button>
-        </div>
-        <p role="status">{message}</p>
-      </form>
     </Panel>
   );
 }

@@ -49,7 +49,6 @@ CREATE INDEX IF NOT EXISTS visits_species ON visits(species, started_at);
 DEFAULTS = {
     "camera_url": "",
     "region": None,
-    "groq_key": "",
     "min_score": 0.6,
     "retention_days": 30,  # None keeps everything.
     "max_gigabytes": None,
