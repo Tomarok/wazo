@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from wazo.app import create_app, main
-from wazo.auth import new_reset_code
+from wazo.auth import Throttle, new_reset_code
 from wazo.push import allowed_endpoint, in_quiet_hours, wants
 
 SECRET = "rtsp://cam:hunter2@192.0.2.1/stream1"
@@ -388,3 +388,28 @@ def test_a_portrait_failure_is_not_kept(app, viewer, monkeypatch):
     monkeypatch.setattr("wazo.regions.fetch", fetch)
     assert viewer.get("/api/species/Parus major/about").status_code == 502
     assert not list((app.state.engine.store.directory).glob("portraits/*"))
+
+
+def test_attempts_are_counted_per_home_and_before_the_check():
+    throttle = Throttle()
+    # The same home, with another IPv6 address each time.
+    allowed = [throttle.allow(f"2a01:e0a:1:2::{i:x}") for i in range(10)]
+    assert allowed == [True] * 8 + [False] * 2
+    assert throttle.allow("2a01:e0a:1:3::1") and throttle.allow("203.0.113.7")
+    throttle.succeeded("2a01:e0a:1:2::1")
+    assert throttle.allow("2a01:e0a:1:2::2")
+
+
+def test_answers_are_private_and_protected(app, admin):
+    page = admin.get("/api/session")
+    assert page.headers["cache-control"] == "private, no-cache"
+    assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
+    assert page.headers["x-robots-tag"] == "noindex, nofollow"
+    # Also when the answer is an error.
+    assert TestClient(app).get("/api/visits").headers["x-frame-options"] == "DENY"
+
+
+def test_the_cookie_is_secure_behind_https(app, admin):
+    login = {"name": "Ada", "password": ADMIN["password"]}
+    client = TestClient(app, base_url="https://wazo.example")
+    assert "; Secure" in client.post("/api/login", json=login).headers["set-cookie"]

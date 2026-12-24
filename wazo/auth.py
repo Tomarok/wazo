@@ -2,7 +2,9 @@
 
 import hashlib
 import hmac
+import ipaddress
 import secrets
+import threading
 import time
 
 from .store import Store
@@ -11,19 +13,26 @@ SESSION_SECONDS = 90 * 86400
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
 MAX_FAILURES, FAILURE_WINDOW = 8, 300.0
 RESET_SECONDS = 3600
+# Each check takes 16 MB: many strangers at once must not fill the memory.
+_hashing = threading.BoundedSemaphore(2)
 # Without the characters that are easily mistaken for another one.
 RESET_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 
+def _scrypt(password: str, salt: bytes) -> bytes:
+    with _hashing:
+        return hashlib.scrypt(password.encode(), salt=salt, **SCRYPT)
+
+
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
-    digest = hashlib.scrypt(password.encode(), salt=salt, **SCRYPT)
+    digest = _scrypt(password, salt)
     return f"{salt.hex()}${digest.hex()}"
 
 
 def verify_password(password: str, stored: str) -> bool:
     salt, expected = stored.split("$")
-    digest = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), **SCRYPT)
+    digest = _scrypt(password, bytes.fromhex(salt))
     return hmac.compare_digest(digest.hex(), expected)
 
 
@@ -92,22 +101,34 @@ def reset_user(store: Store, code: str) -> dict | None:
 
 
 class Throttle:
-    """Limits failed logins per client address."""
+    """Limits the attempts per client. Each one counts before the slow password check,
+    so that many at once do not slip through."""
 
     def __init__(self):
-        self._failures: dict[str, list[float]] = {}
+        self._attempts: dict[str, list[float]] = {}
+        self._lock = threading.Lock()
 
-    def blocked(self, client: str) -> bool:
-        limit = time.monotonic() - FAILURE_WINDOW
-        recent = [at for at in self._failures.get(client, []) if at > limit]
-        if recent:
-            self._failures[client] = recent
-        else:
-            self._failures.pop(client, None)
-        return len(recent) >= MAX_FAILURES
+    def allow(self, address: str) -> bool:
+        client, now = network(address), time.monotonic()
+        with self._lock:
+            for known, times in list(self._attempts.items()):
+                if times[-1] < now - FAILURE_WINDOW:
+                    del self._attempts[known]
+            recent = [at for at in self._attempts.get(client, []) if at > now - FAILURE_WINDOW]
+            if len(recent) >= MAX_FAILURES:
+                return False
+            self._attempts[client] = [*recent, now]
+            return True
 
-    def failed(self, client: str) -> None:
-        self._failures.setdefault(client, []).append(time.monotonic())
+    def succeeded(self, address: str) -> None:
+        with self._lock:
+            self._attempts.pop(network(address), None)
 
-    def succeeded(self, client: str) -> None:
-        self._failures.pop(client, None)
+
+def network(address: str) -> str:
+    """One home owns a whole /64 in IPv6: changing address inside it must not reset the count."""
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    return str(ipaddress.ip_network(f"{ip}/64", strict=False)) if ip.version == 6 else str(ip)

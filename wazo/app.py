@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from . import about, auth, regions
 from .capture import SEGMENT_PATTERN, Capture, redact
 from .classifier import Classifier, crop_square, parse_label
+from .headers import SecurityHeaders
 from .locator import Locator
 from .models import LABELS_FILE, download_models
 from .motion import Box
@@ -274,6 +275,7 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         engine.stop()
 
     app = FastAPI(title="Wazo", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(SecurityHeaders)
     app.state.engine = engine
 
     def current_user(wazo_session: Annotated[str | None, Cookie()] = None) -> dict:
@@ -355,14 +357,13 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     @app.post("/api/login")
     def login(body: Login, request: Request, response: Response):
         client = request.client.host if request.client else ""
-        if throttle.blocked(client):
+        if not throttle.allow(client):
             raise HTTPException(429, "too many attempts")
         rows = store.query("SELECT * FROM users WHERE name = ?", body.name.strip())
         valid = auth.verify_password(
             body.password, rows[0]["password"] if rows else auth.DUMMY_HASH
         )
         if not rows or not valid:
-            throttle.failed(client)
             raise HTTPException(401, "wrong name or password")
         throttle.succeeded(client)
         sign_in(request, response, rows[0]["id"])
@@ -372,11 +373,10 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     def reset_password(body: PasswordReset, request: Request, response: Response):
         """Name of the account a code belongs to, then its new password."""
         client = request.client.host if request.client else ""
-        if throttle.blocked(client):
+        if not throttle.allow(client):
             raise HTTPException(429, "too many attempts")
         user = auth.reset_user(store, body.code)
         if not user:
-            throttle.failed(client)
             raise HTTPException(410, "unknown or expired code")
         if body.password:
             auth.set_password(store, user["id"], body.password)
@@ -387,11 +387,11 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     @app.put("/api/password", status_code=204)
     def change_password(body: PasswordChange, user: User, request: Request, response: Response):
         client = request.client.host if request.client else ""
-        if throttle.blocked(client):
+        if not throttle.allow(client):
             raise HTTPException(429, "too many attempts")
         if not auth.verify_password(body.current, user["password"]):
-            throttle.failed(client)
             raise HTTPException(403, "wrong password")
+        throttle.succeeded(client)
         auth.set_password(store, user["id"], body.password)
         sign_in(request, response, user["id"])
 

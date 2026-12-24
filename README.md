@@ -62,6 +62,10 @@ Le code est valable une heure et ne sert qu'une fois.
 
 Les notifications demandent une adresse HTTPS, et sur iPhone l'ajout de Wazo à l'écran d'accueil. Derrière un proxy inverse, renseigner son adresse dans `WAZO_TRUSTED_PROXIES`.
 
+### Accès depuis Internet
+
+Créer d'abord le compte administrateur, puis publier Wazo uniquement derrière un proxy inverse en HTTPS. `WAZO_TRUSTED_PROXIES` est alors indispensable : sans lui, tous les visiteurs partagent la même limite de huit essais de mot de passe en cinq minutes. Rien n'est visible sans connexion, hormis l'écran d'accueil.
+
 ### Caméra sur un autre site
 
 Relier les deux réseaux par un VPN et utiliser l'adresse locale de la caméra. Ne jamais ouvrir le port de la caméra sur Internet. Rien n'est enregistré pendant une coupure du VPN.
