@@ -11,6 +11,7 @@
   --red: #ee2b34;
   --top: env(safe-area-inset-top);
   --bottom: env(safe-area-inset-bottom);
+  --height: 100dvh;  /* Corrected by screen.ts when iOS gives a wrong one. */
   --left: max(20px, env(safe-area-inset-left));
   --right: max(20px, env(safe-area-inset-right));
   font-family: "Rubik Variable", sans-serif;
@@ -21,6 +22,10 @@
 * { box-sizing: border-box; }
 body, h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
 body { overflow: hidden; }
+/* What iOS believes, compared with the screen. */
+.probe { position: fixed; top: 0; left: 0; width: 0; height: 100dvh; box-sizing: content-box; padding: var(--top) 0 var(--bottom); visibility: hidden; pointer-events: none; }
+/* The page really is that tall. Its lower half has the colour of the sheets, should iOS still stop too early. */
+.short { height: var(--height); background: linear-gradient(var(--paper), var(--paper)) bottom / 100% 50% no-repeat var(--green); }
 h1, h2 { font-weight: 400; line-height: 1.16; text-wrap: balance; }
 h1 { font-size: 1.9rem; letter-spacing: -.01em; }
 h2 { font-size: 1.4rem; }
@@ -37,7 +42,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 .icon.filled { fill: currentColor; }
 .dot { width: 14px; height: 14px; flex: none; border-radius: 50%; background: var(--red); }
 
-.page { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); }
+.page { height: var(--height); overflow-y: auto; overscroll-behavior: contain; background: var(--paper); }
 .page.still { overflow: hidden; }
 .content { max-width: 1100px; margin: 0 auto; padding: 18px var(--right) calc(28px + var(--bottom)) var(--left); }
 .content > section > h2 { margin: 14px 0 6px; }
@@ -145,7 +150,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 .bird-page { min-height: 100%; display: flex; flex-direction: column; background: #101211; }
 /* The photo fills the screen above --peek, the visible part of the sheet, which then slides over it. */
 .bird-page { --peek: calc(var(--summary, 100px) + 44px + var(--bottom)); }
-.hero { position: sticky; top: 0; flex: none; height: 100dvh; margin-bottom: calc(-1 * var(--peek)); }
+.hero { position: sticky; top: 0; flex: none; height: var(--height); margin-bottom: calc(-1 * var(--peek)); }
 .hero > .framed { height: calc(100% - var(--peek) + 34px); }
 /* A photo placed on its bird by Framed.tsx. What it leaves empty is filled by itself, blurred. */
 .framed { position: relative; width: 100%; height: 100%; overflow: hidden; background: #101211; }
@@ -158,7 +163,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 .square.left { left: max(16px, env(safe-area-inset-left)); }
 .square.right { right: max(16px, env(safe-area-inset-right)); border-radius: 50%; }
 /* The portrait: the photo melts into the background, the text goes over it. */
-.about { width: min(100%, var(--page, 100%)); height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #101211; }
+.about { width: min(100%, var(--page, 100%)); height: var(--height); max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #101211; }
 .about-photo { position: absolute; inset: 0 0 auto; height: 70%; -webkit-mask-image: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(#000 58%, transparent); }
 .about-photo > * { position: absolute; inset: 0; }
 .arriving { animation: appear .45s; }
@@ -182,8 +187,8 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 @media (hover: hover) { .info:hover span { clip-path: var(--opened); } }
 @media (hover: none) { .info span { animation: tell 4.1s .6s cubic-bezier(.3, .8, .3, 1); } }
 @keyframes tell { 0%, 100% { clip-path: var(--closed); } 13%, 87% { clip-path: var(--opened); } }
-.about-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 44dvh; -webkit-mask-image: linear-gradient(transparent calc(var(--top) + 34px), #000 calc(var(--top) + 76px)); mask-image: linear-gradient(transparent calc(var(--top) + 34px), #000 calc(var(--top) + 76px)); }
-.about-text { display: grid; align-content: start; gap: 12px; min-height: 56dvh; padding: 84px var(--right) calc(28px + var(--bottom)) var(--left); background: linear-gradient(transparent, rgb(16 18 17 / .82) 110px); }
+.about-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: calc(var(--height) * .44); -webkit-mask-image: linear-gradient(transparent calc(var(--top) + 34px), #000 calc(var(--top) + 76px)); mask-image: linear-gradient(transparent calc(var(--top) + 34px), #000 calc(var(--top) + 76px)); }
+.about-text { display: grid; align-content: start; gap: 12px; min-height: calc(var(--height) * .56); padding: 84px var(--right) calc(28px + var(--bottom)) var(--left); background: linear-gradient(transparent, rgb(16 18 17 / .82) 110px); }
 .about .latin, .about .credits { color: #c9cdca; }
 .about h1 { margin-top: -8px; }
 .about h2 { margin-bottom: 3px; font-size: 1.1rem; font-weight: 500; color: #a9d5c0; }
@@ -193,7 +198,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 .about .credits { display: grid; margin-top: 6px; font-size: .88rem; }
 .about .credits a { padding: 12px 0; text-decoration: underline; text-underline-offset: 3px; }
 .body { position: relative; flex: 1; min-width: 0; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 26px var(--right) calc(24px + var(--bottom)) var(--left); border-radius: 34px 34px 0 0; background: var(--paper); }
-.body { min-height: 100dvh; }
+.body { min-height: var(--height); }
 .peek { display: flex; align-items: center; gap: 12px; padding-bottom: calc(18px + var(--bottom)); cursor: pointer; }
 .peek > div { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .peek button { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 16px; background: var(--tile); }
@@ -206,7 +211,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 .body dt { color: var(--soft); }
 .body dd { text-align: right; }
 /* A tap on a visit opens its video. The species can be fixed without leaving it. */
-.player { width: min(100%, var(--page, 100%)); height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #0b0d0c; }
+.player { width: min(100%, var(--page, 100%)); height: var(--height); max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #0b0d0c; }
 .player[open] { display: flex; flex-direction: column; }
 .player header { display: flex; align-items: center; gap: 6px; }
 .player h1 { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 500; letter-spacing: 0; }
@@ -239,7 +244,7 @@ input[type="range"] { width: 100%; accent-color: var(--green); min-height: 32px;
 [role="status"]:empty { display: none; }
 
 /* Before the feeder: first run, sign in, forgotten password. */
-.gate { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; background: var(--green); }
+.gate { height: var(--height); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; background: var(--green); }
 /* The photo goes on under the round corners of the sheet. */
 .view { position: relative; flex: 1 0 calc(190px + var(--top)); margin-bottom: -38px; }
 .view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: appear .5s; }
@@ -361,7 +366,7 @@ h3 { margin: 0; font-size: 1rem; font-weight: 500; }
   .filters { width: auto; margin: 0; }
   .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
   .strip { margin-left: 0; margin-right: 0; padding: 0; }
-  .bird-page { height: 100dvh; flex-direction: row; }
+  .bird-page { height: var(--height); flex-direction: row; }
   .about-photo { inset: 0 auto 0 0; width: 72%; height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 58%, transparent); mask-image: linear-gradient(90deg, #000 58%, transparent); }
   .about-photo::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 45%; background: linear-gradient(90deg, transparent, rgb(16 18 17 / .7) 60%); }
   .about-scroll { left: auto; width: max(46%, 420px); padding: 0; }
