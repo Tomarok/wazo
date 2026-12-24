@@ -140,14 +140,7 @@ class EuropeanModel:
 
     def scores(self, images: list[Image.Image]) -> np.ndarray:
         if self._session is None:
-            import onnxruntime
-
-            options = onnxruntime.SessionOptions()
-            options.intra_op_num_threads = self._threads
-            options.enable_cpu_mem_arena = self._keep
-            self._session = onnxruntime.InferenceSession(
-                str(self._path), options, providers=["CPUExecutionProvider"]
-            )
+            self._session = load_onnx(self._path, self._threads, self._keep)
         try:
             return np.array([self._one(image) for image in images])
         finally:
@@ -164,6 +157,17 @@ class EuropeanModel:
         odds = np.exp(raw.astype(np.float64) - raw.max())
         # Two outputs may stand for one species, such as wild and feral pigeons.
         return np.bincount(self._column, weights=odds / odds.sum(), minlength=len(self.labels))
+
+
+def load_onnx(path: Path, threads: int, keep: bool):
+    """Session of a model. The library is told not to report its use to its publisher."""
+    import onnxruntime
+
+    onnxruntime.disable_telemetry_events()
+    options = onnxruntime.SessionOptions()
+    options.intra_op_num_threads = threads
+    options.enable_cpu_mem_arena = keep
+    return onnxruntime.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
 
 
 def release_memory() -> None:

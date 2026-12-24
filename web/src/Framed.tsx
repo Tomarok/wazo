@@ -2,11 +2,25 @@ import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import type { Box } from "./api";
 import { type Button, type Covered, type Size, place } from "./place";
 
+/** Shrinks the photo to a few pixels, then stretches it: a CSS blur froze the opening for a second. */
+function blur(image: HTMLImageElement, target: HTMLCanvasElement) {
+  const small = document.createElement("canvas");
+  small.width = 6;
+  small.height = Math.max(Math.round((6 * image.naturalHeight) / image.naturalWidth), 1);
+  small.getContext("2d")!.drawImage(image, 0, 0, small.width, small.height);
+  target.width = small.width * 24;
+  target.height = small.height * 24;
+  const context = target.getContext("2d")!;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(small, 0, 0, target.width, target.height);
+}
+
 type Props = { light: string; full: string; box: Box | null; covered?: Covered };
 
 /** A photo framed on its bird. The light version shows at once, the sharp one melts over it. */
 export function Framed({ light, full, box, covered }: Props) {
   const frame = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLCanvasElement>(null);
   const [room, setRoom] = useState<(Size & { buttons: Button[] }) | null>(null);
   const [photo, setPhoto] = useState<Size | null>(null);
   const [sharp, setSharp] = useState("");
@@ -39,12 +53,16 @@ export function Framed({ light, full, box, covered }: Props) {
   }
   return (
     <div className="framed" ref={frame}>
-      <img className="blurred" src={light} alt="" />
+      <canvas className="blurred" ref={backdrop} aria-hidden="true" />
       <div className="photo" style={style}>
         <img
           src={light}
           alt=""
-          onLoad={(event) => setPhoto({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
+          onLoad={(event) => {
+            const image = event.currentTarget;
+            blur(image, backdrop.current!);
+            setPhoto({ width: image.naturalWidth, height: image.naturalHeight });
+          }}
         />
         <img
           className={sharp === full ? "sharp ready" : "sharp"}

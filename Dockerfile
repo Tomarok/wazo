@@ -23,7 +23,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY wazo wazo
 RUN uv sync --frozen --no-dev --no-editable
-ENV WAZO_DATA=/data WAZO_MODELS=/app/models WAZO_STATIC=/app/web
+ENV ORT_DISABLE_TELEMETRY=1 WAZO_DATA=/data WAZO_MODELS=/app/models WAZO_STATIC=/app/web
 COPY --from=web /web/dist web
 RUN useradd --uid 1000 wazo && mkdir -p /data/buffer && chown -R wazo /data
 USER wazo

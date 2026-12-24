@@ -150,7 +150,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 /* A photo placed on its bird by Framed.tsx. What it leaves empty is filled by itself, blurred. */
 .framed { position: relative; width: 100%; height: 100%; overflow: hidden; background: #101211; }
 .framed img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.framed .blurred { inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(26px); }
+.framed .blurred { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .framed .photo { position: absolute; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top)), linear-gradient(to left, transparent, #000 var(--fade-right)), linear-gradient(to top, transparent, #000 var(--fade-bottom)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top)), linear-gradient(to left, transparent, #000 var(--fade-right)), linear-gradient(to top, transparent, #000 var(--fade-bottom)); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .framed .sharp { opacity: 0; transition: opacity .4s; }
 .framed .sharp.ready { opacity: 1; }

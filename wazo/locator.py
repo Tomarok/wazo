@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .classifier import release_memory
+from .classifier import load_onnx, release_memory
 from .models import LOCATOR_FILE
 from .motion import Box
 
@@ -31,15 +31,8 @@ class Locator:
         """Left, top, right and bottom of the clearest bird of each photo, between 0 and 1."""
         if not images or not self._path.exists():
             return [None] * len(images)
-        import onnxruntime
-
-        options = onnxruntime.SessionOptions()
-        options.intra_op_num_threads = self._threads
-        options.enable_cpu_mem_arena = False
         with self._lock:
-            session = onnxruntime.InferenceSession(
-                str(self._path), options, providers=["CPUExecutionProvider"]
-            )
+            session = load_onnx(self._path, self._threads, keep=False)
             name = session.get_inputs()[0].name
             found = []
             for image in images:
