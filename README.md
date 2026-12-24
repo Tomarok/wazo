@@ -125,6 +125,8 @@ specs/wazo/       — spécification et plan
 
 Interface adaptée de [Merlin - Bird identification app](https://www.figma.com/community/file/1418265549982708659), une proposition de Valentin publiée sur Figma Community sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Wazo n'est pas affilié à l'application Merlin Bird ID.
 
+Les photos d'oiseaux des écrans d'installation et de connexion viennent d'[iNaturalist](https://www.inaturalist.org), où leurs auteurs les ont publiées sous licence CC0. L'adresse de chacune est dans `web/src/birds.ts`.
+
 ## CI/CD
 
 1. Lint, tests et construction de l'interface.
