@@ -150,7 +150,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 /* A photo placed on its bird by Framed.tsx. What it leaves empty is filled by itself, blurred. */
 .framed { position: relative; width: 100%; height: 100%; overflow: hidden; background: #101211; }
 .framed img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.framed .blurred { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.framed .blurred { position: absolute; inset: 0; width: 100%; height: 100%; }
 .framed .photo { position: absolute; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top)), linear-gradient(to left, transparent, #000 var(--fade-right)), linear-gradient(to top, transparent, #000 var(--fade-bottom)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top)), linear-gradient(to left, transparent, #000 var(--fade-right)), linear-gradient(to top, transparent, #000 var(--fade-bottom)); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .framed .sharp { opacity: 0; transition: opacity .4s; }
 .framed .sharp.ready { opacity: 1; }
@@ -158,7 +158,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 .square.left { left: max(16px, env(safe-area-inset-left)); }
 .square.right { right: max(16px, env(safe-area-inset-right)); border-radius: 50%; }
 /* The portrait: the photo melts into the background, the text goes over it. */
-.about { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #101211; }
+.about { width: min(100%, var(--page, 100%)); height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #101211; }
 .about-photo { position: absolute; inset: 0 0 auto; height: 70%; -webkit-mask-image: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(#000 58%, transparent); }
 .about-photo > * { position: absolute; inset: 0; }
 .arriving { animation: appear .45s; }
@@ -206,7 +206,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 .body dt { color: var(--soft); }
 .body dd { text-align: right; }
 /* A tap on a visit opens its video. The species can be fixed without leaving it. */
-.player { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #0b0d0c; }
+.player { width: min(100%, var(--page, 100%)); height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #0b0d0c; }
 .player[open] { display: flex; flex-direction: column; }
 .player header { display: flex; align-items: center; gap: 6px; }
 .player h1 { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 500; letter-spacing: 0; }
