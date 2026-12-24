@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, Field
 
-from . import auth, regions
+from . import about, auth, regions
 from .capture import SEGMENT_PATTERN, Capture, redact
 from .classifier import Classifier, parse_label
 from .models import LABELS_FILE, download_models
@@ -597,6 +597,32 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
             }
             for row in rows
         ]
+
+    portraits = store.directory / "about"
+
+    def known(name: str) -> str:
+        # A bird seen before a change of region is still in the album.
+        seen = store.query("SELECT 1 FROM visits WHERE species = ? LIMIT 1", name)
+        if not seen and name not in engine.names():
+            raise HTTPException(404, "species not found")
+        return name
+
+    @app.get("/api/species/{name}/about")
+    def species_about(name: str, _: User, language: Literal["fr", "en"] = "fr"):
+        try:
+            return about.portrait(known(name), language, portraits)
+        except OSError:
+            raise HTTPException(502, "Wikipedia or iNaturalist is unreachable") from None
+        except LookupError:
+            raise HTTPException(404, "nothing found about this species") from None
+
+    @app.get("/api/species/{name}/about/photo")
+    def species_photo(name: str, _: User):
+        path = about.photo_file(known(name), portraits)
+        if not path.exists():
+            raise HTTPException(404, "photo not found")
+        headers = {"Cache-Control": "private, max-age=86400"}
+        return FileResponse(path, media_type="image/jpeg", headers=headers)
 
     @app.put("/api/species/{name}/seen", status_code=204)
     def species_seen(name: str, user: User):

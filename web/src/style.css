@@ -149,6 +149,23 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 .hero > img { width: 100%; height: calc(100% - var(--peek) + 34px); object-fit: cover; background: #101211; }
 .square { position: absolute; top: calc(12px + var(--top)); width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--ink); color: #fff; }
 .square.left { left: max(16px, env(safe-area-inset-left)); }
+.square.right { right: max(16px, env(safe-area-inset-right)); border-radius: 50%; }
+/* The portrait: the photo melts into the background, the text goes over it. */
+.about { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #101211; }
+.about-photo { position: absolute; inset: 0 0 auto; height: 70%; -webkit-mask-image: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(#000 58%, transparent); }
+.about-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.about-photo .large { opacity: 0; transition: opacity .5s; }
+.about-photo .large.ready { opacity: 1; }
+.about-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 44dvh; -webkit-mask-image: linear-gradient(transparent calc(var(--top) + 34px), #000 calc(var(--top) + 76px)); mask-image: linear-gradient(transparent calc(var(--top) + 34px), #000 calc(var(--top) + 76px)); }
+.about-text { display: grid; align-content: start; gap: 12px; min-height: 56dvh; padding: 84px var(--right) calc(28px + var(--bottom)) var(--left); background: linear-gradient(transparent, rgb(16 18 17 / .82) 110px); }
+.about .latin, .about .credits { color: #c9cdca; }
+.about h1 { margin-top: -8px; }
+.about h2 { margin-bottom: 3px; font-size: 1.1rem; font-weight: 500; color: #a9d5c0; }
+.about .intro { font-size: 1.08rem; }
+.about [role="alert"] { color: #ffc2b8; }
+.about .wait { animation: breathe 1.6s ease-in-out infinite; }
+.about .credits { display: grid; margin-top: 6px; font-size: .88rem; }
+.about .credits a { padding: 12px 0; text-decoration: underline; text-underline-offset: 3px; }
 .body { position: relative; flex: 1; min-width: 0; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 26px var(--right) calc(24px + var(--bottom)) var(--left); border-radius: 34px 34px 0 0; background: var(--paper); }
 .body { min-height: 100dvh; }
 .peek { display: flex; align-items: center; gap: 12px; padding-bottom: calc(18px + var(--bottom)); cursor: pointer; }
@@ -267,7 +284,8 @@ h3 { margin: 0; font-size: 1rem; font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) {
   .day-bird { transition: none; }
-  .view img, .searching { animation: none; }
+  .view img, .searching, .about .wait { animation: none; }
+  .about-photo .large { transition: none; }
 }
 @media (max-height: 700px) and (max-width: 699px) {
   .view { flex-basis: calc(150px + var(--top)); margin-bottom: -30px; }
@@ -315,6 +333,10 @@ h3 { margin: 0; font-size: 1rem; font-weight: 500; }
   .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
   .strip { margin-left: 0; margin-right: 0; padding: 0; }
   .bird-page { height: 100dvh; flex-direction: row; }
+  .about-photo { inset: 0 auto 0 0; width: 72%; height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 58%, transparent); mask-image: linear-gradient(90deg, #000 58%, transparent); }
+  .about-photo::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 45%; background: linear-gradient(90deg, transparent, rgb(16 18 17 / .7) 60%); }
+  .about-scroll { left: auto; width: max(46%, 420px); padding: 0; }
+  .about-text { min-height: 100%; align-content: safe center; max-width: 700px; padding: calc(76px + var(--top)) max(28px, env(safe-area-inset-right)) calc(28px + var(--bottom)) 76px; background: none; }
   .bird-page .hero { position: relative; flex: 1.35; height: 100%; margin: 0; }
   .peek { padding: 0; cursor: auto; pointer-events: none; }
   .peek button { display: none; }

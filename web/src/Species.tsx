@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Rarity, type SpeciesRow, api } from "./api";
+import { About } from "./About";
 import { useWazo } from "./App";
 import { clock, count, day, t } from "./i18n";
 import { Icon } from "./Icon";
@@ -11,7 +12,7 @@ import { VisitTile } from "./VisitGroup";
 
 const Level = ({ rarity }: { rarity: Rarity | null }) => rarity && <em className={`level ${rarity}`}>{t(rarity)}</em>;
 
-export function Species({ open }: { open: string | null }) {
+export function Species({ open, about }: { open: string | null; about: boolean }) {
   const { user, nameOf, version } = useWazo();
   const [rows, setRows] = useState<SpeciesRow[] | null>(null);
 
@@ -32,7 +33,15 @@ export function Species({ open }: { open: string | null }) {
   if (!rows) return null;
   // Read again after a correction: the count changes, and the species may be gone.
   const row = rows.find((item) => item.species === open);
-  if (row) return <Page row={row} />;
+  if (row) {
+    const page = `species/${encodeURIComponent(row.species)}`;
+    return (
+      <>
+        <Page row={row} />
+        {about && <About row={row} close={() => go(page, true)} />}
+      </>
+    );
+  }
   return (
     <>
       <Top title={t("species")} detail={rows.length ? count(rows.length, "speciesOne", "speciesMany") : undefined} />
@@ -88,6 +97,7 @@ function Page({ row }: { row: SpeciesRow }) {
       <div className="hero">
         {row.photo_visit && <Photo visit={row.photo_visit} full />}
         <a className="square left" aria-label={t("back")} href="#species"><Icon name="back" /></a>
+        <a className="square right" aria-label={t("about")} href={`#species/${encodeURIComponent(row.species)}/about`}><Icon name="about" /></a>
       </div>
       <div className="body" ref={body}>
         <header className="peek" onClick={toggle}>

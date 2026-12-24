@@ -20,6 +20,12 @@ export type SpeciesRow = {
   rarity: Rarity | null;
   new: boolean;
 };
+export type Portrait = {
+  text: string;
+  details: { topic: "looks" | "food" | "habitat" | "nest" | "song"; text: string }[];
+  source: string;
+  photo: { author: string; site: string; license: string; source: string } | null;
+};
 export type Rarity = "very_common" | "common" | "uncommon" | "rare" | "very_rare" | "unseen";
 export type Day = {
   visits: number;

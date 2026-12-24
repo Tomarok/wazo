@@ -42,7 +42,7 @@ def test_only_towns_are_suggested(monkeypatch):
         "country": "France",
     }
     airport = town | {"feature_code": "AIRP"}
-    monkeypatch.setattr(regions, "_fetch", lambda url, **params: {"results": [airport, town]})
+    monkeypatch.setattr(regions, "fetch", lambda url, **params: {"results": [airport, town]})
     assert regions.towns("toul", "fr") == [
         {
             "name": "Toulouse",

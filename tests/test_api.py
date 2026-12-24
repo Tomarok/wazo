@@ -289,3 +289,97 @@ def test_choosing_a_town_loads_the_birds_around_it(app, admin, monkeypatch):
     assert (saved["name"], saved["area"], saved["species"]) == ("Toulouse", "France", 120)
     assert saved["common"][0]["fr"] == "Bird 0" and len(saved["common"]) == 5
     assert admin.get("/api/settings").json()["region"] == saved
+
+
+ARTICLE = """Le Pinson du Nord est une espèce d'oiseaux. C'est la plus nordique du genre.
+
+
+== Description ==
+
+
+=== Mensurations ===
+Cette espèce mesure 15 à 16 cm de longueur, comme T. m. Merula par exemple.
+
+
+== Répartition des sous-espèces ==
+Ce paragraphe ne parle pas de l'endroit où il vit.
+
+
+== Habitat ==
+Le pinson du nord fréquente les bois
+de bouleaux de la Scandinavie.
+"""
+
+
+def test_a_species_portrait_is_fetched_once(app, admin, viewer, monkeypatch):
+    calls = []
+    lead = {}
+
+    def fetch(url, **params):
+        calls.append(url)
+        if params.get("prop") == "pageimages":
+            return {"query": {"pages": [{"pageimage": "Bird.jpg"} if lead else {}]}}
+        if params.get("prop") == "imageinfo":
+            return {"query": {"pages": [{"imageinfo": [lead]}]}}
+        if "wikipedia" in url:
+            page = {"extract": ARTICLE, "fullurl": "https://fr.wikipedia.org/wiki/x"}
+            return {"query": {"pages": [page]}}
+        if url.endswith("/taxa"):
+            return {"results": [{"id": 7, "name": params["q"]}]}
+        photo = {"id": 1, "url": "https://x/1/square.jpg", "attribution": "(c) Ada, some rights"}
+        size = {"width": 2000, "height": 1500}
+        kept = photo | {"id": 2, "license_code": "cc-by-nc", "original_dimensions": size}
+        refused = photo | {"license_code": "cc-by-nc-nd", "original_dimensions": size}
+        return {
+            "results": [
+                {
+                    "taxon_photos": [
+                        {"photo": photo | {"license_code": None}},
+                        {"photo": refused},
+                        {"photo": kept},
+                    ]
+                }
+            ]
+        }
+
+    original = io.BytesIO()
+    Image.new("RGB", (2400, 1200)).save(original, "PNG")
+
+    def urlopen(request, timeout):
+        assert request.full_url in ("https://x/1/original.jpg", "https://commons/1920.jpg")
+        return io.BytesIO(original.getvalue())
+
+    monkeypatch.setattr("wazo.regions.fetch", fetch)
+    monkeypatch.setattr("wazo.about.urllib.request.urlopen", urlopen)
+    path = "/api/species/Fringilla montifringilla/about"
+    assert viewer.get(f"{path}/photo").status_code == 404
+    found = viewer.get(path).json()
+    assert found["text"].endswith("C'est la plus nordique du genre.")
+    assert [detail["topic"] for detail in found["details"]] == ["looks", "habitat"]
+    assert found["details"][1]["text"].endswith("les bois de bouleaux de la Scandinavie.")
+    assert "T. m. Merula par exemple." in found["details"][0]["text"]
+    assert found["photo"] == {
+        "author": "Ada",
+        "site": "iNaturalist",
+        "license": "CC BY-NC",
+        "source": "https://www.inaturalist.org/photos/2",
+    }
+    photo = Image.open(io.BytesIO(viewer.get(f"{path}/photo").content))
+    assert (photo.format, photo.size) == ("JPEG", (2048, 1024))
+    count = len(calls)
+    assert viewer.get(path).json() == found and len(calls) == count
+    lead.update(width=3000, height=2000, mime="image/jpeg", thumburl="https://commons/1920.jpg")
+    lead["extmetadata"] = {"Artist": {"value": "<a href='x'>Zo&eacute;</a>"}}
+    other = viewer.get("/api/species/Parus major/about").json()["photo"]
+    assert (other["author"], other["site"]) == ("Zoé", "Wikimedia Commons")
+    assert viewer.get("/api/species/..%2Fwazo/about").status_code == 404
+    assert viewer.get("/api/species/Unknown bird/about").status_code == 404
+
+
+def test_a_portrait_failure_is_not_kept(app, viewer, monkeypatch):
+    def fetch(url, **params):
+        raise OSError("offline")
+
+    monkeypatch.setattr("wazo.regions.fetch", fetch)
+    assert viewer.get("/api/species/Parus major/about").status_code == 502
+    assert not list((app.state.engine.store.directory).glob("about/*"))

@@ -7,6 +7,7 @@ import urllib.request
 from pathlib import Path
 
 API = "https://api.inaturalist.org/v1/"
+HEADERS = {"User-Agent": "wazo (https://github.com/Tomarok/wazo)"}
 TOWNS = "https://geocoding-api.open-meteo.com/v1/search"
 BIRDS = 3
 MIN_OBSERVATIONS = 20
@@ -36,13 +37,13 @@ LANGUAGES = ("fr", "en")
 
 
 def _get(path: str, **params) -> dict:
-    return _fetch(f"{API}{path}", **params)
+    return fetch(f"{API}{path}", **params)
 
 
-def _fetch(url: str, **params) -> dict:
+def fetch(url: str, **params) -> dict:
     request = urllib.request.Request(
         f"{url}?{urllib.parse.urlencode(params)}",
-        headers={"User-Agent": "wazo (https://github.com/Tomarok/wazo)"},
+        headers=HEADERS,
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
@@ -50,7 +51,7 @@ def _fetch(url: str, **params) -> dict:
 
 def towns(text: str, language: str) -> list[dict]:
     """Towns matching a name or a postcode, the largest first."""
-    found = _fetch(TOWNS, name=text, count=10, language=language).get("results", [])
+    found = fetch(TOWNS, name=text, count=10, language=language).get("results", [])
     towns = []
     for place in found:
         if not place.get("feature_code", "").startswith("PPL"):

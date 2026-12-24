@@ -26,6 +26,7 @@
 - **Album** — Une carte par espèce, à la couleur de son plumage.
 - **Notifications** — Jamais, nouvelle espèce, espèces choisies ou chaque passage, au choix de chacun.
 - **Conservation** — Durée et espace disque réglables, les favoris ne sont jamais supprimés.
+- **Fiches d'espèces** — Une grande photo, l'aspect, l'alimentation, l'habitat, le nid et le chant.
 - **Comptes** — Un administrateur et des spectateurs, avec un code à usage unique en cas de mot de passe oublié.
 
 ## Installation
@@ -71,7 +72,7 @@ Trois modèles travaillent ensemble, tous sous licence Apache 2.0. En Europe, [B
 
 Aucune photo ne quitte le serveur pour la reconnaissance.
 
-La recherche de ville interroge Open-Meteo (données GeoNames) avec le texte saisi, puis la liste des espèces autour de la ville choisie est téléchargée depuis iNaturalist. Les notifications passent par le service de push du navigateur.
+La recherche de ville interroge Open-Meteo (données GeoNames) avec le texte saisi, puis la liste des espèces autour de la ville choisie est téléchargée depuis iNaturalist. La fiche d'une espèce (photo et texte) vient de Wikipédia, ou d'iNaturalist à défaut de photo : elle est cherchée par le serveur à la première ouverture, puis gardée sur place, avec ses crédits. Les notifications passent par le service de push du navigateur.
 
 ## Développement
 

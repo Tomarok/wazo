@@ -118,7 +118,7 @@ function Shell({ user }: { user: User }) {
   const close = () => {
     go(under, true);
   };
-  const [page, detail] = under.split("/");
+  const [page, detail, more] = under.split("/");
   if (!known) return null;
 
   return (
@@ -128,7 +128,7 @@ function Shell({ user }: { user: User }) {
       ) : (
         <main className="page" key={page}>
           {page === "visits" && <Visits />}
-          {page === "species" && <Species open={detail ? decodeURIComponent(detail) : null} />}
+          {page === "species" && <Species open={detail ? decodeURIComponent(detail) : null} about={more === "about"} />}
           {page === "settings" && <Settings open={detail ?? null} />}
         </main>
       )}
