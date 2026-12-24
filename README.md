@@ -70,6 +70,8 @@ Relier les deux réseaux par un VPN et utiliser l'adresse locale de la caméra. 
 
 Trois modèles travaillent ensemble, tous sous licence Apache 2.0. En Europe, [Birder](https://github.com/birder-project/birder) ConvNeXt nomme l'oiseau et, sous 80 % de certitude, un modèle Birder plus lourd (RoPE ViT) est chargé le temps de donner son avis. Ailleurs, MobileNet V2 entraîné sur iNaturalist prend le relais. Sur 331 photos iNaturalist prises en France, 24 espèces, avec une région réglée et un recadrage, Wazo donne le bon nom 87 fois sur 100, un faux nom 2 fois, et laisse le reste en « non reconnu ». Un oiseau absent de la région n'est en général pas nommé, mais son nom est proposé en correction. Si la région est en Europe, compter environ 600 Mo de mémoire, et 500 Mo de plus pendant l'avis du modèle lourd. La précision sur une vraie mangeoire n'est pas encore mesurée.
 
+Un quatrième, [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX) tiny (Apache 2.0), repère où est l'oiseau dans chaque photo, une seule fois : l'affichage se cadre dessus et ne le coupe pas.
+
 Aucune photo ne quitte le serveur pour la reconnaissance.
 
 La recherche de ville interroge Open-Meteo (données GeoNames) avec le texte saisi, puis la liste des espèces autour de la ville choisie est téléchargée depuis iNaturalist. La fiche d'une espèce (photo et texte) vient de Wikipédia, ou d'iNaturalist à défaut de photo : elle est cherchée par le serveur à la première ouverture, puis gardée sur place, avec ses crédits. Les notifications passent par le service de push du navigateur.
@@ -118,7 +120,7 @@ specs/wazo/       — spécification et plan
 |---|---|
 | Serveur | Python 3.12, FastAPI, SQLite |
 | Vidéo | FFmpeg, HLS |
-| Reconnaissance | ONNX Runtime, ConvNeXt Birder (Europe) ; LiteRT, MobileNet V2 iNaturalist |
+| Reconnaissance | ONNX Runtime, ConvNeXt Birder (Europe) ; LiteRT, MobileNet V2 iNaturalist ; YOLOX tiny pour le cadrage |
 | Interface | React 19, TypeScript, Vite, hls.js |
 | Infra | Docker, GitHub Actions, GHCR |
 

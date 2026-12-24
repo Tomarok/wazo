@@ -1,6 +1,8 @@
 export type User = { id: number; name: string; role: "admin" | "viewer" };
 export type Session = { setup: boolean; user: User | null };
 export type Status = { configured: boolean; online: boolean; live: boolean };
+/** Left, top, right and bottom of the bird in its photo, between 0 and 1. */
+export type Box = [number, number, number, number];
 export type Visit = {
   id: number;
   started_at: number;
@@ -17,6 +19,7 @@ export type SpeciesRow = {
   first_at: number;
   last_at: number;
   photo_visit: number | null;
+  photo_box: Box | null;
   rarity: Rarity | null;
   new: boolean;
 };
@@ -24,7 +27,7 @@ export type Portrait = {
   text: string;
   details: { topic: "looks" | "food" | "habitat" | "nest" | "song"; text: string }[];
   source: string;
-  photo: { author: string; site: string; license: string; source: string } | null;
+  photo: { author: string; site: string; license: string; source: string; box: Box | null } | null;
 };
 export type Rarity = "very_common" | "common" | "uncommon" | "rare" | "very_rare" | "unseen";
 export type Day = {
@@ -74,4 +77,4 @@ export async function api<T = void>(path: string, method = "GET", body?: unknown
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
-export const photo = (visit: number, small = false) => `/api/visits/${visit}/photo${small ? "?small=true" : ""}`;
+export const photo = (visit: number, size: "full" | "light" | "square" = "full") => `/api/visits/${visit}/photo?size=${size}`;

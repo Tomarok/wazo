@@ -5,17 +5,12 @@ import { CameraForm } from "./CameraForm";
 import { Password } from "./Gate";
 import { type Language, count, language, setLanguage, t } from "./i18n";
 import { Icon, type IconName } from "./Icon";
+import { watchWidth, wideScreen } from "./navigation";
 import { RegionCard, RegionPicker } from "./RegionPicker";
 import { Top } from "./Top";
 
 const size = (bytes: number) =>
   `${(bytes / 1e9).toLocaleString(language, { maximumFractionDigits: 1 })} ${t("gigabytes")}`;
-
-const wideScreen = matchMedia("(min-width: 700px)");
-const watchWidth = (changed: () => void) => {
-  wideScreen.addEventListener("change", changed);
-  return () => wideScreen.removeEventListener("change", changed);
-};
 
 type Section = { id: string; icon: IconName; title: string; value: string; content: ReactNode };
 

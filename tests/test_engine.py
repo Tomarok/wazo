@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+import pytest
 from PIL import Image, ImageFilter
 
 from wazo.capture import Segment, redact, select_segments
@@ -16,6 +17,7 @@ from wazo.classifier import (
     sharpness,
     shows_bird,
 )
+from wazo.locator import best_box
 from wazo.motion import MotionDetector, VisitTracker
 
 
@@ -185,3 +187,16 @@ def test_credentials_are_redacted():
     assert (
         redact("rtsp://user:secret@10.1.1.1/stream1 failed") == "rtsp://***@10.1.1.1/stream1 failed"
     )
+
+
+def test_the_clearest_bird_is_located_in_the_photo():
+    cells = 52 * 52 + 26 * 26 + 13 * 13
+    raw = np.zeros((cells, 85), dtype=np.float32)
+    # Cell 3, 2 of the last grid, where each cell is 32 pixels wide.
+    raw[52 * 52 + 26 * 26 + 2 * 13 + 3] = 0.9
+    raw[52 * 52 + 26 * 26 + 2 * 13 + 3, :4] = (0.5, 0.5, np.log(2), np.log(1))
+    # The photo was halved to fit: 832 x 416 became 416 x 208.
+    left, top, right, bottom = best_box(raw, 0.5, (832, 416))
+    assert (left * 832, right * 832) == pytest.approx((160, 288), abs=1)
+    assert (top * 416, bottom * 416) == pytest.approx((128, 192), abs=1)
+    assert best_box(np.zeros_like(raw), 0.5, (832, 416)) is None

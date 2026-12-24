@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { type Rarity, type SpeciesRow, api } from "./api";
+import { type Rarity, type SpeciesRow, api, photo } from "./api";
 import { About } from "./About";
 import { useWazo } from "./App";
+import { Framed } from "./Framed";
 import { clock, count, day, t } from "./i18n";
 import { Icon } from "./Icon";
 import { go } from "./navigation";
 import { Photo } from "./Photo";
+import { loadPortrait, preloadVisit } from "./preload";
 import { Top } from "./Top";
 import { More, useVisits } from "./useVisits";
 import { VisitTile } from "./VisitGroup";
@@ -50,7 +52,7 @@ export function Species({ open, about }: { open: string | null; about: boolean }
         {user.role === "admin" && rows.length > 0 && !rows[0].rarity && <a className="hint" href="#settings/region">{t("rarityHelp")}<Icon name="info" /></a>}
         <div className="album">
           {rows.map((row) => (
-            <button key={row.species} onClick={() => go(`species/${encodeURIComponent(row.species)}`)}>
+            <button key={row.species} onPointerDown={() => preloadVisit(row.photo_visit)} onClick={() => go(`species/${encodeURIComponent(row.species)}`)}>
               {row.photo_visit && <Photo visit={row.photo_visit} />}
               {row.new && <span className="new" role="img" aria-label={t("newOne")} />}
               <Level rarity={row.rarity} />
@@ -70,6 +72,10 @@ function Page({ row }: { row: SpeciesRow }) {
   const body = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
+  // Ready before the tap on "i". A failure is shown there, with a way to try again.
+  useEffect(() => {
+    loadPortrait(row.species).catch(() => null);
+  }, [row.species]);
   // The visible part of the sheet is as tall as its text: a long name takes two lines.
   useLayoutEffect(() => {
     const page = body.current!.closest<HTMLElement>(".page")!;
@@ -95,9 +101,9 @@ function Page({ row }: { row: SpeciesRow }) {
   return (
     <div className="bird-page">
       <div className="hero">
-        {row.photo_visit && <Photo visit={row.photo_visit} full />}
+        {row.photo_visit && <Framed light={photo(row.photo_visit, "light")} full={photo(row.photo_visit)} box={row.photo_box} />}
         <a className="square left" aria-label={t("back")} href="#species"><Icon name="back" /></a>
-        <a className="square right" aria-label={t("about")} href={`#species/${encodeURIComponent(row.species)}/about`}><Icon name="about" /></a>
+        <a className="square right info" aria-label={t("about")} href={`#species/${encodeURIComponent(row.species)}/about`}><span aria-hidden="true">{t("information")}</span><Icon name="about" /></a>
       </div>
       <div className="body" ref={body}>
         <header className="peek" onClick={toggle}>

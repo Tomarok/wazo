@@ -110,11 +110,13 @@ def sharpness(image: Image.Image) -> float:
     return float((edges - gray[1:-1, 2:]).var())
 
 
-def crop_square(image: Image.Image, box: Box, margin: float = 1.5) -> Image.Image:
+def crop_square(
+    image: Image.Image, box: Box, margin: float = 1.5, smallest: float = 0.3
+) -> Image.Image:
     """Square crop around a motion box, kept inside the image."""
     width, height = image.size
     x0, y0, x1, y1 = box[0] * width, box[1] * height, box[2] * width, box[3] * height
-    side = min(max(x1 - x0, y1 - y0, 0.2 * height) * margin, width, height)
+    side = min(max((x1 - x0) * margin, (y1 - y0) * margin, smallest * height), width, height)
     left = min(max((x0 + x1 - side) / 2, 0), width - side)
     top = min(max((y0 + y1 - side) / 2, 0), height - side)
     return image.crop((round(left), round(top), round(left + side), round(top + side)))

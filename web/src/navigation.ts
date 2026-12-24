@@ -17,3 +17,10 @@ export function followLinks() {
     go(link.getAttribute("href")!.slice(1));
   });
 }
+
+/** Where two panes stand side by side, as in the style sheet. */
+export const wideScreen = matchMedia("(min-width: 700px)");
+export const watchWidth = (changed: () => void) => {
+  wideScreen.addEventListener("change", changed);
+  return () => wideScreen.removeEventListener("change", changed);
+};

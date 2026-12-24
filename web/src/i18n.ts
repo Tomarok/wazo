@@ -1,7 +1,7 @@
 const fr = {
   very_common: "Très commun", common: "Commun", uncommon: "Peu commun", rare: "Rare", very_rare: "Très rare", unseen: "Jamais signalé ici",
   rarityHelp: "Choisissez votre région pour voir la rareté des oiseaux",
-  about: "En savoir plus sur cette espèce", loadingAbout: "Wazo cherche sa fiche…", aboutFailed: "Impossible de trouver la fiche. Vérifiez que le serveur a accès à Internet.",
+  about: "En savoir plus sur cette espèce", information: "Informations", loadingAbout: "Wazo cherche sa fiche…", aboutFailed: "Impossible de trouver la fiche. Vérifiez que le serveur a accès à Internet.",
   looks: "Aspect", food: "Alimentation", habitat: "Où il vit", nest: "Nid et petits", song: "Chant", textFrom: "Texte : Wikipédia, CC BY-SA", photoBy: "Photo :",
   details: "Voir les passages", home: "Accueil", hello: "Bonjour", back: "Retour", watch: "Voir le direct", birdOfDay: "Oiseau du jour", dayMany: "passages à la mangeoire aujourd'hui", dayOne: "passage à la mangeoire aujourd'hui",
   dayVisits: "Passages du jour", latest: "Derniers passages", allVisits: "Tous les passages", fixSpecies: "Corriger l'espèce", cancel: "Annuler",
@@ -62,7 +62,7 @@ type Key = keyof typeof fr;
 const en: Record<Key, string> = {
   very_common: "Very common", common: "Common", uncommon: "Uncommon", rare: "Rare", very_rare: "Very rare", unseen: "Never recorded here",
   rarityHelp: "Choose your region to see how rare the birds are",
-  about: "More about this species", loadingAbout: "Wazo is looking for its portrait…", aboutFailed: "The portrait cannot be found. Check that the server can reach the internet.",
+  about: "More about this species", information: "Information", loadingAbout: "Wazo is looking for its portrait…", aboutFailed: "The portrait cannot be found. Check that the server can reach the internet.",
   looks: "Looks", food: "Food", habitat: "Where it lives", nest: "Nest and young", song: "Song", textFrom: "Text: Wikipedia, CC BY-SA", photoBy: "Photo:",
   details: "See the visits", home: "Home", hello: "Hello", back: "Back", watch: "Watch live", birdOfDay: "Bird of the day", dayMany: "visits to the feeder today", dayOne: "visit to the feeder today",
   dayVisits: "Today's visits", latest: "Latest visits", allVisits: "All visits", fixSpecies: "Fix the species", cancel: "Cancel",

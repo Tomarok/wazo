@@ -146,16 +146,42 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--green); out
 /* The photo fills the screen above --peek, the visible part of the sheet, which then slides over it. */
 .bird-page { --peek: calc(var(--summary, 100px) + 44px + var(--bottom)); }
 .hero { position: sticky; top: 0; flex: none; height: 100dvh; margin-bottom: calc(-1 * var(--peek)); }
-.hero > img { width: 100%; height: calc(100% - var(--peek) + 34px); object-fit: cover; background: #101211; }
+.hero > .framed { height: calc(100% - var(--peek) + 34px); }
+/* A photo placed on its bird by Framed.tsx. What it leaves empty is filled by itself, blurred. */
+.framed { position: relative; width: 100%; height: 100%; overflow: hidden; background: #101211; }
+.framed img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.framed .blurred { inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(26px); }
+.framed .photo { position: absolute; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top)), linear-gradient(to left, transparent, #000 var(--fade-right)), linear-gradient(to top, transparent, #000 var(--fade-bottom)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top)), linear-gradient(to left, transparent, #000 var(--fade-right)), linear-gradient(to top, transparent, #000 var(--fade-bottom)); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.framed .sharp { opacity: 0; transition: opacity .4s; }
+.framed .sharp.ready { opacity: 1; }
 .square { position: absolute; top: calc(12px + var(--top)); width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--ink); color: #fff; }
 .square.left { left: max(16px, env(safe-area-inset-left)); }
 .square.right { right: max(16px, env(safe-area-inset-right)); border-radius: 50%; }
 /* The portrait: the photo melts into the background, the text goes over it. */
 .about { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; outline: 0; overflow: hidden; color: #fff; background: #101211; }
 .about-photo { position: absolute; inset: 0 0 auto; height: 70%; -webkit-mask-image: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(#000 58%, transparent); }
-.about-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.about-photo .large { opacity: 0; transition: opacity .5s; }
-.about-photo .large.ready { opacity: 1; }
+.about-photo > * { position: absolute; inset: 0; }
+.arriving { animation: appear .45s; }
+/* Opening: the photo settles while it appears, then the text comes up. Closing goes back the same way. */
+.about { animation: appear .5s ease-out; }
+.about-photo { animation: settle .9s cubic-bezier(.2, .7, .2, 1); will-change: transform; }
+.about-text { animation: rise .6s .32s cubic-bezier(.2, .7, .2, 1) backwards; }
+.about > .square { animation: appear .4s .25s backwards; }
+.about.leaving { animation: leave .5s .18s ease-in-out both; pointer-events: none; }
+.leaving .about-photo { animation: unsettle .68s ease-in-out forwards; }
+.leaving .about-text { animation: sink .22s ease-in forwards; }
+@keyframes leave { from { opacity: 1; } to { opacity: 0; } }
+@keyframes settle { from { transform: scale(1.07); } }
+@keyframes unsettle { to { transform: scale(1.05); } }
+@keyframes rise { from { opacity: 0; transform: translateY(36px); } }
+@keyframes sink { to { opacity: 0; transform: translateY(24px); } }
+/* The round button opens into its name: under the mouse, or by itself for 3 seconds without one. */
+.info .icon { position: relative; }
+.info span { --closed: inset(0 0 0 calc(100% - 48px) round 24px); --opened: inset(0 round 24px); position: absolute; top: 0; right: 0; display: flex; align-items: center; height: 48px; padding: 0 50px 0 20px; border-radius: 24px; background: var(--ink); font-weight: 500; white-space: nowrap; clip-path: var(--closed); transition: clip-path .45s cubic-bezier(.3, .8, .3, 1); }
+.info:focus-visible span { clip-path: var(--opened); }
+@media (hover: hover) { .info:hover span { clip-path: var(--opened); } }
+@media (hover: none) { .info span { animation: tell 4.1s .6s cubic-bezier(.3, .8, .3, 1); } }
+@keyframes tell { 0%, 100% { clip-path: var(--closed); } 13%, 87% { clip-path: var(--opened); } }
 .about-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 44dvh; -webkit-mask-image: linear-gradient(transparent calc(var(--top) + 34px), #000 calc(var(--top) + 76px)); mask-image: linear-gradient(transparent calc(var(--top) + 34px), #000 calc(var(--top) + 76px)); }
 .about-text { display: grid; align-content: start; gap: 12px; min-height: 56dvh; padding: 84px var(--right) calc(28px + var(--bottom)) var(--left); background: linear-gradient(transparent, rgb(16 18 17 / .82) 110px); }
 .about .latin, .about .credits { color: #c9cdca; }
@@ -285,7 +311,10 @@ h3 { margin: 0; font-size: 1rem; font-weight: 500; }
 @media (prefers-reduced-motion: reduce) {
   .day-bird { transition: none; }
   .view img, .searching, .about .wait { animation: none; }
-  .about-photo .large { transition: none; }
+  .framed .sharp { transition: none; }
+  .arriving, .about, .about-photo, .about-text, .leaving .about-photo, .leaving .about-text { animation: none; }
+  .about.leaving { animation: leave .01s both; }
+  .info span { transition: none; }
 }
 @media (max-height: 700px) and (max-width: 699px) {
   .view { flex-basis: calc(150px + var(--top)); margin-bottom: -30px; }
@@ -340,7 +369,7 @@ h3 { margin: 0; font-size: 1rem; font-weight: 500; }
   .bird-page .hero { position: relative; flex: 1.35; height: 100%; margin: 0; }
   .peek { padding: 0; cursor: auto; pointer-events: none; }
   .peek button { display: none; }
-  .hero > img { height: 100%; }
+  .hero > .framed { height: 100%; }
   .body { flex: 1; min-height: 0; margin: 0; border-radius: 0; overflow-y: auto; padding-left: 24px; padding-top: calc(22px + var(--top)); }
 }
 @media (min-width: 700px) {

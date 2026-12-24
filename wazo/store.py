@@ -6,6 +6,8 @@ import threading
 import time
 from pathlib import Path
 
+from .motion import Box
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
@@ -45,7 +47,8 @@ CREATE TABLE IF NOT EXISTS visits (
   suggestions TEXT NOT NULL DEFAULT '[]',
   corrected INTEGER NOT NULL DEFAULT 0,
   favorite INTEGER NOT NULL DEFAULT 0,
-  bytes INTEGER NOT NULL DEFAULT 0
+  bytes INTEGER NOT NULL DEFAULT 0,
+  box TEXT  -- Where the bird is in the photo. NULL until it was looked for.
 );
 CREATE INDEX IF NOT EXISTS visits_started ON visits(started_at);
 CREATE INDEX IF NOT EXISTS visits_species ON visits(species, started_at);
@@ -71,6 +74,8 @@ class Store:
         self._db.execute("PRAGMA journal_mode = WAL")
         self._db.execute("PRAGMA foreign_keys = ON")
         self._db.executescript(SCHEMA)
+        if "box" not in {row["name"] for row in self.query("PRAGMA table_info(visits)")}:
+            self.execute("ALTER TABLE visits ADD COLUMN box TEXT")
 
     def query(self, sql: str, *args) -> list[dict]:
         with self._lock:
@@ -122,6 +127,14 @@ class Store:
     def visit(self, visit_id: int) -> dict | None:
         rows = self.query("SELECT * FROM visits WHERE id = ?", visit_id)
         return rows[0] if rows else None
+
+    def save_boxes(self, boxes: dict[int, Box | None]) -> None:
+        """Where the bird is in the photo of each visit, or None when it was not found."""
+        with self._lock, self._db:
+            self._db.executemany(
+                "UPDATE visits SET box = ? WHERE id = ?",
+                [(json.dumps(box), visit_id) for visit_id, box in boxes.items()],
+            )
 
     def is_new_species(self, species: str, visit_id: int) -> bool:
         return not self.query(

@@ -1,3 +1,4 @@
+import sqlite3
 import time
 
 import pytest
@@ -59,3 +60,17 @@ def test_a_visit_number_is_never_used_again(tmp_path):
     store.delete_visit(first)
     store.delete_visit(second)
     assert store.add_visit(1_800_000_060, 1_800_000_070) > second
+
+
+def test_an_older_database_gets_the_place_of_the_bird(tmp_path):
+    db = sqlite3.connect(tmp_path / "wazo.db")
+    db.execute(
+        "CREATE TABLE visits (id INTEGER PRIMARY KEY, started_at REAL, ended_at REAL, "
+        "species TEXT, score REAL, suggestions TEXT DEFAULT '[]', corrected INTEGER DEFAULT 0, "
+        "favorite INTEGER DEFAULT 0, bytes INTEGER DEFAULT 0)"
+    )
+    db.execute("INSERT INTO visits (id, started_at, ended_at) VALUES (7, 1, 2)")
+    db.commit()
+    db.close()
+    assert Store(tmp_path).visit(7)["box"] is None
+    assert Store(tmp_path).visit(7)["started_at"] == 1

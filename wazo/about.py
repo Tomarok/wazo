@@ -9,15 +9,18 @@ import json
 import re
 import urllib.request
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 
 from PIL import Image
 
 from . import regions
+from .motion import Box
 
 WIKIPEDIA = "https://{}.wikipedia.org/w/api.php"
 MAX_PHOTO_BYTES = 20_000_000
 LARGE = 1200
+WIDTH, LIGHT_WIDTH = 1920, 480
 INTRO_LENGTH, DETAIL_LENGTH = 450, 330
 # Headings of the articles, in both languages, from the most to the least precise.
 TOPICS = {
@@ -30,7 +33,10 @@ TOPICS = {
 OFF_TOPIC = re.compile(r"sous-esp|subspecies|dégradation|perte|loss|succès|similar", re.IGNORECASE)
 
 
-def portrait(species: str, language: str, directory: Path) -> dict:
+Locate = Callable[[list[Image.Image]], list[Box | None]]
+
+
+def portrait(species: str, language: str, directory: Path, locate: Locate) -> dict:
     """Text and details in the language if possible, and the credits of the photo."""
     saved = directory / f"{_slug(species)}.{language}.json"
     if saved.exists():
@@ -40,7 +46,7 @@ def portrait(species: str, language: str, directory: Path) -> dict:
     for candidate in dict.fromkeys((language, *regions.LANGUAGES)):
         if article := _article(current, candidate):
             break
-    photo = _photo(species, current, directory)
+    photo = _photo(species, current, directory, locate)
     if not article and not photo:
         raise LookupError(species)
     result = (article or {"text": "", "details": [], "source": ""}) | {"photo": photo}
@@ -48,8 +54,8 @@ def portrait(species: str, language: str, directory: Path) -> dict:
     return result
 
 
-def photo_file(species: str, directory: Path) -> Path:
-    return directory / f"{_slug(species)}.jpg"
+def photo_file(species: str, directory: Path, light: bool = False) -> Path:
+    return directory / f"{_slug(species)}{'.light' if light else ''}.webp"
 
 
 def _slug(species: str) -> str:
@@ -144,16 +150,15 @@ def _shorten(text: str, length: int) -> str:
     return result
 
 
-def _light(content: bytes) -> bytes:
-    """Same photo, about half as heavy without a visible difference."""
-    with Image.open(io.BytesIO(content)) as image:
-        image.thumbnail((2048, 2048))
-        output = io.BytesIO()
-        image.convert("RGB").save(output, "JPEG", quality=82, progressive=True, optimize=True)
+def _webp(image: Image.Image, width: int) -> bytes:
+    copy = image.copy()
+    copy.thumbnail((width, width))
+    output = io.BytesIO()
+    copy.save(output, "WEBP", quality=80)
     return output.getvalue()
 
 
-def _photo(species: str, current: str, directory: Path) -> dict | None:
+def _photo(species: str, current: str, directory: Path, locate: Locate) -> dict | None:
     """Saves a large photo that may be shown, and returns its credits.
 
     The one of the English article is preferred: it is chosen to show a typical adult,
@@ -165,8 +170,12 @@ def _photo(species: str, current: str, directory: Path) -> dict | None:
     address, credits = found
     request = urllib.request.Request(address, headers=regions.HEADERS)
     with urllib.request.urlopen(request, timeout=60) as response:
-        _write(photo_file(species, directory), _light(response.read(MAX_PHOTO_BYTES)))
-    return credits
+        content = response.read(MAX_PHOTO_BYTES)
+    with Image.open(io.BytesIO(content)) as opened:
+        image = opened.convert("RGB")
+    for light, width in ((True, LIGHT_WIDTH), (False, WIDTH)):
+        _write(photo_file(species, directory, light), _webp(image, width))
+    return credits | {"box": locate([image])[0]}
 
 
 def _wikipedia_photo(species: str) -> tuple[str, dict] | None:

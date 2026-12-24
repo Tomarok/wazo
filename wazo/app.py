@@ -23,8 +23,10 @@ from pydantic import BaseModel, Field
 
 from . import about, auth, regions
 from .capture import SEGMENT_PATTERN, Capture, redact
-from .classifier import Classifier, parse_label
+from .classifier import Classifier, crop_square, parse_label
+from .locator import Locator
 from .models import LABELS_FILE, download_models
+from .motion import Box
 from .processor import Processor
 from .push import Notifier, allowed_endpoint
 from .store import Store
@@ -114,6 +116,7 @@ class Engine:
         self.region_counts = regions.load(regions.counts_file(self.region_file))
         self.common_names = regions.load(regions.NAMES_FILE)
         self.notifier = Notifier(self.store, directory)
+        self.locator = Locator(self.models)
         self.labels: dict[str, str] = {}
         self.capture: Capture | None = None
         self.processor: Processor | None = None
@@ -131,6 +134,7 @@ class Engine:
         self.processor.start()
         self.restart_capture()
         threading.Thread(target=self._retention, name="retention", daemon=True).start()
+        threading.Thread(target=self.locate_birds, name="locator", daemon=True).start()
 
     def stop(self) -> None:
         self._stop.set()
@@ -171,7 +175,32 @@ class Engine:
         names = self.names().get(species, {})
         return names.get(language) or names.get("en") or species
 
+    def locate_birds(self) -> None:
+        """Finds the bird in the photos where it was not looked for yet, a few at a time."""
+        while not self._stop.is_set():
+            rows = self.store.query(
+                "SELECT id FROM visits WHERE box IS NULL AND bytes > 0 ORDER BY id DESC LIMIT 20"
+            )
+            if not rows:
+                return
+            try:
+                images = []
+                for row in rows:
+                    path = self.store.photo_path(row["id"])
+                    images.append(Image.open(path).convert("RGB") if path.exists() else None)
+                boxes = iter(self.locator.find([image for image in images if image]))
+            except Exception:
+                log.exception("birds could not be located")
+                return
+            self.store.save_boxes(
+                {
+                    row["id"]: next(boxes) if image else None
+                    for row, image in zip(rows, images, strict=True)
+                }
+            )
+
     def visit_done(self, visit: dict) -> None:
+        self.locate_birds()
         species = visit["species"]
         is_new = bool(species) and self.store.is_new_species(species, visit["id"])
         self.notifier.notify(visit, is_new, self.name_for)
@@ -186,13 +215,25 @@ class Engine:
                 return
 
 
-def thumbnail(path: Path, width: int = 480) -> bytes:
-    """Photo for the lists, about ten times lighter than the original."""
+def light(path: Path, width: int = 480) -> bytes:
+    """Whole photo, shown while the original loads."""
     with Image.open(path) as image:
         image.draft("RGB", (width, width))
         image.thumbnail((width, width))
         output = io.BytesIO()
         image.convert("RGB").save(output, "JPEG", quality=80)
+    return output.getvalue()
+
+
+def thumbnail(path: Path, box: Box | None, side: int = 480) -> bytes:
+    """Square photo for the lists, centred on the bird, about ten times lighter."""
+    with Image.open(path) as image:
+        crop = crop_square(
+            image, box or (0.5, 0.5, 0.5, 0.5), margin=1.35, smallest=0.45 if box else 1
+        )
+        crop.thumbnail((side, side))
+        output = io.BytesIO()
+        crop.convert("RGB").save(output, "JPEG", quality=80)
     return output.getvalue()
 
 
@@ -275,9 +316,13 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     def public_user(user: dict) -> dict:
         return {"id": user["id"], "name": user["name"], "role": user["role"]}
 
+    def bird_box(visit: dict | None) -> list[float] | None:
+        return json.loads(visit["box"]) if visit and visit["box"] else None
+
     def present(visit: dict) -> dict:
         return visit | {
             "suggestions": json.loads(visit["suggestions"]),
+            "box": bird_box(visit),
             "corrected": bool(visit["corrected"]),
             "favorite": bool(visit["favorite"]),
         }
@@ -565,13 +610,16 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         return FileResponse(path, media_type="video/mp4")
 
     @app.get("/api/visits/{visit_id}/photo")
-    def photo(visit_id: int, _: User, small: bool = False):
+    def photo(visit_id: int, _: User, size: Literal["full", "light", "square"] = "full"):
         path = store.photo_path(visit_id)
         if not path.exists():
             raise HTTPException(404, "photo not found")
         headers = {"Cache-Control": "private, max-age=86400"}
-        if small:
-            return Response(thumbnail(path), media_type="image/jpeg", headers=headers)
+        if size == "light":
+            return Response(light(path), media_type="image/jpeg", headers=headers)
+        if size == "square":
+            square = thumbnail(path, bird_box(store.visit(visit_id)))
+            return Response(square, media_type="image/jpeg", headers=headers)
         return FileResponse(path, media_type="image/jpeg", headers=headers)
 
     @app.get("/api/species")
@@ -593,12 +641,13 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
             row
             | {
                 "rarity": regions.rarity(row["species"], counts),
+                "photo_box": bird_box(store.visit(row["photo_visit"])),
                 "new": row["first_at"] > recent and row["species"] not in seen,
             }
             for row in rows
         ]
 
-    portraits = store.directory / "about"
+    portraits = store.directory / "portraits"
 
     def known(name: str) -> str:
         # A bird seen before a change of region is still in the album.
@@ -610,19 +659,19 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     @app.get("/api/species/{name}/about")
     def species_about(name: str, _: User, language: Literal["fr", "en"] = "fr"):
         try:
-            return about.portrait(known(name), language, portraits)
+            return about.portrait(known(name), language, portraits, engine.locator.find)
         except OSError:
             raise HTTPException(502, "Wikipedia or iNaturalist is unreachable") from None
         except LookupError:
             raise HTTPException(404, "nothing found about this species") from None
 
     @app.get("/api/species/{name}/about/photo")
-    def species_photo(name: str, _: User):
-        path = about.photo_file(known(name), portraits)
+    def species_photo(name: str, _: User, size: Literal["full", "light"] = "full"):
+        path = about.photo_file(known(name), portraits, size == "light")
         if not path.exists():
             raise HTTPException(404, "photo not found")
         headers = {"Cache-Control": "private, max-age=86400"}
-        return FileResponse(path, media_type="image/jpeg", headers=headers)
+        return FileResponse(path, media_type="image/webp", headers=headers)
 
     @app.put("/api/species/{name}/seen", status_code=204)
     def species_seen(name: str, user: User):

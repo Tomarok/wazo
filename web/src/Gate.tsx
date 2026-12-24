@@ -17,6 +17,8 @@ export function Gate({ step = 0, children }: Props) {
   return (
     <main className="gate">
       <div className="view">
+        {/* The previous bird stays below while the next one appears. */}
+        {step > 1 && <img key={birdAt(step - 1).file} src={`/birds/${birdAt(step - 1).file}.webp`} alt="" style={{ objectPosition: birdAt(step - 1).focus }} />}
         <img key={bird.file} src={`/birds/${bird.file}.webp`} alt="" style={{ objectPosition: bird.focus }} />
       </div>
       <div className="gate-sheet"><div>{children}</div></div>

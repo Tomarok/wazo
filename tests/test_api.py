@@ -151,9 +151,11 @@ def test_lists_get_a_light_photo(app, viewer):
     path = app.state.engine.store.photo_path(visit_id)
     Image.effect_noise((1920, 1080), 60).convert("RGB").save(path)
     full = viewer.get(f"/api/visits/{visit_id}/photo").content
-    small = viewer.get(f"/api/visits/{visit_id}/photo", params={"small": True}).content
+    small = viewer.get(f"/api/visits/{visit_id}/photo", params={"size": "light"}).content
     assert Image.open(io.BytesIO(small)).size == (480, 270)
     assert len(small) < len(full) / 8
+    square = viewer.get(f"/api/visits/{visit_id}/photo", params={"size": "square"}).content
+    assert Image.open(io.BytesIO(square)).size == (480, 480)
 
 
 def test_clip_supports_range_requests(app, viewer):
@@ -361,11 +363,14 @@ def test_a_species_portrait_is_fetched_once(app, admin, viewer, monkeypatch):
     assert found["photo"] == {
         "author": "Ada",
         "site": "iNaturalist",
+        "box": None,
         "license": "CC BY-NC",
         "source": "https://www.inaturalist.org/photos/2",
     }
     photo = Image.open(io.BytesIO(viewer.get(f"{path}/photo").content))
-    assert (photo.format, photo.size) == ("JPEG", (2048, 1024))
+    assert (photo.format, photo.size) == ("WEBP", (1920, 960))
+    light = viewer.get(f"{path}/photo", params={"size": "light"}).content
+    assert Image.open(io.BytesIO(light)).size == (480, 240)
     count = len(calls)
     assert viewer.get(path).json() == found and len(calls) == count
     lead.update(width=3000, height=2000, mime="image/jpeg", thumburl="https://commons/1920.jpg")
@@ -382,4 +387,4 @@ def test_a_portrait_failure_is_not_kept(app, viewer, monkeypatch):
 
     monkeypatch.setattr("wazo.regions.fetch", fetch)
     assert viewer.get("/api/species/Parus major/about").status_code == 502
-    assert not list((app.state.engine.store.directory).glob("about/*"))
+    assert not list((app.state.engine.store.directory).glob("portraits/*"))
