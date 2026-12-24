@@ -9,8 +9,6 @@ import { Top } from "./Top";
 import { More, useVisits } from "./useVisits";
 import { VisitTile } from "./VisitGroup";
 
-const NEW_FOR = 48 * 3600;
-
 const Level = ({ rarity }: { rarity: Rarity | null }) => rarity && <em className={`level ${rarity}`}>{t(rarity)}</em>;
 
 export function Species({ open }: { open: string | null }) {
@@ -20,6 +18,16 @@ export function Species({ open }: { open: string | null }) {
   useEffect(() => {
     api<SpeciesRow[]>("species").then(setRows, () => setRows([]));
   }, [version]);
+
+  // Opening a species removes its red dot, for this user on every device.
+  const unseen = rows?.some((item) => item.species === open && item.new);
+  useEffect(() => {
+    if (!open || !unseen) return;
+    api(`species/${encodeURIComponent(open)}/seen`, "PUT").then(
+      () => setRows((all) => all && all.map((item) => (item.species === open ? { ...item, new: false } : item))),
+      () => {},
+    );
+  }, [open, unseen]);
 
   if (!rows) return null;
   // Read again after a correction: the count changes, and the species may be gone.
@@ -35,11 +43,9 @@ export function Species({ open }: { open: string | null }) {
           {rows.map((row) => (
             <button key={row.species} onClick={() => go(`species/${encodeURIComponent(row.species)}`)}>
               {row.photo_visit && <Photo visit={row.photo_visit} />}
+              {row.new && <span className="new" role="img" aria-label={t("newOne")} />}
               <Level rarity={row.rarity} />
-              <strong>
-                {nameOf(row.species)}
-                {Date.now() / 1000 - row.first_at < NEW_FOR && <span className="new" role="img" aria-label={t("newOne")} />}
-              </strong>
+              <strong>{nameOf(row.species)}</strong>
               <small>{count(row.visits, "visitOne", "visitMany")}</small>
             </button>
           ))}

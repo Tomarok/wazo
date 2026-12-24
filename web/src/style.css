@@ -125,7 +125,7 @@ button:disabled { opacity: .5; cursor: default; }
 .empty h2 { color: var(--ink); margin-bottom: 6px; }
 
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 12px; align-items: start; }
-.album > * { min-width: 0; border-radius: 22px; }
+.album > * { position: relative; min-width: 0; border-radius: 22px; }
 .album > button > img { width: 100%; aspect-ratio: 1 / .92; border-radius: 22px; object-fit: cover; background: var(--tile); }
 .album strong { display: block; margin-top: 8px; font-weight: 500; font-size: 1.05rem; line-height: 1.2; }
 .level { display: inline-block; margin-top: 10px; padding: 3px 9px; border-radius: 8px; font-style: normal; font-size: .85rem; font-weight: 500; background: #dcebe4; color: #0c4732; }
@@ -135,7 +135,8 @@ button:disabled { opacity: .5; cursor: default; }
 .level.unseen { background: var(--ink); color: #fff; }
 .tags .level { margin: 0; }
 .hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding: 14px 16px; border-radius: 18px; background: #dcebe4; color: #0c4732; }
-.new { display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: var(--red); vertical-align: .1em; }
+/* Centred on the rounded corner of the photo, cut out of it by a ring of paper. */
+.new { position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border: 3px solid var(--paper); border-radius: 50%; background: var(--red); }
 .album small { font-size: .9rem; color: var(--soft); }
 
 /* A bird: photo or video on top, details in the sheet below. */

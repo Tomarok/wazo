@@ -7,6 +7,7 @@ import os
 import sqlite3
 import subprocess
 import threading
+import time
 from collections import Counter
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -28,6 +29,7 @@ from .store import Store
 log = logging.getLogger("wazo")
 
 COOKIE = "wazo_session"
+NEW_FOR = 48 * 3600  # A species is marked as new this long, or until the user opens it.
 CAMERA_PATTERN = r"^rtsps?://[^\s]+$"
 Clock = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
@@ -511,7 +513,7 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         return FileResponse(path, media_type="image/jpeg", headers=headers)
 
     @app.get("/api/species")
-    def species(_: User):
+    def species(user: User):
         """Journal: one row per species, with its most confident photo."""
         rows = store.query(
             "SELECT species, COUNT(*) AS visits, MIN(started_at) AS first_at, "
@@ -522,7 +524,27 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
             "GROUP BY species ORDER BY last_at DESC"
         )
         counts = engine.region_counts
-        return [row | {"rarity": regions.rarity(row["species"], counts)} for row in rows]
+        opened = store.query("SELECT species FROM seen_species WHERE user_id = ?", user["id"])
+        seen = {row["species"] for row in opened}
+        recent = time.time() - NEW_FOR
+        return [
+            row
+            | {
+                "rarity": regions.rarity(row["species"], counts),
+                "new": row["first_at"] > recent and row["species"] not in seen,
+            }
+            for row in rows
+        ]
+
+    @app.put("/api/species/{name}/seen", status_code=204)
+    def species_seen(name: str, user: User):
+        """The user opened this species: it is no longer new to them, on any device."""
+        store.execute(
+            "INSERT OR IGNORE INTO seen_species SELECT ?, species FROM visits "
+            "WHERE species = ? LIMIT 1",
+            user["id"],
+            name,
+        )
 
     # Notifications
 

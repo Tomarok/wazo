@@ -195,3 +195,21 @@ def test_push_endpoints_are_limited_to_browser_services():
     assert not allowed_endpoint("https://192.168.1.1/")
     assert not allowed_endpoint("https://push.apple.com.evil.test/")
     assert not allowed_endpoint("http://fcm.googleapis.com/x")
+
+
+def test_a_species_is_new_until_the_user_opens_it(app, admin, viewer):
+    add_visit(app, "Parus major", age=3 * 86400)
+    add_visit(app, "Erithacus rubecula")
+
+    def new(client):
+        return {row["species"] for row in client.get("/api/species").json() if row["new"]}
+
+    assert new(viewer) == new(admin) == {"Erithacus rubecula"}
+    for _ in range(2):
+        assert viewer.put("/api/species/Erithacus rubecula/seen").status_code == 204
+    assert (new(viewer), new(admin)) == (set(), {"Erithacus rubecula"})
+    # Later visits of a known species change nothing; an unknown name is not stored.
+    add_visit(app, "Erithacus rubecula")
+    assert new(viewer) == set()
+    viewer.put("/api/species/Dodo/seen")
+    assert len(app.state.engine.store.query("SELECT * FROM seen_species")) == 1
