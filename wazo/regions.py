@@ -157,5 +157,16 @@ def _species(region_id: int) -> tuple[dict[str, dict[str, str]], dict[str, int]]
     return species, counts
 
 
+def known_name(name: str, known: set[str]) -> str | None:
+    """The name Wazo uses for a species, which other sources may file under another genus."""
+    name = load(RENAMED_FILE).get(name, name)
+    if name in known:
+        return name
+    # Only the end of the second word changes with the genus: Parus ater, Periparus ater.
+    stem = name.split(" ")[-1][:-2]
+    same = [other for other in known if other.split(" ")[-1][:-2] == stem]
+    return same[0] if stem and len(same) == 1 else None
+
+
 def load(path: Path) -> dict:
     return json.loads(path.read_text()) if path.exists() else {}

@@ -19,9 +19,10 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, Field
 
-from . import auth, regions
+from . import auth, groq, regions
 from .capture import SEGMENT_PATTERN, Capture, redact
-from .classifier import LABELS_FILE, Classifier, download_model, parse_label
+from .classifier import Classifier, parse_label
+from .models import LABELS_FILE, download_models
 from .processor import Processor
 from .push import Notifier, allowed_endpoint
 from .store import Store
@@ -61,6 +62,10 @@ class SettingsUpdate(BaseModel):
 
 class CameraUrl(BaseModel):
     url: str = Field(pattern=CAMERA_PATTERN, max_length=500)
+
+
+class GroqKey(BaseModel):
+    key: str = Field(pattern=r"^[A-Za-z0-9_-]*$", max_length=200)
 
 
 class VisitUpdate(BaseModel):
@@ -109,7 +114,7 @@ class Engine:
     def start(self) -> None:
         if not self.enabled:
             return
-        download_model(self.models)
+        download_models(self.models)
         self.load_labels()
         self.processor = Processor(
             self.store, self.buffer, Classifier(self.models), self.allowed, self.visit_done
@@ -372,9 +377,11 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     def get_settings(admin: Admin):
         values = store.settings()
         url = values.pop("camera_url")
+        groq_key = values.pop("groq_key")
         capture = engine.capture
         return values | {
             "camera": redact(url),
+            "groq": bool(groq_key),
             "camera_error": capture.last_error if capture and not capture.online else "",
             "used_bytes": used_bytes(),
         }
@@ -393,6 +400,16 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
             raise HTTPException(422, "min_score is required")
         store.save_settings(values)
         store.apply_retention()
+
+    @app.put("/api/groq", status_code=204)
+    def save_groq_key(body: GroqKey, _: Admin):
+        """An empty key turns the online opinion off."""
+        try:
+            if body.key and not groq.key_works(body.key):
+                raise HTTPException(422, "Groq refused this key")
+        except OSError:
+            raise HTTPException(502, "Groq is unreachable") from None
+        store.save_settings({"groq_key": body.key})
 
     @app.get("/api/regions")
     def find_regions(q: str, _: Admin):

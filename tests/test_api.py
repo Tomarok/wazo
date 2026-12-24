@@ -71,6 +71,7 @@ def test_viewer_cannot_change_camera_settings_or_accounts(app, viewer):
         ("GET", "/api/settings", None),
         ("PUT", "/api/settings", {"retention_days": 1}),
         ("PUT", "/api/region", {"id": 1, "name": "x"}),
+        ("PUT", "/api/groq", {"key": ""}),
         ("POST", "/api/users", VIEWER),
         ("GET", "/api/users", None),
         ("DELETE", "/api/users/1", None),
@@ -213,3 +214,14 @@ def test_a_species_is_new_until_the_user_opens_it(app, admin, viewer):
     assert new(viewer) == set()
     viewer.put("/api/species/Dodo/seen")
     assert len(app.state.engine.store.query("SELECT * FROM seen_species")) == 1
+
+
+def test_groq_key_is_checked_and_never_shown(app, admin, monkeypatch):
+    monkeypatch.setattr("wazo.groq.key_works", lambda key: key == "gsk_good")
+    assert admin.put("/api/groq", json={"key": "gsk_bad"}).status_code == 422
+    assert admin.get("/api/settings").json()["groq"] is False
+    assert admin.put("/api/groq", json={"key": "gsk_good"}).status_code == 204
+    answer = admin.get("/api/settings")
+    assert answer.json()["groq"] is True and "gsk_good" not in answer.text
+    assert admin.put("/api/groq", json={"key": ""}).status_code == 204
+    assert app.state.engine.store.settings()["groq_key"] == ""

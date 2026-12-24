@@ -1,40 +1,33 @@
 """Bird species classification.
 
-Two Apache-2.0 models work together: a small worldwide one (iNaturalist MobileNet V2) and a
-better one that only knows European birds (ConvNeXt from the Birder project).
+Three Apache-2.0 models work together: a small worldwide one (iNaturalist MobileNet V2), a
+better one that only knows European birds (ConvNeXt from the Birder project), and a heavy one
+(RoPE ViT, same project) that is only loaded when the second one hesitates.
 """
 
-import hashlib
+import ctypes
 import json
 import re
 import threading
-import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
+from .models import EUROPE_FILE, EXPERT_FILE, LABELS_FILE, MODEL_FILE
 from .motion import Box
 
-BASE_URL = "https://raw.githubusercontent.com/google-coral/test_data/master/"
-MODEL_FILE = "mobilenet_v2_1.0_224_inat_bird_quant.tflite"
-LABELS_FILE = "inat_bird_labels.txt"
-EUROPE_URL = "https://github.com/Jellman86/YetAnother-WhosAtMyFeeder/releases/download/models/"
-EUROPE_FILE = "convnext_v1_tiny_eu_common.onnx"
 # Species of the European model, in the order of its outputs, named like everywhere in Wazo.
 EUROPE_SPECIES = Path(__file__).with_name("europe.json")
-EUROPE_SIZE = 384
-SHA256 = {
-    BASE_URL + MODEL_FILE: "350fcd8cf1df1560060d464595dfed8b174b05792788052896004848d9ad04f9",
-    BASE_URL + LABELS_FILE: "a16108dfe3f8daff015b87a97ab6a17e717b9b1bccd719f6d8f747746d7b9277",
-    EUROPE_URL + EUROPE_FILE: "a638ea3457e0c50bd8259869aa72351f576eb13c2f353fd36b56b78013e77f7f",
-}
 # Part of the region's species the European model must know to be used there.
 MIN_COVERAGE = 0.8
 # The European model names a bird the worldwide one finds foreign only when this sure. Measured
 # on 96 photos of American birds: 7 % get a European name, against 30 % without this rule.
 SURE = 0.9
+# Below this score, a better but slower opinion is asked. Measured on 331 French photos: 87 %
+# right and 2 % wrong, against 76 % and 3 % without the heavy model.
+DOUBT = 0.8
 # Measured on 120 French photos: drops as many wrong names as right ones, and rejects outsiders.
 MIN_REGIONAL_SHARE = 0.1
 # Measured: 0.67 and more on empty feeders, 0.18 at most on 120 bird photos.
@@ -127,30 +120,12 @@ def crop_square(image: Image.Image, box: Box, margin: float = 1.5) -> Image.Imag
     return image.crop((round(left), round(top), round(left + side), round(top + side)))
 
 
-def download_model(directory: Path) -> None:
-    directory.mkdir(parents=True, exist_ok=True)
-    for url, expected in SHA256.items():
-        target = directory / url.rsplit("/", 1)[1]
-        if target.exists():
-            continue
-        partial = target.with_suffix(".part")
-        with urllib.request.urlopen(url, timeout=60) as response:
-            partial.write_bytes(response.read())
-        if checksum(partial) != expected:
-            partial.unlink()
-            raise ValueError(f"unexpected content for {target.name}")
-        partial.rename(target)
-
-
-def checksum(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 class EuropeanModel:
-    """Loaded on first use: it needs about 300 MB of memory."""
+    """Loaded on first use: about 300 MB of memory for the usual one, 500 MB for the heavy one."""
 
-    def __init__(self, path: Path, threads: int = 2):
-        self._path, self._threads = path, threads
+    def __init__(self, path: Path, size: int, mean, std, threads: int = 2, keep: bool = True):
+        self._path, self._size, self._threads, self._keep = path, size, threads, keep
+        self._mean, self._std = np.float32(mean), np.float32(std)
         outputs = json.loads(EUROPE_SPECIES.read_text())
         species = sorted(set(outputs))
         self.labels = [(name, name) for name in species]
@@ -161,22 +136,40 @@ class EuropeanModel:
         known = {name for name, _ in self.labels}
         return bool(allowed) and len(allowed & known) >= MIN_COVERAGE * len(allowed)
 
-    def scores(self, image: Image.Image) -> np.ndarray:
+    def scores(self, images: list[Image.Image]) -> np.ndarray:
         if self._session is None:
             import onnxruntime
 
             options = onnxruntime.SessionOptions()
             options.intra_op_num_threads = self._threads
+            options.enable_cpu_mem_arena = self._keep
             self._session = onnxruntime.InferenceSession(
                 str(self._path), options, providers=["CPUExecutionProvider"]
             )
-        resized = image.convert("RGB").resize((EUROPE_SIZE, EUROPE_SIZE), Image.Resampling.BICUBIC)
-        pixels = (np.asarray(resized, dtype=np.float32) / 255 - 0.5) / 0.5
+        try:
+            return np.array([self._one(image) for image in images])
+        finally:
+            if not self._keep:
+                self._session = None
+                release_memory()
+
+    def _one(self, image: Image.Image) -> np.ndarray:
+        size = (self._size, self._size)
+        resized = image.convert("RGB").resize(size, Image.Resampling.BICUBIC)
+        pixels = (np.asarray(resized, dtype=np.float32) / 255 - self._mean) / self._std
         name = self._session.get_inputs()[0].name
         raw = self._session.run(None, {name: pixels.transpose(2, 0, 1)[None]})[0][0]
         odds = np.exp(raw.astype(np.float64) - raw.max())
         # Two outputs may stand for one species, such as wild and feral pigeons.
         return np.bincount(self._column, weights=odds / odds.sum(), minlength=len(self.labels))
+
+
+def release_memory() -> None:
+    """Give the memory of an unloaded model back to the system, which glibc keeps otherwise."""
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
 
 
 class Classifier:
@@ -190,7 +183,16 @@ class Classifier:
         self._input = self._interpreter.get_input_details()[0]
         self._output = self._interpreter.get_output_details()[0]
         self._lock = threading.Lock()
-        self.europe = EuropeanModel(directory / EUROPE_FILE, threads)
+        half = (0.5, 0.5, 0.5)
+        self.europe = EuropeanModel(directory / EUROPE_FILE, 384, half, half, threads)
+        self.expert = EuropeanModel(
+            directory / EXPERT_FILE,
+            336,
+            (0.5191, 0.5306, 0.4877),
+            (0.2316, 0.2304, 0.2588),
+            threads,
+            keep=False,
+        )
 
     def scores(self, image: Image.Image) -> np.ndarray:
         size = tuple(self._input["shape"][1:3])
@@ -218,9 +220,12 @@ class Classifier:
         local = regional_share(scores.mean(axis=0), self.labels, allowed) >= MIN_REGIONAL_SHARE
         found = []
         if self.europe.covers(allowed):
-            european = np.array([self.europe.scores(image) for image in images])
+            european = self.europe.scores(images)
             order, confidence = pick_frames(european, self.europe.labels, allowed)
             found = rank(european[order].mean(axis=0), self.europe.labels, allowed)
+            if not found or found[0].score < (DOUBT if local else SURE):
+                expert = self.expert.scores([images[i] for i in order])
+                found = rank(expert.mean(axis=0), self.expert.labels, allowed)
             if local or (found and found[0].score >= SURE):
                 local = True
             else:
