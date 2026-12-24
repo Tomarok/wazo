@@ -27,8 +27,9 @@ export type Day = {
   starts: number[];
   bird: { species: string; visit: number } | null;
 };
+export type RegionSummary = { name: string; area: string; species: number; common: { fr?: string; en?: string }[] };
 export type Settings = {
-  region: { id: number; name: string } | null;
+  region: RegionSummary | null;
   min_score: number;
   retention_days: number | null;
   max_gigabytes: number | null;

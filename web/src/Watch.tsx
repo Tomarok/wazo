@@ -189,7 +189,7 @@ export function Watch({ live }: { live: boolean }) {
               <div className="notice">
                 <h2>{t(status.configured ? "offline" : "noCamera")}</h2>
                 <p>{status.configured ? t("offlineHelp") : t(user.role === "admin" ? "noCameraHelp" : "askAdmin")}</p>
-                {!status.configured && user.role === "admin" && <a className="secondary" href="#settings">{t("addCamera")}</a>}
+                {!status.configured && user.role === "admin" && <a className="secondary" href="#settings/camera">{t("addCamera")}</a>}
               </div>
             )
           )}

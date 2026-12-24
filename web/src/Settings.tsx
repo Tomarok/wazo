@@ -1,149 +1,171 @@
-import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
-import { ApiError, type Preferences, type Settings as Values, type User, api } from "./api";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ApiError, type Preferences, type Settings as Values, type Status, type User, api } from "./api";
 import { useWazo } from "./App";
-import { type Language, language, setLanguage, t } from "./i18n";
+import { CameraForm } from "./CameraForm";
+import { Password } from "./Gate";
+import { type Language, count, language, setLanguage, t } from "./i18n";
+import { Icon, type IconName } from "./Icon";
+import { RegionCard, RegionPicker } from "./RegionPicker";
 import { Top } from "./Top";
 
 const size = (bytes: number) =>
-  `${(bytes / 1e9).toLocaleString(language, { maximumFractionDigits: 1 })} ${language === "fr" ? "Go" : "GB"}`;
+  `${(bytes / 1e9).toLocaleString(language, { maximumFractionDigits: 1 })} ${t("gigabytes")}`;
 
-const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="panel"><h2>{title}</h2>{children}</section>
-);
+const wideScreen = matchMedia("(min-width: 700px)");
+const watchWidth = (changed: () => void) => {
+  wideScreen.addEventListener("change", changed);
+  return () => wideScreen.removeEventListener("change", changed);
+};
 
-export function Settings() {
-  const { user } = useWazo();
+type Section = { id: string; icon: IconName; title: string; value: string; content: ReactNode };
+
+/** A list of subjects with their current value. On a wide screen the open one stays beside it. */
+export function Settings({ open }: { open: string | null }) {
+  const { user, version } = useWazo();
+  const admin = user.role === "admin";
+  const wide = useSyncExternalStore(watchWidth, () => wideScreen.matches);
   const [values, setValues] = useState<Values | null>(null);
-  const load = useCallback(() => {
-    if (user.role === "admin") api<Values>("settings").then(setValues, () => null);
-  }, [user.role]);
-  useEffect(load, [load]);
+  const [status, setStatus] = useState<Status | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
+  const [preferences, setPreferences] = useState<Preferences | null>(null);
+  const [pushKey, setPushKey] = useState("");
+  const body = useRef<HTMLDivElement>(null);
 
+  const load = useCallback(() => {
+    api<{ preferences: Preferences; public_key: string }>("notifications").then((data) => {
+      setPreferences(data.preferences);
+      setPushKey(data.public_key);
+    }, () => null);
+    if (!admin) return;
+    api<Values>("settings").then(setValues, () => null);
+    api<Status>("status").then(setStatus, () => null);
+    api<User[]>("users").then(setUsers, () => null);
+  }, [admin]);
+  useEffect(load, [load, version]);
+  useEffect(() => {
+    body.current?.closest(".page")?.scrollTo(0, 0);
+  }, [open]);
+
+  const sections: Section[] = [];
+  if (admin && values && status) {
+    sections.push(
+      { id: "camera", icon: "camera", title: t("camera"), value: t(!status.configured ? "noCamera" : status.online ? "online" : "offline"), content: <Camera values={values} status={status} reload={load} /> },
+      { id: "region", icon: "pin", title: t("region"), value: values.region?.name ?? t("noRegion"), content: <Region values={values} reload={load} /> },
+    );
+  }
+  if (preferences) {
+    sections.push({ id: "notifications", icon: "bell", title: t("notifications"), value: t(MODES[preferences.mode]), content: <Notifications preferences={preferences} setPreferences={setPreferences} pushKey={pushKey} /> });
+  }
+  if (admin && values) {
+    sections.push(
+      { id: "storage", icon: "disk", title: t("storage"), value: `${keep(values.retention_days)}, ${size(values.used_bytes)} ${t("used")}`, content: <Storage values={values} reload={load} /> },
+      { id: "accounts", icon: "people", title: t("accounts"), value: count(users.length, "accountOne", "accountMany"), content: <Accounts users={users} reload={load} /> },
+    );
+  }
+  sections.push({ id: "me", icon: "person", title: t("myAccount"), value: user.name, content: <Me /> });
+
+  const ready = preferences && (!admin || (values && status));
+  if (!ready) return <><Top title={t("settings")} /><div className="content" /></>;
+  const current = sections.find((section) => section.id === open) ?? (wide ? sections[0] : null);
+  const alone = !wide && current;
   return (
     <>
-      <Top title={t("settings")} />
-      <div className="content">
-      <div className="panels">
-        {values && <Camera values={values} reload={load} />}
-        {values && <Region values={values} reload={load} />}
-        <Notifications />
-        {values && <Storage values={values} reload={load} />}
-        {user.role === "admin" && <Accounts />}
-        <Panel title={user.name}>
-          <label>
-            {t("language")}
-            <select value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
-              <option value="fr">Français</option>
-              <option value="en">English</option>
-            </select>
-          </label>
-          <button className="secondary" onClick={() => api("logout", "POST").finally(() => location.reload())}>{t("signOut")}</button>
-        </Panel>
-      </div>
+      <Top title={alone ? current.title : t("settings")} back={alone ? "#settings" : undefined} />
+      <div className="content settings" ref={body}>
+        {!alone && (
+          <nav aria-label={t("settings")}>
+            {sections.map(({ id, icon, title, value }) => (
+              <a key={id} href={`#settings/${id}`} aria-current={wide && current?.id === id ? "page" : undefined}>
+                <span className="badge"><Icon name={icon} /></span>
+                <span><strong>{title}</strong><small>{value}</small></span>
+                <Icon name="next" />
+              </a>
+            ))}
+          </nav>
+        )}
+        {current && (
+          <section className="subject" key={current.id}>
+            {wide && <h2>{current.title}</h2>}
+            {current.content}
+          </section>
+        )}
       </div>
     </>
   );
 }
 
 type Props = { values: Values; reload: () => void };
-type Probe = { ok: boolean; width?: number; height?: number; audio?: boolean; error?: string };
 
-function Camera({ values, reload }: Props) {
-  const [url, setUrl] = useState("");
-  const [message, setMessage] = useState("");
-  async function run(save: boolean) {
-    setMessage(t("testing"));
-    try {
-      if (save) {
-        await api("camera", "PUT", { url });
-        setUrl("");
-        setMessage(t("saved"));
-        reload();
-        return;
-      }
-      const probe = await api<Probe>("camera/test", "POST", { url });
-      setMessage(probe.ok ? `${t("cameraOk")} : ${probe.width} × ${probe.height}, ${t(probe.audio ? "withSound" : "noSound")}` : `${t("cameraKo")} : ${probe.error}`);
-    } catch {
-      setMessage(t("failed"));
-    }
-  }
+function Camera({ values, status, reload }: Props & { status: Status }) {
+  const { refresh } = useWazo();
+  const [editing, setEditing] = useState(!status.configured);
+  // The engine needs a moment to connect to the new camera.
+  const saved = () => {
+    reload();
+    setTimeout(refresh, 6000);
+  };
   return (
-    <Panel title={t("camera")}>
-      {values.camera && <p className="value">{values.camera}</p>}
-      {values.camera_error && <p role="alert">{values.camera_error}</p>}
-      <form onSubmit={(e) => { e.preventDefault(); run(true); }}>
-        <label>
-          {t("cameraUrl")}
-          <input required type="url" pattern="rtsps?://.+" autoCapitalize="none" autoComplete="off" spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} />
-          <small>{t("cameraHelp")}</small>
-        </label>
-        <div className="row">
-          <button type="button" className="secondary" disabled={!url} onClick={() => run(false)}>{t("test")}</button>
-          <button className="primary" disabled={!url}>{t("save")}</button>
+    <>
+      {values.camera && (
+        <div className="fact">
+          <strong>{t(status.online ? "online" : "offline")}</strong>
+          <small>{values.camera}</small>
+          {values.camera_error && <p role="alert">{values.camera_error}</p>}
         </div>
-        <p role="status">{message}</p>
-      </form>
-    </Panel>
+      )}
+      {editing ? <CameraForm saved={saved} /> : <button className="secondary" onClick={() => setEditing(true)}>{t("changeCamera")}</button>}
+    </>
   );
 }
 
 function Region({ values, reload }: Props) {
   const { refresh } = useWazo();
-  const [query, setQuery] = useState("");
-  const [found, setFound] = useState<{ id: number; name: string }[]>([]);
-  const [message, setMessage] = useState("");
+  const [editing, setEditing] = useState(!values.region);
   const [score, setScore] = useState(values.min_score);
-  async function search(event: FormEvent) {
-    event.preventDefault();
-    setMessage(t("loading"));
-    try {
-      setFound(await api(`regions?q=${encodeURIComponent(query)}`));
-      setMessage("");
-    } catch {
-      setMessage(t("failed"));
-    }
-  }
-  async function choose(region: { id: number; name: string }) {
-    setMessage(t("loading"));
-    try {
-      const { species, name } = await api<{ species: number; name: string }>("region", "PUT", region);
-      setFound([]);
-      setQuery("");
-      setMessage(`${species} ${t("regionDone")} (${name})`);
-      reload();
-      refresh();
-    } catch (cause) {
-      setMessage(t(cause instanceof ApiError && cause.status === 422 ? "regionPoor" : "failed"));
-    }
-  }
-  const saveScore = () => api("settings", "PUT", { min_score: score }).catch(() => setMessage(t("failed")));
+  const [message, setMessage] = useState("");
+  const saveScore = () => api("settings", "PUT", { min_score: score }).then(() => setMessage(t("saved")), () => setMessage(t("failed")));
+  const chosen = () => {
+    setEditing(false);
+    reload();
+    refresh();
+  };
   return (
-    <Panel title={t("region")}>
-      <p>{t("regionHelp")}</p>
-      {values.region && <p className="value">{values.region.name}</p>}
-      <form className="row" onSubmit={search}>
-        <input required minLength={2} aria-label={t("regionSearch")} placeholder={t("regionSearch")} value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button className="secondary">{t("search")}</button>
-      </form>
-      <div className="choices">{found.map((region) => <button key={region.id} onClick={() => choose(region)}>{region.name}</button>)}</div>
-      <p role="status">{message}</p>
-      <label>
-        {t("minScore")} : {Math.round(score * 100)} %
+    <>
+      {values.region && !editing && (
+        <>
+          <RegionCard region={values.region} />
+          <button className="secondary" onClick={() => setEditing(true)}>{t("otherTown")}</button>
+        </>
+      )}
+      {editing && (
+        <>
+          <p>{t("regionHelp")}</p>
+          <RegionPicker chosen={chosen} />
+          {values.region && <button className="quiet" onClick={() => setEditing(false)}>{t("cancel")}</button>}
+        </>
+      )}
+      <label className="apart">
+        <span className="split">{t("minScore")}<output>{Math.round(score * 100)} %</output></span>
         <input type="range" min="0.2" max="0.95" step="0.05" value={score} onChange={(e) => setScore(Number(e.target.value))} onPointerUp={saveScore} onKeyUp={saveScore} />
         <small>{t("minScoreHelp")}</small>
       </label>
-    </Panel>
+      <p role="status">{message}</p>
+    </>
   );
 }
 
+const keep = (days: number | null) =>
+  days === null ? t("forever") : days === 365 ? t("oneYear") : count(days, "dayUnit", "days");
+/** Usual values, plus the one in use if it is another. */
+const withCurrent = (usual: number[], current: number | null) =>
+  current === null || usual.includes(current) ? usual : [...usual, current].sort((a, b) => a - b);
+
 function Storage({ values, reload }: Props) {
   const { refresh } = useWazo();
-  const [days, setDays] = useState(String(values.retention_days ?? ""));
-  const [disk, setDisk] = useState(String(values.max_gigabytes ?? ""));
   const [message, setMessage] = useState("");
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    const body = { retention_days: days ? Number(days) : null, max_gigabytes: disk ? Number(disk) : null };
+  async function save(change: Partial<Pick<Values, "retention_days" | "max_gigabytes">>) {
+    const body = { retention_days: values.retention_days, max_gigabytes: values.max_gigabytes, ...change };
+    setMessage("");
     try {
       const preview = await api<{ visits: number; freed_bytes: number }>("settings/preview", "POST", body);
       if (preview.visits && !confirm(`${preview.visits} ${t("willDelete")} (${size(preview.freed_bytes)})`)) return;
@@ -156,22 +178,23 @@ function Storage({ values, reload }: Props) {
     }
   }
   return (
-    <Panel title={t("storage")}>
-      <p className="value">{size(values.used_bytes)} {t("used")}</p>
-      <form onSubmit={save}>
-        <label>
-          {t("keepDays")} ({t("days")})
-          <input type="number" inputMode="numeric" min="1" max="36500" placeholder={t("forever")} value={days} onChange={(e) => setDays(e.target.value)} />
-        </label>
-        <label>
-          {t("maxDisk")}
-          <input type="number" inputMode="decimal" min="0.5" step="0.5" placeholder={t("noLimit")} value={disk} onChange={(e) => setDisk(e.target.value)} />
-        </label>
-        <p>{t("favoritesKept")}</p>
-        <button className="primary">{t("save")}</button>
-        <p role="status">{message}</p>
-      </form>
-    </Panel>
+    <>
+      <div className="fact"><strong>{size(values.used_bytes)}</strong><small>{t("usedNow")}</small></div>
+      <h3>{t("keepDays")}</h3>
+      <div className="choices">
+        {[...withCurrent([7, 30, 90, 365], values.retention_days), null].map((days) => (
+          <button key={days} aria-pressed={values.retention_days === days} onClick={() => save({ retention_days: days })}>{keep(days)}</button>
+        ))}
+      </div>
+      <h3>{t("maxDisk")}</h3>
+      <div className="choices">
+        {[...withCurrent([10, 50, 100, 250], values.max_gigabytes), null].map((space) => (
+          <button key={space} aria-pressed={values.max_gigabytes === space} onClick={() => save({ max_gigabytes: space })}>{space === null ? t("noLimit") : `${space} ${t("gigabytes")}`}</button>
+        ))}
+      </div>
+      <p>{t("favoritesKept")}</p>
+      <p role="status">{message}</p>
+    </>
   );
 }
 
@@ -182,25 +205,20 @@ function decodeKey(key: string) {
   return Uint8Array.from(text, (char) => char.charCodeAt(0));
 }
 
-function Notifications() {
+type NotificationProps = { preferences: Preferences; setPreferences: (next: Preferences) => void; pushKey: string };
+
+function Notifications({ preferences, setPreferences, pushKey }: NotificationProps) {
   const { names, nameOf } = useWazo();
-  const [preferences, setPreferences] = useState<Preferences | null>(null);
-  const [key, setKey] = useState("");
   const [enabled, setEnabled] = useState(false);
   const [message, setMessage] = useState("");
   const supported = "PushManager" in window && "serviceWorker" in navigator;
 
   useEffect(() => {
-    api<{ preferences: Preferences; public_key: string }>("notifications").then((data) => {
-      setPreferences(data.preferences);
-      setKey(data.public_key);
-    }, () => null);
     if (supported) {
       navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then((s) => setEnabled(!!s), () => null);
     }
   }, [supported]);
 
-  if (!preferences) return null;
   const change = (update: Partial<Preferences>) => {
     const next = { ...preferences, ...update, language };
     setPreferences(next);
@@ -210,7 +228,7 @@ function Notifications() {
     if ((await Notification.requestPermission()) !== "granted") return setMessage(t("pushDenied"));
     try {
       const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(key) });
+      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(pushKey) });
       await api("notifications/subscribe", "POST", subscription.toJSON());
       await api("notifications", "PUT", { ...preferences, language });
       setEnabled(true);
@@ -223,7 +241,10 @@ function Notifications() {
     api<{ sent: number }>("notifications/test", "POST").then(({ sent }) => setMessage(t(sent ? "testSent" : "testFailed")), () => setMessage(t("failed")));
 
   return (
-    <Panel title={t("notifications")}>
+    <>
+      {!supported && <p className="note">{t("pushHelp")}</p>}
+      {supported && !enabled && <button className="primary" onClick={enable}>{t("enable")}</button>}
+      <h3>{t("notifyMe")}</h3>
       <div className="choices">
         {(Object.keys(MODES) as Preferences["mode"][]).map((mode) => (
           <button key={mode} aria-pressed={preferences.mode === mode} onClick={() => change({ mode })}>{t(MODES[mode])}</button>
@@ -240,28 +261,30 @@ function Notifications() {
           </div>
         </>
       )}
-      <div className="row">
-        <label>{t("quiet")}<input type="time" value={preferences.quiet_from ?? ""} onChange={(e) => change({ quiet_from: e.target.value || null })} /></label>
-        <label>{t("to")}<input type="time" value={preferences.quiet_to ?? ""} onChange={(e) => change({ quiet_to: e.target.value || null })} /></label>
-      </div>
-      <label>{t("gap")}<input type="number" inputMode="numeric" min="0" max="1440" value={preferences.min_gap_minutes} onChange={(e) => change({ min_gap_minutes: Math.min(1440, Math.max(0, Math.round(Number(e.target.value)))) })} /></label>
-      {supported && !enabled && <button className="primary" onClick={enable}>{t("enable")}</button>}
+      {preferences.mode !== "never" && (
+        <>
+          <h3>{t("quietHours")}</h3>
+          <div className="row">
+            <label>{t("from")}<input type="time" value={preferences.quiet_from ?? ""} onChange={(e) => change({ quiet_from: e.target.value || null })} /></label>
+            <label>{t("until")}<input type="time" value={preferences.quiet_to ?? ""} onChange={(e) => change({ quiet_to: e.target.value || null })} /></label>
+          </div>
+          <label>{t("gap")}<input type="number" inputMode="numeric" min="0" max="1440" value={preferences.min_gap_minutes} onChange={(e) => change({ min_gap_minutes: Math.min(1440, Math.max(0, Math.round(Number(e.target.value)))) })} /></label>
+        </>
+      )}
       {supported && enabled && <button className="secondary" onClick={test}>{t("sendTest")}</button>}
-      {!supported && <p>{t("pushHelp")}</p>}
       <p role="status">{message}</p>
-    </Panel>
+    </>
   );
 }
 
-function Accounts() {
+function Accounts({ users, reload }: { users: User[]; reload: () => void }) {
   const { user } = useWazo();
-  const [users, setUsers] = useState<User[]>([]);
+  const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<User["role"]>("viewer");
+  const [code, setCode] = useState<{ id: number; code: string } | null>(null);
   const [message, setMessage] = useState("");
-  const load = () => { api<User[]>("users").then(setUsers, () => null); };
-  useEffect(load, []);
   async function add(event: FormEvent) {
     event.preventDefault();
     try {
@@ -269,7 +292,8 @@ function Accounts() {
       setName("");
       setPassword("");
       setMessage("");
-      load();
+      setAdding(false);
+      reload();
     } catch (cause) {
       setMessage(cause instanceof ApiError && cause.status === 409 ? t("nameTaken") : t("failed"));
     }
@@ -277,28 +301,88 @@ function Accounts() {
   async function remove(other: User) {
     if (!confirm(`${t("deleteUserSure")} ${other.name} ?`)) return;
     await api(`users/${other.id}`, "DELETE").catch(() => setMessage(t("failed")));
-    load();
+    reload();
   }
+  const reset = (other: User) =>
+    api<{ code: string }>(`users/${other.id}/reset`, "POST").then((made) => setCode({ id: other.id, code: made.code }), () => setMessage(t("failed")));
   return (
-    <Panel title={t("accounts")}>
-      <ul>
+    <>
+      <ul className="people">
         {users.map((other) => (
           <li key={other.id}>
-            <span><strong>{other.name}</strong> {t(other.role)}</span>
-            {other.id !== user.id && <button className="secondary" onClick={() => remove(other)}>{t("deleteUser")}</button>}
+            <strong>{other.name}</strong>
+            <small>{t(other.role)}</small>
+            {other.id !== user.id && (
+              <div className="choices">
+                <button onClick={() => reset(other)}>{t("newPassword")}</button>
+                <button onClick={() => remove(other)}>{t("deleteUser")}</button>
+              </div>
+            )}
+            {code?.id === other.id && <div className="fact"><strong className="code">{code.code}</strong><small>{t("giveCode")}</small></div>}
           </li>
         ))}
       </ul>
-      <form onSubmit={add}>
-        <label>{t("name")}<input required maxLength={40} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label>{t("password")}<input required type="password" minLength={10} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /><small>{t("passwordHelp")}</small></label>
-        <select aria-label={t("accounts")} value={role} onChange={(e) => setRole(e.target.value as User["role"])}>
-          <option value="viewer">{t("viewer")}</option>
-          <option value="admin">{t("admin")}</option>
-        </select>
-        <button className="primary">{t("add")}</button>
-        <p role="status">{message}</p>
-      </form>
-    </Panel>
+      {adding ? (
+        <form onSubmit={add}>
+          <h3>{t("addAccount")}</h3>
+          <label>{t("name")}<input required maxLength={40} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <Password label={t("password")} help={t("passwordHelp")} minLength={10} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <div className="segments" role="group" aria-label={t("accounts")}>
+            {(["viewer", "admin"] as const).map((value) => <button key={value} type="button" aria-pressed={role === value} onClick={() => setRole(value)}>{t(value)}</button>)}
+          </div>
+          <button className="primary">{t("add")}</button>
+          <button type="button" className="quiet" onClick={() => { setAdding(false); setMessage(""); }}>{t("cancel")}</button>
+        </form>
+      ) : (
+        <button className="secondary" onClick={() => setAdding(true)}>{t("addAccount")}</button>
+      )}
+      <p role="status">{message}</p>
+    </>
+  );
+}
+
+function Me() {
+  const { user } = useWazo();
+  const [changing, setChanging] = useState(false);
+  const [current, setCurrent] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setError("");
+    try {
+      await api("password", "PUT", { current, password });
+      setCurrent("");
+      setPassword("");
+      setChanging(false);
+      setMessage(t("passwordChanged"));
+    } catch (cause) {
+      const status = cause instanceof ApiError ? cause.status : 0;
+      setError(t(status === 403 ? "wrongCurrent" : status === 429 ? "throttled" : "failed"));
+    }
+  }
+  return (
+    <>
+      <div className="fact"><strong>{user.name}</strong><small>{t(user.role)}</small></div>
+      {changing ? (
+        <form onSubmit={save}>
+          <input hidden readOnly autoComplete="username" value={user.name} />
+          <Password label={t("currentPassword")} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+          <Password label={t("newPassword")} help={t("passwordHelp")} minLength={10} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          {error && <p role="alert">{error}</p>}
+          <button className="primary">{t("save")}</button>
+          <button type="button" className="quiet" onClick={() => { setChanging(false); setError(""); }}>{t("cancel")}</button>
+        </form>
+      ) : (
+        <button className="secondary" onClick={() => { setChanging(true); setMessage(""); }}>{t("changePassword")}</button>
+      )}
+      <p role="status">{message}</p>
+      <h3>{t("language")}</h3>
+      <div className="segments" role="group" aria-label={t("language")}>
+        {([["fr", "Français"], ["en", "English"]] as [Language, string][]).map(([value, label]) => <button key={value} aria-pressed={language === value} onClick={() => setLanguage(value)}>{label}</button>)}
+      </div>
+      <button className="secondary apart" onClick={() => api("logout", "POST").finally(() => location.reload())}>{t("signOut")}</button>
+    </>
   );
 }

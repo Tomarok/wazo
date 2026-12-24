@@ -26,7 +26,7 @@
 - **Album** — Une carte par espèce, à la couleur de son plumage.
 - **Notifications** — Jamais, nouvelle espèce, espèces choisies ou chaque passage, au choix de chacun.
 - **Conservation** — Durée et espace disque réglables, les favoris ne sont jamais supprimés.
-- **Comptes** — Un administrateur et des spectateurs.
+- **Comptes** — Un administrateur et des spectateurs, avec un code à usage unique en cas de mot de passe oublié.
 
 ## Installation
 
@@ -39,13 +39,23 @@ curl -O https://raw.githubusercontent.com/Tomarok/wazo/main/compose.yaml
 docker compose up -d
 ```
 
-1. Ouvrir `http://adresse-du-serveur:8080` et créer le compte administrateur, avant d'exposer Wazo ailleurs que sur le réseau local.
-2. Dans les réglages, saisir l'adresse RTSP de la caméra et la tester.
-3. Choisir la région, pour limiter la reconnaissance aux oiseaux présents.
+1. Ouvrir `http://adresse-du-serveur:8080` et créer le compte administrateur, avant d'exposer Wazo ailleurs que sur le réseau local. Les deux étapes suivantes s'enchaînent et peuvent être remises à plus tard.
+2. Relier la caméra : adresse et compte pour une Tapo, adresse RTSP complète pour une autre marque. Wazo la teste avant de l'enregistrer.
+3. Chercher la ville de la mangeoire, pour limiter la reconnaissance aux oiseaux présents autour.
 
 ### Caméras
 
 Wazo n'impose aucune marque. Pour une caméra Tapo sur secteur, créer un compte caméra dans l'application Tapo, puis utiliser `rtsp://utilisateur:motdepasse@adresse/stream1`. Les caméras sur batterie n'exposent en général pas de flux RTSP.
+
+### Mot de passe oublié
+
+L'administrateur crée un code dans Réglages, Comptes. S'il a perdu le sien, il l'obtient sur le serveur :
+
+```bash
+docker exec wazo wazo reset-password
+```
+
+Le code est valable une heure et ne sert qu'une fois.
 
 ### HTTPS et notifications
 
@@ -61,7 +71,7 @@ Trois modèles travaillent ensemble, tous sous licence Apache 2.0. En Europe, [B
 
 Aucune photo ne quitte le serveur pour la reconnaissance.
 
-La liste des espèces d'une région est téléchargée depuis iNaturalist quand l'administrateur la choisit. Les notifications passent par le service de push du navigateur.
+La recherche de ville interroge Open-Meteo (données GeoNames) avec le texte saisi, puis la liste des espèces autour de la ville choisie est téléchargée depuis iNaturalist. Les notifications passent par le service de push du navigateur.
 
 ## Développement
 

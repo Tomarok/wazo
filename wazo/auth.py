@@ -10,6 +10,9 @@ from .store import Store
 SESSION_SECONDS = 90 * 86400
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
 MAX_FAILURES, FAILURE_WINDOW = 8, 300.0
+RESET_SECONDS = 3600
+# Without the characters that are easily mistaken for another one.
+RESET_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 
 def hash_password(password: str) -> str:
@@ -53,6 +56,36 @@ def session_user(store: Store, token: str | None) -> dict | None:
         "SELECT users.* FROM sessions JOIN users ON users.id = sessions.user_id "
         "WHERE token_hash = ? AND expires_at > ?",
         _hash_token(token),
+        time.time(),
+    )
+    return rows[0] if rows else None
+
+
+def set_password(store: Store, user_id: int, password: str) -> None:
+    """Also signs the user out everywhere: the old password may be known to someone."""
+    store.execute("UPDATE users SET password = ? WHERE id = ?", hash_password(password), user_id)
+    store.execute("DELETE FROM sessions WHERE user_id = ?", user_id)
+    store.execute("DELETE FROM password_resets WHERE user_id = ?", user_id)
+
+
+def new_reset_code(store: Store, user_id: int) -> str:
+    """Code that lets a user choose a new password, once. Replaces the previous one."""
+    code = "".join(secrets.choice(RESET_ALPHABET) for _ in range(8))
+    store.execute(
+        "INSERT OR REPLACE INTO password_resets VALUES (?, ?, ?)",
+        user_id,
+        _hash_token(code),
+        time.time() + RESET_SECONDS,
+    )
+    return f"{code[:4]}-{code[4:]}"
+
+
+def reset_user(store: Store, code: str) -> dict | None:
+    typed = "".join(char for char in code.upper() if char.isalnum())
+    rows = store.query(
+        "SELECT users.* FROM password_resets JOIN users ON users.id = password_resets.user_id "
+        "WHERE code_hash = ? AND expires_at > ?",
+        _hash_token(typed),
         time.time(),
     )
     return rows[0] if rows else None

@@ -4,18 +4,18 @@ import pytest
 
 from wazo import regions
 
-PLACES = {
-    1: {"id": 1, "display_name": "Country", "ancestor_place_ids": [1]},
-    2: {"id": 2, "display_name": "County", "ancestor_place_ids": [1, 2]},
-    3: {"id": 3, "display_name": "Town", "ancestor_place_ids": [1, 2, 3]},
-}
+AREAS = [
+    {"id": 1, "name": "Country", "bbox_area": 90},
+    {"id": 2, "name": "County", "bbox_area": 2},
+    {"id": 3, "name": "Town", "bbox_area": 0.1},
+]
 
 
 def fake_api(species_by_place):
     def get(path, **params):
-        if path.startswith("places/"):
-            ids = map(int, path.removeprefix("places/").split(","))
-            return {"results": [PLACES[i] for i in ids]}
+        if path == "places/nearby":
+            areas = [area for area in AREAS if area["id"] in species_by_place]
+            return {"results": {"standard": areas}}
         total = species_by_place[params["place_id"]]
         rows = [{"count": 50, "taxon": {"name": f"Avis {i}"}} for i in range(total)]
         start = (params["page"] - 1) * params["per_page"]
@@ -27,24 +27,30 @@ def fake_api(species_by_place):
 def test_a_town_uses_the_closest_area_with_enough_birds(monkeypatch, tmp_path):
     monkeypatch.setattr(regions, "_get", fake_api({1: 400, 2: 150, 3: 4}))
     target = tmp_path / "region.json"
-    assert regions.download(3, target) == (150, "County")
+    assert regions.download(43.6, 1.4, target) == {"id": 2, "name": "County"}
     assert len(json.loads(target.read_text())) == 150
 
 
-def test_a_hand_drawn_area_uses_the_official_ones_around_it(monkeypatch, tmp_path):
-    drawn = {"id": 9, "display_name": "Drawn", "location": "43.6,1.4"}
-    official = [PLACES[1] | {"bbox_area": 90}, PLACES[2] | {"bbox_area": 2}]
-    listing = fake_api({1: 400, 2: 150, 9: 4})
-
-    def get(path, **params):
-        if path == "places/9":
-            return {"results": [drawn]}
-        if path == "places/nearby":
-            return {"results": {"standard": official}}
-        return listing(path, **params)
-
-    monkeypatch.setattr(regions, "_get", get)
-    assert regions.download(9, tmp_path / "region.json") == (150, "County")
+def test_only_towns_are_suggested(monkeypatch):
+    town = {
+        "name": "Toulouse",
+        "feature_code": "PPLA",
+        "latitude": 43.6,
+        "longitude": 1.4,
+        "admin1": "Occitanie",
+        "admin2": "Haute-Garonne",
+        "country": "France",
+    }
+    airport = town | {"feature_code": "AIRP"}
+    monkeypatch.setattr(regions, "_fetch", lambda url, **params: {"results": [airport, town]})
+    assert regions.towns("toul", "fr") == [
+        {
+            "name": "Toulouse",
+            "detail": "Haute-Garonne, Occitanie, France",
+            "latitude": 43.6,
+            "longitude": 1.4,
+        }
+    ]
 
 
 def test_renamed_birds_keep_the_name_known_by_the_model(monkeypatch, tmp_path):
@@ -57,7 +63,7 @@ def test_renamed_birds_keep_the_name_known_by_the_model(monkeypatch, tmp_path):
         return answer
 
     monkeypatch.setattr(regions, "_get", get)
-    regions.download(1, tmp_path / "region.json")
+    regions.download(43.6, 1.4, tmp_path / "region.json")
     assert "Corvus monedula" in regions.load(tmp_path / "region.json")
     assert regions.load(tmp_path / "region_counts.json")["Corvus monedula"] == 50
 
@@ -72,7 +78,7 @@ def test_rarity_levels():
 def test_a_region_without_records_is_refused(monkeypatch, tmp_path):
     monkeypatch.setattr(regions, "_get", fake_api({1: 0, 2: 0, 3: 0}))
     with pytest.raises(ValueError):
-        regions.download(3, tmp_path / "region.json")
+        regions.download(43.6, 1.4, tmp_path / "region.json")
     assert not (tmp_path / "region.json").exists()
 
 

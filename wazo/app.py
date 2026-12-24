@@ -6,6 +6,7 @@ import logging
 import os
 import sqlite3
 import subprocess
+import sys
 import threading
 import time
 from collections import Counter
@@ -49,9 +50,20 @@ class NewUser(Credentials):
     role: Literal["admin", "viewer"] = "viewer"
 
 
-class Region(BaseModel):
-    id: int
-    name: str = Field(max_length=200)
+class PasswordChange(BaseModel):
+    current: str = Field(max_length=200)
+    password: str = Field(min_length=10, max_length=200)
+
+
+class PasswordReset(BaseModel):
+    code: str = Field(max_length=20)
+    password: str | None = Field(None, min_length=10, max_length=200)
+
+
+class Town(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
 
 
 class SettingsUpdate(BaseModel):
@@ -310,6 +322,33 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         sign_in(request, response, rows[0]["id"])
         return public_user(rows[0])
 
+    @app.post("/api/reset")
+    def reset_password(body: PasswordReset, request: Request, response: Response):
+        """Name of the account a code belongs to, then its new password."""
+        client = request.client.host if request.client else ""
+        if throttle.blocked(client):
+            raise HTTPException(429, "too many attempts")
+        user = auth.reset_user(store, body.code)
+        if not user:
+            throttle.failed(client)
+            raise HTTPException(410, "unknown or expired code")
+        if body.password:
+            auth.set_password(store, user["id"], body.password)
+            throttle.succeeded(client)
+            sign_in(request, response, user["id"])
+        return {"name": user["name"]}
+
+    @app.put("/api/password", status_code=204)
+    def change_password(body: PasswordChange, user: User, request: Request, response: Response):
+        client = request.client.host if request.client else ""
+        if throttle.blocked(client):
+            raise HTTPException(429, "too many attempts")
+        if not auth.verify_password(body.current, user["password"]):
+            throttle.failed(client)
+            raise HTTPException(403, "wrong password")
+        auth.set_password(store, user["id"], body.password)
+        sign_in(request, response, user["id"])
+
     @app.post("/api/logout", status_code=204)
     def logout(response: Response, wazo_session: Annotated[str | None, Cookie()] = None):
         if wazo_session:
@@ -324,6 +363,12 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     def add_user(body: NewUser, _: Admin):
         user_id = create_user(body.name, body.password, body.role)
         return {"id": user_id, "name": body.name.strip(), "role": body.role}
+
+    @app.post("/api/users/{user_id}/reset")
+    def reset_code(user_id: int, _: Admin):
+        if not store.query("SELECT 1 FROM users WHERE id = ?", user_id):
+            raise HTTPException(404, "user not found")
+        return {"code": auth.new_reset_code(store, user_id)}
 
     @app.delete("/api/users/{user_id}", status_code=204)
     def delete_user(user_id: int, admin: Admin):
@@ -369,12 +414,27 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     def used_bytes() -> int:
         return store.query("SELECT COALESCE(SUM(bytes), 0) AS total FROM visits")[0]["total"]
 
+    def region_summary() -> dict | None:
+        """The chosen town, the area its birds come from, and a few of them as a check."""
+        region = store.settings()["region"]
+        if not region:
+            return None
+        names = engine.names()
+        common = regions.most_seen(engine.region, engine.region_counts)
+        return {
+            "name": region["name"],
+            "area": region.get("area", ""),
+            "species": len(engine.region),
+            "common": [names.get(species, {"en": species}) for species in common],
+        }
+
     @app.get("/api/settings")
     def get_settings(admin: Admin):
         values = store.settings()
         url = values.pop("camera_url")
         capture = engine.capture
         return values | {
+            "region": region_summary(),
             "camera": redact(url),
             "camera_error": capture.last_error if capture and not capture.online else "",
             "used_bytes": used_bytes(),
@@ -395,27 +455,27 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
         store.save_settings(values)
         store.apply_retention()
 
-    @app.get("/api/regions")
-    def find_regions(q: str, _: Admin):
+    @app.get("/api/towns")
+    def find_towns(q: str, _: Admin, language: Literal["fr", "en"] = "fr"):
         if len(q.strip()) < 2:
             return []
         try:
-            return regions.search(q.strip())
+            return regions.towns(q.strip(), language)
         except OSError:
-            raise HTTPException(502, "iNaturalist is unreachable") from None
+            raise HTTPException(502, "the town search is unreachable") from None
 
     @app.put("/api/region")
-    def save_region(body: Region, _: Admin):
+    def save_region(body: Town, _: Admin):
         try:
-            count, name = regions.download(body.id, engine.region_file)
+            area = regions.download(body.latitude, body.longitude, engine.region_file)
         except OSError:
             raise HTTPException(502, "iNaturalist is unreachable") from None
         except ValueError as error:
             raise HTTPException(422, str(error)) from None
         engine.region = regions.load(engine.region_file)
         engine.region_counts = regions.load(regions.counts_file(engine.region_file))
-        store.save_settings({"region": {"id": body.id, "name": name}})
-        return {"species": count, "name": name}
+        store.save_settings({"region": {"id": area["id"], "name": body.name, "area": area["name"]}})
+        return region_summary()
 
     # Visits and species
 
@@ -586,7 +646,24 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
     return app
 
 
+def print_reset_code(name: str | None) -> None:
+    """For an administrator who lost the password: run on the server itself."""
+    store = Store(Path(os.environ.get("WAZO_DATA", "data")))
+    if name:
+        users = store.query("SELECT * FROM users WHERE name = ?", name)
+    else:
+        users = store.query("SELECT * FROM users WHERE role = 'admin' ORDER BY id LIMIT 1")
+    if not users:
+        sys.exit("No such account.")
+    code = auth.new_reset_code(store, users[0]["id"])
+    print(f"Code for {users[0]['name']}, valid for one hour and one use: {code}")
+    print(f"Enter it in Wazo, or add this to the address of Wazo: /#reset/{code}")
+
+
 def main() -> None:
+    if sys.argv[1:2] == ["reset-password"]:
+        return print_reset_code(" ".join(sys.argv[2:]) or None)
+
     import uvicorn
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")

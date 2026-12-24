@@ -7,6 +7,7 @@ import urllib.request
 from pathlib import Path
 
 API = "https://api.inaturalist.org/v1/"
+TOWNS = "https://geocoding-api.open-meteo.com/v1/search"
 BIRDS = 3
 MIN_OBSERVATIONS = 20
 # Below this, the list says more about the lack of observers than about the birds.
@@ -35,17 +36,35 @@ LANGUAGES = ("fr", "en")
 
 
 def _get(path: str, **params) -> dict:
+    return _fetch(f"{API}{path}", **params)
+
+
+def _fetch(url: str, **params) -> dict:
     request = urllib.request.Request(
-        f"{API}{path}?{urllib.parse.urlencode(params)}",
+        f"{url}?{urllib.parse.urlencode(params)}",
         headers={"User-Agent": "wazo (https://github.com/Tomarok/wazo)"},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
 
 
-def search(text: str) -> list[dict]:
-    found = _get("places/autocomplete", q=text, per_page=10)["results"]
-    return [{"id": place["id"], "name": place["display_name"]} for place in found]
+def towns(text: str, language: str) -> list[dict]:
+    """Towns matching a name or a postcode, the largest first."""
+    found = _fetch(TOWNS, name=text, count=10, language=language).get("results", [])
+    towns = []
+    for place in found:
+        if not place.get("feature_code", "").startswith("PPL"):
+            continue
+        around = dict.fromkeys(place.get(key) for key in ("admin2", "admin1", "country"))
+        towns.append(
+            {
+                "name": place["name"],
+                "detail": ", ".join(name for name in around if name and name != place["name"]),
+                "latitude": place["latitude"],
+                "longitude": place["longitude"],
+            }
+        )
+    return towns[:6]
 
 
 def title(name: str) -> str:
@@ -61,13 +80,13 @@ def title(name: str) -> str:
     return " ".join([capital(first), *(w if w in SMALL_WORDS else capital(w) for w in others)])
 
 
-def download(region_id: int, target: Path) -> tuple[int, str]:
-    """Save the species of a region, or of the closest larger one with enough records.
+def download(latitude: float, longitude: float, target: Path) -> dict:
+    """Save the species of the smallest official area around a point with enough records.
 
     The number of records per species is saved next to it, to tell how rare a bird is.
-    Returns the number of species and the name of the area really used.
+    Returns the area used.
     """
-    for place in _with_parents(region_id):
+    for place in _around(latitude, longitude):
         species, counts = _species(place["id"])
         if len(species) >= MIN_SPECIES:
             break
@@ -77,7 +96,11 @@ def download(region_id: int, target: Path) -> tuple[int, str]:
         partial = path.with_suffix(".part")
         partial.write_text(json.dumps(content, ensure_ascii=False))
         partial.rename(path)
-    return len(species), place["display_name"]
+    return {"id": place["id"], "name": place["name"]}
+
+
+def most_seen(species: dict[str, dict], counts: dict[str, int], count: int = 5) -> list[str]:
+    return sorted(species, key=lambda name: counts.get(name, 0), reverse=True)[:count]
 
 
 def counts_file(region_file: Path) -> Path:
@@ -100,21 +123,8 @@ def rarity(species: str, counts: dict[str, int]) -> str | None:
     return "rare"
 
 
-def _with_parents(region_id: int) -> list[dict]:
-    """The place, then the ones containing it, from the smallest to the largest."""
-    place = _get(f"places/{region_id}")["results"][0]
-    parents = [i for i in place.get("ancestor_place_ids") or [] if i != region_id]
-    if not parents:
-        return [place, *_around(place)]
-    found = {p["id"]: p for p in _get("places/" + ",".join(map(str, parents)))["results"]}
-    return [place] + [found[i] for i in reversed(parents) if i in found]
-
-
-def _around(place: dict) -> list[dict]:
-    """Official areas around a place drawn by a user, from the smallest to the largest."""
-    if not place.get("location"):
-        return []
-    latitude, longitude = map(float, place["location"].split(","))
+def _around(latitude: float, longitude: float) -> list[dict]:
+    """Official areas around a point, from the smallest to the largest."""
     nearby = _get(
         "places/nearby",
         nelat=latitude + 0.01,

@@ -38,7 +38,7 @@ export function Species({ open }: { open: string | null }) {
       <Top title={t("species")} detail={rows.length ? count(rows.length, "speciesOne", "speciesMany") : undefined} />
       <div className="content">
         {!rows.length && <div className="empty"><h2>{t("noSpecies")}</h2><p>{t("noSpeciesHelp")}</p></div>}
-        {user.role === "admin" && rows.length > 0 && !rows[0].rarity && <a className="hint" href="#settings">{t("rarityHelp")}<Icon name="info" /></a>}
+        {user.role === "admin" && rows.length > 0 && !rows[0].rarity && <a className="hint" href="#settings/region">{t("rarityHelp")}<Icon name="info" /></a>}
         <div className="album">
           {rows.map((row) => (
             <button key={row.species} onClick={() => go(`species/${encodeURIComponent(row.species)}`)}>

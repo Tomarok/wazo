@@ -5,7 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from wazo.app import create_app
+from wazo.app import create_app, main
+from wazo.auth import new_reset_code
 from wazo.push import allowed_endpoint, in_quiet_hours, wants
 
 SECRET = "rtsp://cam:hunter2@192.0.2.1/stream1"
@@ -45,7 +46,8 @@ def add_visit(app, species="Parus major", age=0.0):
 
 
 def test_everything_requires_a_login(app):
-    open_routes = {"/api/session", "/api/setup", "/api/login", "/api/logout", "/api/{path:path}"}
+    open_routes = {"/api/session", "/api/setup", "/api/login", "/api/logout", "/api/reset"}
+    open_routes.add("/api/{path:path}")
     client = TestClient(app)
     checked = 0
     for route in app.routes:
@@ -70,7 +72,9 @@ def test_viewer_cannot_change_camera_settings_or_accounts(app, viewer):
         ("POST", "/api/camera/test", {"url": SECRET}),
         ("GET", "/api/settings", None),
         ("PUT", "/api/settings", {"retention_days": 1}),
-        ("PUT", "/api/region", {"id": 1, "name": "x"}),
+        ("PUT", "/api/region", {"name": "x", "latitude": 1, "longitude": 1}),
+        ("GET", "/api/towns?q=paris", None),
+        ("POST", "/api/users/1/reset", None),
         ("POST", "/api/users", VIEWER),
         ("GET", "/api/users", None),
         ("DELETE", "/api/users/1", None),
@@ -213,3 +217,75 @@ def test_a_species_is_new_until_the_user_opens_it(app, admin, viewer):
     assert new(viewer) == set()
     viewer.put("/api/species/Dodo/seen")
     assert len(app.state.engine.store.query("SELECT * FROM seen_species")) == 1
+
+
+def test_a_reset_code_works_once_and_signs_out_everywhere(app, admin, viewer):
+    user_id = viewer.get("/api/session").json()["user"]["id"]
+    code = admin.post(f"/api/users/{user_id}/reset").json()["code"]
+    phone = TestClient(app)
+    assert phone.post("/api/reset", json={"code": "AAAA-AAAA"}).status_code == 410
+    # Looking up the name does not use the code. Case and dash do not matter.
+    typed = code.lower().replace("-", " ")
+    assert phone.post("/api/reset", json={"code": typed}).json() == {"name": "Vic"}
+    assert phone.post("/api/reset", json={"code": code, "password": "short"}).status_code == 422
+    new = {"code": code, "password": "a brand new one"}
+    assert phone.post("/api/reset", json=new).status_code == 200
+    assert phone.get("/api/session").json()["user"]["name"] == "Vic"
+    assert viewer.get("/api/visits").status_code == 401
+    assert phone.post("/api/reset", json=new).status_code == 410
+    assert TestClient(app).post("/api/login", json=VIEWER).status_code == 401
+
+
+def test_reset_codes_expire_and_cannot_be_guessed(app, admin):
+    store = app.state.engine.store
+    code = new_reset_code(store, 1)
+    store.execute("UPDATE password_resets SET expires_at = ?", time.time() - 1)
+    client = TestClient(app)
+    for _ in range(8):
+        assert client.post("/api/reset", json={"code": code}).status_code == 410
+    assert client.post("/api/reset", json={"code": code}).status_code == 429
+
+
+def test_a_lost_administrator_password_is_reset_from_the_server(app, admin, monkeypatch, capsys):
+    monkeypatch.setenv("WAZO_DATA", str(app.state.engine.store.directory))
+    monkeypatch.setattr("sys.argv", ["wazo", "reset-password"])
+    main()
+    code = capsys.readouterr().out.strip().rsplit("/", 1)[1]
+    assert TestClient(app).post("/api/reset", json={"code": code}).json() == {"name": "Ada"}
+
+
+def test_changing_a_password_needs_the_current_one(app, viewer):
+    body = {"current": "wrong", "password": "a brand new one"}
+    assert viewer.put("/api/password", json=body).status_code == 403
+    body["current"] = VIEWER["password"]
+    assert viewer.put("/api/password", json=body).status_code == 204
+    assert viewer.get("/api/visits").status_code == 200
+    login = {"name": "Vic", "password": body["password"]}
+    assert TestClient(app).post("/api/login", json=login).status_code == 200
+
+
+def test_choosing_a_town_loads_the_birds_around_it(app, admin, monkeypatch):
+    areas = [
+        {"id": 1, "name": "France", "bbox_area": 145},
+        {"id": 2, "name": "Haute-Garonne", "bbox_area": 2},
+    ]
+
+    def get(path, **params):
+        if path == "places/nearby":
+            return {"results": {"standard": areas}}
+        size = 5 if params["place_id"] == 2 else 120  # Too few records in the small one.
+        rows = [
+            {
+                "count": 1000 - i,
+                "taxon": {"name": f"Bird {i}", "preferred_common_name": f"bird {i}"},
+            }
+            for i in range(size)
+        ]
+        return {"results": rows}
+
+    monkeypatch.setattr("wazo.regions._get", get)
+    town = {"name": "Toulouse", "latitude": 43.6, "longitude": 1.44}
+    saved = admin.put("/api/region", json=town).json()
+    assert (saved["name"], saved["area"], saved["species"]) == ("Toulouse", "France", 120)
+    assert saved["common"][0]["fr"] == "Bird 0" and len(saved["common"]) == 5
+    assert admin.get("/api/settings").json()["region"] == saved

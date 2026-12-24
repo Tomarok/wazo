@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { type Names, type Session, type User, api } from "./api";
+import { Gate } from "./Gate";
 import { language, t } from "./i18n";
 import { go } from "./navigation";
 import { Settings } from "./Settings";
-import { SignIn } from "./SignIn";
+import { Setup, setupPending } from "./Setup";
+import { Reset, SignIn } from "./SignIn";
 import { Species } from "./Species";
 import { VisitPlayer } from "./VisitPlayer";
 import { Visits } from "./Visits";
@@ -36,7 +38,17 @@ const savedNames = (): Names | null => {
   }
 };
 
+const FORGOT = "reset";
+/** Code of a "new password" link, empty when the screen was opened by hand. */
+const readReset = () => (readHash()[0] === FORGOT ? (readHash()[1] ?? "") : null);
+
 export function App() {
+  const [reset, setReset] = useState(readReset);
+  useEffect(() => {
+    const follow = () => setReset(readReset());
+    window.addEventListener("popstate", follow);
+    return () => window.removeEventListener("popstate", follow);
+  }, []);
   const [session, setSession] = useState<Session | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
@@ -51,14 +63,22 @@ export function App() {
 
   if (failed) {
     return (
-      <main className="gate">
-        <p role="alert">{t("failed")}</p>
+      <Gate>
+        <h1>{t("unreachable")}</h1>
+        <p>{t("unreachableHelp")}</p>
         <button className="primary" onClick={load}>{t("retry")}</button>
-      </main>
+      </Gate>
     );
   }
   if (!session) return null;
-  if (!session.user) return <SignIn setup={session.setup} done={load} />;
+  if (session.setup || (session.user?.role === "admin" && setupPending())) {
+    return <Setup fresh={session.setup} done={load} />;
+  }
+  if (reset !== null) {
+    // A link also works on a device that is still signed in.
+    return <Reset key={reset} link={reset} done={() => { go("home", true); load(); }} cancel={() => go("home", true)} />;
+  }
+  if (!session.user) return <SignIn done={load} forgot={() => go(FORGOT)} />;
   return <Shell key={session.user.id} user={session.user} />;
 }
 
@@ -109,7 +129,7 @@ function Shell({ user }: { user: User }) {
         <main className="page" key={page}>
           {page === "visits" && <Visits />}
           {page === "species" && <Species open={detail ? decodeURIComponent(detail) : null} />}
-          {page === "settings" && <Settings />}
+          {page === "settings" && <Settings open={detail ?? null} />}
         </main>
       )}
       {visit !== null && <VisitPlayer key={visit} id={visit} close={close} />}
