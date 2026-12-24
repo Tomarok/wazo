@@ -66,8 +66,14 @@ class MotionDetector:
         solid = _solid(changed)
         self._seen += 1
 
-        if self._seen <= self.warmup or area > self.max_area:
-            # Camera starting up, or a night mode switch: learn the new scene quickly.
+        if area > self.max_area:
+            # Night mode switch or camera moved: start over. Learning only part of the new
+            # scene would leave a difference that looks like one endless visit.
+            self._background = current
+            self._age = np.zeros(current.shape, dtype=np.int32)
+            self._seen = 1
+            return None
+        if self._seen <= self.warmup:
             self._background += (current - self._background) * 0.5
             return None
 

@@ -50,6 +50,16 @@ def test_static_scene_and_exposure_change_are_ignored():
     assert play([scene()] * 20 + [scene(level=130)] * 60) == []
 
 
+def test_a_new_scene_is_learned_at_once():
+    """Night mode switch: most of the image changes, by very different amounts."""
+    ramp = np.linspace(0, 1, 320)[None, :] * np.ones((180, 1))
+    night = np.clip(scene() + 240 * ramp - 80, 0, 255).astype(np.uint8)
+    assert play([scene()] * 20 + [night] * 400) == []
+    bird = night.copy()
+    bird[60:90, 100:130] = 255
+    assert len(play([scene()] * 20 + [night] * 30 + [bird] * 25 + [night] * 40)) == 1
+
+
 def test_single_flash_is_not_a_visit():
     assert play([scene()] * 20 + [scene(bird=(50, 50))] + [scene()] * 40) == []
 

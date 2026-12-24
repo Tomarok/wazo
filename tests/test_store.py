@@ -49,3 +49,13 @@ def test_disk_limit_removes_the_oldest_first(store):
 def test_unknown_setting_is_rejected(store):
     with pytest.raises(KeyError):
         store.save_settings({"typo": 1})
+
+
+def test_a_visit_number_is_never_used_again(tmp_path):
+    store = Store(tmp_path)
+    first = store.add_visit(1_800_000_000.5, 1_800_000_009)
+    second = store.add_visit(1_800_000_000.9, 1_800_000_009)
+    assert second > first
+    store.delete_visit(first)
+    store.delete_visit(second)
+    assert store.add_visit(1_800_000_060, 1_800_000_070) > second

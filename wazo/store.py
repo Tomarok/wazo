@@ -98,8 +98,14 @@ class Store:
         return self.media / f"{visit_id}.jpg"
 
     def add_visit(self, started_at: float, ended_at: float) -> int:
+        # Numbered by time, so that a number is never used again after a deletion: phones
+        # keep the photos of a visit for a day, and notifications link to its number.
         cursor = self.execute(
-            "INSERT INTO visits (started_at, ended_at) VALUES (?, ?)", started_at, ended_at
+            "INSERT INTO visits (id, started_at, ended_at) "
+            "SELECT max(?, coalesce(max(id), 0) + 1), ?, ? FROM visits",
+            int(started_at),
+            started_at,
+            ended_at,
         )
         return cursor.lastrowid
 
