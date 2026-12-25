@@ -413,3 +413,21 @@ def test_the_cookie_is_secure_behind_https(app, admin):
     login = {"name": "Ada", "password": ADMIN["password"]}
     client = TestClient(app, base_url="https://wazo.example")
     assert "; Secure" in client.post("/api/login", json=login).headers["set-cookie"]
+
+
+def test_a_device_can_stop_its_notifications(app, admin):
+    device = {
+        "endpoint": "https://web.push.apple.com/abc",
+        "keys": {"p256dh": "key", "auth": "secret"},
+    }
+    assert admin.post("/api/notifications/subscribe", json=device).status_code == 204
+    store = app.state.engine.store
+    # Another account cannot remove it.
+    admin.post("/api/users", json={"name": "Bob", "password": "long enough", "role": "viewer"})
+    other = TestClient(app)
+    other.post("/api/login", json={"name": "Bob", "password": "long enough"})
+    body = {"endpoint": device["endpoint"]}
+    other.post("/api/notifications/unsubscribe", json=body)
+    assert len(store.query("SELECT * FROM subscriptions")) == 1
+    assert admin.post("/api/notifications/unsubscribe", json=body).status_code == 204
+    assert store.query("SELECT * FROM subscriptions") == []

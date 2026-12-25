@@ -94,6 +94,10 @@ class NotifyPreferences(BaseModel):
     language: Literal["fr", "en"] = "fr"
 
 
+class Device(BaseModel):
+    endpoint: str = Field(max_length=1000)
+
+
 class SubscriptionKeys(BaseModel):
     p256dh: str = Field(max_length=200)
     auth: str = Field(max_length=100)
@@ -706,6 +710,14 @@ def create_app(directory: Path, static: Path | None = None, engine_enabled: bool
             body.endpoint,
             user["id"],
             body.model_dump_json(),
+        )
+
+    @app.post("/api/notifications/unsubscribe", status_code=204)
+    def unsubscribe(body: Device, user: User):
+        store.execute(
+            "DELETE FROM subscriptions WHERE endpoint = ? AND user_id = ?",
+            body.endpoint,
+            user["id"],
         )
 
     @app.post("/api/notifications/test")

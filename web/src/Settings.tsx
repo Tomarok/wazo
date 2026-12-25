@@ -193,7 +193,18 @@ function Storage({ values, reload }: Props) {
   );
 }
 
-const MODES = { never: "never", new_species: "new_species", selected: "selected", all: "every" } as const;
+const MODES = { new_species: "new_species", selected: "selected", all: "every", never: "never" } as const;
+const MODE_HELP = { new_species: "new_speciesHelp", selected: "selectedHelp", all: "everyHelp", never: null } as const;
+
+const pauseName = (minutes: number) =>
+  minutes === 0 ? t("noPause") : minutes % 60 ? `${minutes} min` : `${minutes / 60} h`;
+
+/** What stops this device from being notified, if anything. */
+function missing() {
+  if (!isSecureContext) return "needsHttps" as const;
+  if ("PushManager" in window && "serviceWorker" in navigator) return null;
+  return "standalone" in navigator && !navigator.standalone ? "needsInstall" : "needsBrowser";
+}
 
 function decodeKey(key: string) {
   const text = atob(key.replace(/-/g, "+").replace(/_/g, "/"));
@@ -205,69 +216,119 @@ type NotificationProps = { preferences: Preferences; setPreferences: (next: Pref
 function Notifications({ preferences, setPreferences, pushKey }: NotificationProps) {
   const { names, nameOf } = useWazo();
   const [enabled, setEnabled] = useState(false);
+  const [device, setDevice] = useState("");
   const [message, setMessage] = useState("");
-  const supported = "PushManager" in window && "serviceWorker" in navigator;
+  const obstacle = missing();
+  const night = !!(preferences.quiet_from && preferences.quiet_to);
 
   useEffect(() => {
-    if (supported) {
+    if (!obstacle) {
       navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then((s) => setEnabled(!!s), () => null);
     }
-  }, [supported]);
+  }, [obstacle]);
 
   const change = (update: Partial<Preferences>) => {
     const next = { ...preferences, ...update, language };
     setPreferences(next);
-    api("notifications", "PUT", next).then(() => setMessage(t("saved")), () => setMessage(t("failed")));
+    setMessage("");
+    api("notifications", "PUT", next).catch(() => {
+      setPreferences(preferences);
+      setMessage(t("failed"));
+    });
   };
   async function enable() {
-    if ((await Notification.requestPermission()) !== "granted") return setMessage(t("pushDenied"));
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(pushKey) });
-      await api("notifications/subscribe", "POST", subscription.toJSON());
-      await api("notifications", "PUT", { ...preferences, language });
-      setEnabled(true);
-      setMessage("");
-    } catch {
-      setMessage(t("failed"));
-    }
+    if ((await Notification.requestPermission()) !== "granted") return setDevice(t("pushDenied"));
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(pushKey) });
+    await api("notifications/subscribe", "POST", subscription.toJSON());
+    await api("notifications", "PUT", { ...preferences, language });
+    setEnabled(true);
   }
+  async function disable() {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    if (subscription) {
+      await api("notifications/unsubscribe", "POST", { endpoint: subscription.endpoint });
+      await subscription.unsubscribe();
+    }
+    setEnabled(false);
+  }
+  const toggle = (on: boolean) => {
+    setDevice("");
+    (on ? enable() : disable()).catch(() => setDevice(t("failed")));
+  };
   const test = () =>
-    api<{ sent: number }>("notifications/test", "POST").then(({ sent }) => setMessage(t(sent ? "testSent" : "testFailed")), () => setMessage(t("failed")));
+    api<{ sent: number }>("notifications/test", "POST").then(({ sent }) => setDevice(t(sent ? "testSent" : "testFailed")), () => setDevice(t("failed")));
 
   return (
     <>
-      {!supported && <p className="note">{t("pushHelp")}</p>}
-      {supported && !enabled && <button className="primary" onClick={enable}>{t("enable")}</button>}
-      <h3>{t("notifyMe")}</h3>
-      <div className="choices">
-        {(Object.keys(MODES) as Preferences["mode"][]).map((mode) => (
-          <button key={mode} aria-pressed={preferences.mode === mode} onClick={() => change({ mode })}>{t(MODES[mode])}</button>
-        ))}
+      <div className="group">
+        <label className="line">
+          <span className="badge"><Icon name="bell" /></span>
+          <span><strong>{t("thisDevice")}</strong><small role="status">{device || t(obstacle ?? (enabled ? "deviceOn" : "deviceOff"))}</small></span>
+          {!obstacle && <input className="switch" type="checkbox" role="switch" checked={enabled} onChange={(e) => toggle(e.target.checked)} />}
+        </label>
+        {enabled && <button className="line try" onClick={test}>{t("sendTest")}</button>}
+      </div>
+
+      <h3 id="notify-me">{t("notifyMe")}</h3>
+      <div className="group" role="radiogroup" aria-labelledby="notify-me">
+        {(Object.keys(MODES) as Preferences["mode"][]).map((mode) => {
+          const help = MODE_HELP[mode];
+          return (
+            <label className="line" key={mode}>
+              <span><strong>{t(MODES[mode])}</strong>{help && <small>{t(help)}</small>}</span>
+              <input className="tick" type="radio" name="mode" checked={preferences.mode === mode} onChange={() => change({ mode })} />
+            </label>
+          );
+        })}
       </div>
       {preferences.mode === "selected" && (
-        <>
+        <div className="group chosen">
           <select aria-label={t("searchBird")} value="" onChange={(e) => change({ species: [...preferences.species, e.target.value] })}>
             <option value="">{t("searchBird")}</option>
             {Object.keys(names).filter((s) => !preferences.species.includes(s)).sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map((s) => <option key={s} value={s}>{nameOf(s)}</option>)}
           </select>
-          <div className="choices">
-            {preferences.species.map((s) => <button key={s} aria-pressed onClick={() => change({ species: preferences.species.filter((x) => x !== s) })}>{nameOf(s)}</button>)}
-          </div>
-        </>
+          {preferences.species.length ? (
+            <div className="choices">
+              {preferences.species.map((s) => (
+                <button key={s} aria-label={`${t("deleteUser")} ${nameOf(s)}`} onClick={() => change({ species: preferences.species.filter((x) => x !== s) })}>{nameOf(s)}<Icon name="close" /></button>
+              ))}
+            </div>
+          ) : <p>{t("pickBirds")}</p>}
+        </div>
       )}
+
       {preferences.mode !== "never" && (
         <>
-          <h3>{t("quietHours")}</h3>
-          <div className="row">
-            <label>{t("from")}<input type="time" value={preferences.quiet_from ?? ""} onChange={(e) => change({ quiet_from: e.target.value || null })} /></label>
-            <label>{t("until")}<input type="time" value={preferences.quiet_to ?? ""} onChange={(e) => change({ quiet_to: e.target.value || null })} /></label>
+          <h3>{t("calm")}</h3>
+          <div className="group">
+            <label className="line">
+              <span className="badge"><Icon name="moon" /></span>
+              <span><strong>{t("night")}</strong><small>{t("nightHelp")}</small></span>
+              <input className="switch" type="checkbox" role="switch" checked={night} onChange={(e) => change(e.target.checked ? { quiet_from: "22:00", quiet_to: "07:00" } : { quiet_from: null, quiet_to: null })} />
+            </label>
+            {night && (
+              <div className="times">
+                <span>{t("from")}</span>
+                <input type="time" required aria-label={t("from")} value={preferences.quiet_from!} onChange={(e) => e.target.value && change({ quiet_from: e.target.value })} />
+                <span>{t("to")}</span>
+                <input type="time" required aria-label={t("to")} value={preferences.quiet_to!} onChange={(e) => e.target.value && change({ quiet_to: e.target.value })} />
+              </div>
+            )}
+            <div className="line plain">
+              <span className="badge"><Icon name="clock" /></span>
+              <span><strong>{t("pause")}</strong><small>{t("pauseHelp")}</small></span>
+            </div>
+            <div className="segments" role="group" aria-label={t("pause")}>
+              {withCurrent([0, 15, 60, 180], preferences.min_gap_minutes).map((minutes) => (
+                <button key={minutes} aria-pressed={preferences.min_gap_minutes === minutes} onClick={() => change({ min_gap_minutes: minutes })}>{pauseName(minutes)}</button>
+              ))}
+            </div>
           </div>
-          <label>{t("gap")}<input type="number" inputMode="numeric" min="0" max="1440" value={preferences.min_gap_minutes} onChange={(e) => change({ min_gap_minutes: Math.min(1440, Math.max(0, Math.round(Number(e.target.value)))) })} /></label>
         </>
       )}
-      {supported && enabled && <button className="secondary" onClick={test}>{t("sendTest")}</button>}
-      <p role="status">{message}</p>
+      <p role="alert">{message}</p>
     </>
   );
 }
